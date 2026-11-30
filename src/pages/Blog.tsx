@@ -22,7 +22,7 @@ export default function Blog() {
       <PageHero
         eyebrow="THE ZUALINGO BLOG"
         title="Words, places and the people behind them."
-        lead="Greetings to use today, tips for learning a little every day, and stories from across Africa."
+        lead="Long reads on places across Africa: their history, what people are known for, how they live, what they eat and the language they speak."
       />
 
       {cat === 'All' && (

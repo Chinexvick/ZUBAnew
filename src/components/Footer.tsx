@@ -6,7 +6,7 @@ import { JoinButton } from './JoinButton';
 const cols = [
   { title: 'Product', links: [['Languages', '/#languages'], ['How it works', '/#how'], ['Pricing', '/#pricing'], ['Waitlist', '/#waitlist']] },
   { title: 'Company', links: [['About', '/about'], ['Contact', '/contact'], ['Blog', '/blog']] },
-  { title: 'Resources', links: [['Help center', '/help'], ['Privacy', '/privacy'], ['Terms', '/terms']] },
+  { title: 'Resources', links: [['Help center', '/help'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['zubatoken.com', 'https://zubatoken.com']] },
 ];
 
 export function Footer() {
@@ -38,7 +38,13 @@ export function Footer() {
               <ul>
                 {c.links.map(([label, href]) => (
                   <li key={label}>
-                    <Link to={href}>{label}</Link>
+                    {href.startsWith('http') ? (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {label}
+                      </a>
+                    ) : (
+                      <Link to={href}>{label}</Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -50,7 +56,10 @@ export function Footer() {
       <motion.div className="footer__bottom" variants={fadeIn}>
         <div className="footer__rule" />
         <div className="footer__legal">
-          <span>© 2026 Zualingo. All rights reserved. Powered by ZUBA.</span>
+          <span>© 2026 Zualingo. All rights reserved.</span>
+          <a className="footer__zuba" href="https://zubatoken.com" target="_blank" rel="noopener noreferrer">
+            <img src="/brand/zuba-coin.png" alt="" width={18} height={18} /> Powered by ZUBA
+          </a>
           <span className="footer__legal-links">
             <Link to="/privacy">Privacy</Link> • <Link to="/terms">Terms</Link>
           </span>

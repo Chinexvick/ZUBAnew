@@ -8,6 +8,8 @@ import { Community } from '../components/Community';
 import { Cta } from '../components/Cta';
 import { Travel } from '../components/Travel';
 import { Flights } from '../components/Flights';
+import { Connect } from '../components/Connect';
+import { PoweredByZuba } from '../components/PoweredByZuba';
 import { usePageMeta } from '../lib/usePageMeta';
 
 export default function Home() {
@@ -21,8 +23,10 @@ export default function Home() {
       <Travel />
       <ItemMarquee />
       <Flights />
+      <Connect />
       <Community />
       <Pricing />
+      <PoweredByZuba />
       <Cta />
     </>
   );
