@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { clean, ipHash, parseBody, prepare } from './_guard';
+import { clean, ipHash, parseBody, prepare } from './_guard.js';
 
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 const URL_RE = /(https?:\/\/|www\.)/gi;
