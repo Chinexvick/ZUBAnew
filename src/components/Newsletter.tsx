@@ -1,0 +1,22 @@
+import { motion } from 'framer-motion';
+import { fadeUp, stagger, viewport } from '../lib/motion';
+import { WaitlistForm } from './WaitlistForm';
+
+/** Waitlist band shown above the footer on every page. */
+export function Newsletter() {
+  return (
+    <section className="section section--newsletter wrap" id="waitlist">
+      <motion.div className="newsletter" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={viewport}>
+        <motion.div className="newsletter__copy" variants={fadeUp}>
+          <p className="eyebrow">WAITLIST</p>
+          <h2 className="newsletter__title">Join the Zualingo waitlist</h2>
+          <p className="newsletter__text">Be first to learn when the app opens. One email at launch, no spam.</p>
+        </motion.div>
+
+        <motion.div className="newsletter__action" variants={fadeUp}>
+          <WaitlistForm source="waitlist-section" />
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+}

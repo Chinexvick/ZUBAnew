@@ -1,0 +1,92 @@
+import type { IconName } from '../components/Icon';
+
+export type HelpTopic = {
+  id: string;
+  icon: IconName;
+  title: string;
+  blurb: string;
+  faqs: { q: string; a: string }[];
+};
+
+export const helpTopics: HelpTopic[] = [
+  {
+    id: 'getting-started',
+    icon: 'spark',
+    title: 'Getting started',
+    blurb: 'What Zualingo is and how to get in early.',
+    faqs: [
+      {
+        q: 'What is Zualingo?',
+        a: 'Zualingo is an app for learning African languages. You get lessons from beginner to pro, you can explore 700 places in 55 countries with their history and photos, and you can meet people, share trips and go live.',
+      },
+      {
+        q: 'Is the app out yet?',
+        a: 'Not yet. We are opening it to people on the waitlist first. Join the waitlist on this site and we will email you when it is ready.',
+      },
+      {
+        q: 'How do I join the waitlist?',
+        a: 'Enter your email in any “Join the waitlist” box on this site and press Join. You will see your place in line straight away.',
+      },
+      {
+        q: 'Is Zualingo free?',
+        a: 'Yes. You can start learning for free. Premium unlocks every lesson and level.',
+      },
+    ],
+  },
+  {
+    id: 'languages',
+    icon: 'book',
+    title: 'Languages & lessons',
+    blurb: 'Which languages you can learn and how lessons work.',
+    faqs: [
+      {
+        q: 'Which languages can I learn?',
+        a: 'Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic. More languages are on the way.',
+      },
+      {
+        q: 'I already speak a little. Do I start from zero?',
+        a: 'No. When you sign up you tell us your level, from “I’m new here” to “I can discuss most topics in detail”, and we pick lessons to match.',
+      },
+      {
+        q: 'What else is in the app besides lessons?',
+        a: 'You can explore places across Africa with their history and photos, meet people, join groups and chats, share trips and go live.',
+      },
+    ],
+  },
+  {
+    id: 'premium',
+    icon: 'star',
+    title: 'Premium & ZUBA',
+    blurb: 'Plans, prices and how ZUBA points work.',
+    faqs: [
+      {
+        q: 'How much is Premium?',
+        a: '$4 a month, $16 for 6 months or $30 a year. You can pay by card or with ZUBA.',
+      },
+      {
+        q: 'What does Premium unlock?',
+        a: 'Every lesson and level in the app. You can also gift Premium to any username.',
+      },
+      {
+        q: 'What is ZUBA?',
+        a: 'ZUBA is the token that powers Zualingo. You earn ZUBA points as you learn, and your wallet is built into the app.',
+      },
+    ],
+  },
+  {
+    id: 'waitlist-privacy',
+    icon: 'lock',
+    title: 'Waitlist & privacy',
+    blurb: 'What happens to your email.',
+    faqs: [
+      {
+        q: 'What do you do with my email?',
+        a: 'We only use it to tell you when Zualingo opens and to share important launch news. We do not sell it or share it for advertising.',
+      },
+      {
+        q: 'Can I remove my email from the waitlist?',
+        a: 'Yes. Reply to any email from us, or write to us from the Contact page, and we will delete it.',
+      },
+    ],
+  },
+];

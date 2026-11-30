@@ -1,24 +1,21 @@
 import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
-import { Link, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { Nav } from './components/Nav';
+import { Newsletter } from './components/Newsletter';
 import { Footer } from './components/Footer';
 import { ScrollManager } from './components/ScrollManager';
 import { WaitlistModal } from './components/WaitlistModal';
 import { WaitlistProvider } from './waitlist';
 import Home from './pages/Home';
-import Privacy from './pages/Privacy';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Help from './pages/Help';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
+import Legal from './pages/Legal';
+import NotFound from './pages/NotFound';
 
-function NotFound() {
-  return (
-    <section className="legal" style={{ textAlign: 'center' }}>
-      <h1>Page not found</h1>
-      <p>
-        <Link to="/">Back to Zualingo</Link>
-      </p>
-    </section>
-  );
-}
-
+/** The whole site. The router is supplied by the caller: BrowserRouter in the browser, StaticRouter at build time. */
 export default function App() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
@@ -26,6 +23,7 @@ export default function App() {
   return (
     <WaitlistProvider>
       <ScrollManager />
+      {/* reducedMotion="user" turns off transform/layout animations for people who ask for less motion. */}
       <MotionConfig reducedMotion="user">
         <motion.div className="progress" style={{ scaleX }} aria-hidden />
         <div className="page">
@@ -33,10 +31,17 @@ export default function App() {
           <main>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/help" element={<Help />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
+              <Route path="/privacy" element={<Legal doc="privacy" />} />
+              <Route path="/terms" element={<Legal doc="terms" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
+          <Newsletter />
           <Footer />
         </div>
         <WaitlistModal />
