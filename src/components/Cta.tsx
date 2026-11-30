@@ -13,8 +13,8 @@ export function Cta() {
   return (
     <section className="section section--cta wrap" id="join" ref={ref}>
       <motion.div className="cta" style={{ scale, opacity }}>
-        <h2 className="cta__title">Ready to start learning?</h2>
-        <p className="cta__text">Join the waitlist and be first to learn with Zualingo.</p>
+        <h2 className="cta__title">Get in early</h2>
+        <p className="cta__text">We’re letting people in from the waitlist first.</p>
         <motion.button
           type="button"
           onClick={() => open('cta')}

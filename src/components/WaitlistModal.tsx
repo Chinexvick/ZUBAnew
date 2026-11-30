@@ -4,7 +4,7 @@ import { ease } from '../lib/motion';
 import { useWaitlist } from '../waitlist';
 import { WaitlistForm } from './WaitlistForm';
 
-const perks = ['Early access before the public launch', 'Lessons in Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic', 'One email when we open. No spam'];
+const perks = ['You get in before the public launch', 'Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic', 'Flights, places and people in the same app'];
 
 /** The waitlist screen. A centred card on desktop, a bottom sheet on phones. */
 export function WaitlistModal() {
@@ -54,7 +54,7 @@ export function WaitlistModal() {
               <h2 id="wlm-title" className="wlm__title">
                 Join the Zualingo waitlist
               </h2>
-              <p className="wlm__text">Leave your email and we’ll let you in as soon as the app is ready.</p>
+              <p className="wlm__text">We’ll email you once, when the app is ready.</p>
             </div>
             <WaitlistForm source={`modal:${source}`} />
             <ul className="wlm__perks">

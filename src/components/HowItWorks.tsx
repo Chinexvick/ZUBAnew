@@ -33,7 +33,7 @@ const steps: Step[] = [
 export function HowItWorks() {
   return (
     <section className="section section--how wrap" id="how">
-      <SectionHead eyebrow="SIMPLE" gap={8} title="How Zualingo works" subtitle="Get started in 3 simple steps." />
+      <SectionHead eyebrow="SIMPLE" gap={8} title="How it works" subtitle="Three questions, then your first lesson." />
 
       <motion.ol className="hsteps" variants={stagger(0.14)} initial="hidden" whileInView="show" viewport={viewport}>
         {steps.map((s) => (

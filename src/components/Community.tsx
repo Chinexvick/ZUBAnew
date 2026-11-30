@@ -7,7 +7,7 @@ const screens = [
   {
     screen: 'intro1',
     title: 'Learn any African language',
-    text: 'Lessons from beginner to pro with phrases used at home, at the market and at work.',
+    text: 'Phrases you’ll actually use at home, at the market and at work.',
   },
   {
     screen: 'intro2',
@@ -16,15 +16,15 @@ const screens = [
   },
   {
     screen: 'intro3',
-    title: 'Meet people. Share the moment',
-    text: 'Share trips, go live, host rooms and send gifts. Your wallet is built in.',
+    title: 'Meet people, share trips',
+    text: 'Chat, join groups, go live and send gifts. Your wallet is built in.',
   },
 ];
 
 export function Community() {
   return (
     <section className="section section--inside wrap wrap--narrow" id="inside">
-      <SectionHead eyebrow="INSIDE THE APP" title="Everything in one app" />
+      <SectionHead eyebrow="INSIDE THE APP" title="What you’ll find in the app" />
 
       <motion.div className="inside" variants={stagger(0.13)} initial="hidden" whileInView="show" viewport={viewport}>
         {screens.map((s) => (

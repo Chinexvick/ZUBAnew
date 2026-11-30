@@ -6,6 +6,8 @@ import { Pricing } from '../components/Pricing';
 import { ItemMarquee } from '../components/ItemMarquee';
 import { Community } from '../components/Community';
 import { Cta } from '../components/Cta';
+import { Travel } from '../components/Travel';
+import { Flights } from '../components/Flights';
 import { usePageMeta } from '../lib/usePageMeta';
 
 export default function Home() {
@@ -16,9 +18,11 @@ export default function Home() {
       <Categories />
       <HowItWorks />
       <Utility />
+      <Travel />
       <ItemMarquee />
-      <Pricing />
+      <Flights />
       <Community />
+      <Pricing />
       <Cta />
     </>
   );

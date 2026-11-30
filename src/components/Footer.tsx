@@ -24,7 +24,7 @@ export function Footer() {
             <img className="footer__logo-mark" src="/brand/zualingo-mark.png" alt="" width={34} height={32} draggable={false} />
             <span className="footer__logo-name">Zualingo</span>
           </div>
-          <p className="footer__tag">Learn any African language. Speak it like home.</p>
+          <p className="footer__tag">Learn an African language. Then go there.</p>
         </motion.div>
 
         <motion.div className="footer__badges" variants={fadeUp}>

@@ -126,7 +126,7 @@ export function Categories() {
 
   return (
     <section className="section section--cats wrap" id="languages">
-      <SectionHead eyebrow="LANGUAGES" title="Pick your language" subtitle="Start with the language you want to speak. More are on the way." />
+      <SectionHead eyebrow="LANGUAGES" title="Pick a language" subtitle="Six to start with. More are coming." />
 
       <motion.div
         ref={rowRef}

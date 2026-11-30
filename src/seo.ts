@@ -8,9 +8,9 @@ import { helpTopics } from './content/help';
  */
 export const SITE_URL = 'https://zualingo-web.vercel.app';
 export const SITE_NAME = 'Zualingo';
-export const DEFAULT_TITLE = 'Zualingo — Learn any African language';
+export const DEFAULT_TITLE = 'Zualingo — Learn an African language. Then go there.';
 export const DEFAULT_DESCRIPTION =
-  'Zualingo helps you learn African languages with lessons from beginner to pro, discover 700 places across Africa and meet people. Join the waitlist.';
+  'Learn Yoruba, Hausa, Igbo, Swahili, Zulu or Amharic, explore 700 places across Africa and book your flight in the same app. Join the waitlist.';
 export const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export type PageMeta = {

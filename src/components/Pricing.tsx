@@ -14,7 +14,7 @@ const plans = [
 export function Pricing() {
   return (
     <section className="section section--pricing wrap wrap--narrow" id="pricing">
-      <SectionHead eyebrow="PLANS" gap={16} title="Pricing plans" subtitle="Start free. Go Premium to unlock every lesson." />
+      <SectionHead eyebrow="PLANS" gap={16} title="Pricing plans" subtitle="Start free. Premium unlocks every lesson and level." />
 
       <motion.div
         className="plans"

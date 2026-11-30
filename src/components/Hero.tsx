@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { ease, fadeUp, stagger, wordReveal } from '../lib/motion';
 import { JoinButton } from './JoinButton';
 
-const headline = 'Learn any African language. Speak it like home.'.split(' ');
+const headline = 'Learn an African language. Then go there.'.split(' ');
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -38,8 +38,8 @@ export function Hero() {
           animate="show"
           transition={{ delay: 0.75, duration: 0.7, ease }}
         >
-          Lessons from beginner to pro with phrases used at home, at the market and at work. Explore 700 places across
-          Africa and meet people who speak your language.
+          Short lessons in Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic. Read about 700 places across Africa, meet
+          the people who live there, and book your flight from the same app.
         </motion.p>
 
         <motion.div

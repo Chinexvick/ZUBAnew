@@ -9,8 +9,8 @@ export function Newsletter() {
       <motion.div className="newsletter" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={viewport}>
         <motion.div className="newsletter__copy" variants={fadeUp}>
           <p className="eyebrow">WAITLIST</p>
-          <h2 className="newsletter__title">Join the Zualingo waitlist</h2>
-          <p className="newsletter__text">Be first to learn when the app opens. One email at launch, no spam.</p>
+          <h2 className="newsletter__title">Get early access</h2>
+          <p className="newsletter__text">Leave your email. We’ll send one message when the app opens, and nothing else.</p>
         </motion.div>
 
         <motion.div className="newsletter__action" variants={fadeUp}>

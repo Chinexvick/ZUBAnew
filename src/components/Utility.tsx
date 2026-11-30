@@ -4,9 +4,9 @@ import { Art } from '../lib/Art';
 import { fadeUp, pop, scaleIn, stagger, viewport } from '../lib/motion';
 
 const items = [
-  { title: 'Bite-sized', desc: 'Short lessons from beginner to pro.' },
-  { title: 'Real places', desc: '700 places in 55 countries, with history and photos.' },
-  { title: 'Rewarding', desc: 'Earn ZUBA points as you learn.' },
+  { title: 'Short lessons', desc: 'A few minutes a day, from your first hello to real conversations.' },
+  { title: '700 places', desc: 'In 55 countries, each with its history and photos.' },
+  { title: 'ZUBA points', desc: 'You earn points for every lesson you finish.' },
 ];
 
 export function Utility() {
@@ -26,12 +26,12 @@ export function Utility() {
       >
         <motion.div className="utility__head" variants={stagger(0.1)}>
           <h2 className="utility__title">
-            Learn more. Explore more.
+            Made for African languages
             <motion.span style={{ rotate, display: 'inline-flex' }}>
               <Art name="sparkle.svg" />
             </motion.span>
           </h2>
-          <p className="utility__sub">Language, places and people in one app.</p>
+          <p className="utility__sub">Not an add-on in someone else’s app.</p>
         </motion.div>
 
         <motion.ul className="utility__list" variants={stagger(0.12, 0.25)}>
