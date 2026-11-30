@@ -9,8 +9,8 @@ export function Connect() {
     <section className="section section--connect wrap" id="people">
       <SectionHead
         eyebrow="PEOPLE"
-        title="Connect with people who live there"
-        subtitle="Ask locals before you travel, make friends on the way, and share the best parts with people around the world."
+        title="Find your people"
+        subtitle="Ask locals, make friends across the continent and the diaspora, and share the moments that matter."
       />
 
       <motion.div className="connect" variants={stagger(0.12)} initial="hidden" whileInView="show" viewport={viewport}>

@@ -10,21 +10,21 @@ const steps: Step[] = [
   {
     n: 1,
     title: 'Choose your language',
-    desc: 'Pick Yoruba, Hausa, Igbo, Swahili, Zulu or Amharic.',
+    desc: 'The language you grew up hearing, or the one you’ve always dreamed of speaking.',
     screen: 'q5',
     alt: 'Zualingo screen asking which African language you want to learn, with Yoruba selected',
   },
   {
     n: 2,
     title: 'Tell us what you want',
-    desc: 'Learn a language, travel, history, meet people. Pick as many as you like.',
+    desc: 'Lessons, travel, history, food, new friends. Choose everything that excites you.',
     screen: 'q1sel',
     alt: 'Zualingo screen asking what you will use Zualingo for, with Learn a language selected',
   },
   {
     n: 3,
-    title: 'Start your learning path',
-    desc: 'We pick lessons for your level, and you start learning straight away.',
+    title: 'Get your personal path',
+    desc: 'Your AI tutor shapes every lesson to your level, so each session feels made for you.',
     screen: 'ready',
     alt: 'Zualingo screen saying You’re all set, your learning path is ready',
   },
@@ -33,7 +33,7 @@ const steps: Step[] = [
 export function HowItWorks() {
   return (
     <section className="section section--how wrap" id="how">
-      <SectionHead eyebrow="SIMPLE" gap={8} title="How it works" subtitle="Three questions, then your first lesson." />
+      <SectionHead eyebrow="SIMPLE" gap={8} title="Start your journey in minutes" subtitle="Tell us who you are and what excites you. Zualingo builds the path around you." />
 
       <motion.ol className="hsteps" variants={stagger(0.14)} initial="hidden" whileInView="show" viewport={viewport}>
         {steps.map((s) => (

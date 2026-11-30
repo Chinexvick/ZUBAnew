@@ -20,6 +20,7 @@ const categories: Category[] = [
   { key: 'sw', desktopLabel: 'Swahili', badge: 'Sw', where: 'Kenya · Tanzania · Uganda' },
   { key: 'zu', desktopLabel: 'Zulu', badge: 'Zu', where: 'South Africa' },
   { key: 'am', desktopLabel: 'Amharic', badge: 'Am', where: 'Ethiopia' },
+  { key: 'more', desktopLabel: 'And more', badge: '+', where: 'Across Africa' },
 ];
 
 /** Auto-scroll speed of the mobile category row, in pixels per second. */
@@ -126,7 +127,7 @@ export function Categories() {
 
   return (
     <section className="section section--cats wrap" id="languages">
-      <SectionHead eyebrow="LANGUAGES" title="Pick a language" subtitle="Six to start with. More are coming." />
+      <SectionHead eyebrow="LANGUAGES" title="Speak the languages of home" subtitle="From the markets of Lagos to the shores of Zanzibar. Start with one, and keep going." />
 
       <motion.div
         ref={rowRef}

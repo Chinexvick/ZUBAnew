@@ -11,6 +11,7 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Help from './pages/Help';
 import Blog from './pages/Blog';
+import Developers from './pages/Developers';
 import BlogPost from './pages/BlogPost';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
@@ -35,6 +36,7 @@ export default function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/help" element={<Help />} />
               <Route path="/blog" element={<Blog />} />
+              <Route path="/developers" element={<Developers />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/privacy" element={<Legal doc="privacy" />} />
               <Route path="/terms" element={<Legal doc="terms" />} />

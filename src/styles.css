@@ -1997,7 +1997,7 @@ picture {
 }
 @media (min-width: 1024px) {
   .cats__row {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   .cat__label {
     font-size: 13px;
@@ -2428,4 +2428,152 @@ picture {
 }
 .footer__zuba:hover {
   text-decoration: underline;
+}
+
+/* Features grid on home */
+.section--features {
+  margin-top: 64px;
+}
+.features__grid {
+  margin-top: 20px;
+}
+@media (min-width: 1024px) {
+  .section--features {
+    margin-top: 120px;
+  }
+  .features__grid {
+    margin-top: 32px;
+  }
+}
+
+/* API plans (home + /developers) */
+.section--api {
+  margin-top: 64px;
+}
+.apiplans {
+  margin-top: 20px;
+  display: grid;
+  gap: 16px;
+}
+.apiplan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px 22px;
+  border-radius: 24px;
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+.apiplan--featured {
+  background: #0b1930;
+  border-color: #0b1930;
+  color: #fff;
+}
+.apiplan__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.apiplan h3 {
+  font-size: 18px;
+  color: inherit;
+}
+.apiplan__tag {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+}
+.apiplan__price {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: inherit;
+}
+.apiplan__price span {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+.apiplan ul {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+}
+.apiplan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--slate);
+}
+.apiplan--featured li {
+  color: rgba(255, 255, 255, 0.85);
+}
+.apiplan li svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--green-text);
+}
+.apiplan--featured li svg {
+  color: #9be8ac;
+}
+.apiplan__btn {
+  height: 48px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.apiplan--featured .apiplan__btn {
+  background: #fff;
+  color: var(--green);
+}
+.dev__note {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.dev__note a {
+  color: var(--green-text);
+  font-weight: 700;
+}
+.dev__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+.dev__btn {
+  height: 48px;
+  padding: 0 24px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .apiplans {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .section--api {
+    margin-top: 110px;
+  }
+  .apiplans {
+    margin-top: 32px;
+  }
+  .apiplan {
+    padding: 32px 30px;
+  }
+  .apiplan__price {
+    font-size: 46px;
+  }
 }

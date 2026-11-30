@@ -17,7 +17,7 @@ export const helpTopics: HelpTopic[] = [
     faqs: [
       {
         q: 'What is Zualingo?',
-        a: 'Zualingo is an app for learning African languages. You get lessons from beginner to pro, you can explore 700 places in 55 countries with their history and photos, and you can meet people, share trips and go live.',
+        a: 'Zualingo is an app for learning African languages and reconnecting with the cultures behind them. You get AI-powered lessons from beginner to fluent, stories of history and heritage, places to explore across Africa, people to meet and share moments with, and flights you can book when you are ready to go.',
       },
       {
         q: 'Is the app out yet?',
@@ -41,7 +41,7 @@ export const helpTopics: HelpTopic[] = [
     faqs: [
       {
         q: 'Which languages can I learn?',
-        a: 'Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic. More languages are on the way.',
+        a: 'You can start with Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic, and we keep adding more languages from across the continent.',
       },
       {
         q: 'I already speak a little. Do I start from zero?',

@@ -9,6 +9,7 @@ const links = [
   { label: 'Languages', href: '/#languages' },
   { label: 'How it works', href: '/#how' },
   { label: 'Pricing', href: '/#pricing' },
+  { label: 'API', href: '/developers' },
   { label: 'Blog', href: '/blog' },
 ];
 

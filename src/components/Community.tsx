@@ -7,12 +7,12 @@ const screens = [
   {
     screen: 'intro1',
     title: 'Learn any African language',
-    text: 'Phrases you’ll actually use at home, at the market and at work.',
+    text: 'Lessons built around real conversations at home, at the market and at work.',
   },
   {
     screen: 'intro2',
     title: 'Discover Africa, place by place',
-    text: '700 places in 55 countries, each with its history and photos.',
+    text: 'Cities, landmarks and hidden gems, each with its history and photos.',
   },
   {
     screen: 'intro3',
@@ -24,7 +24,7 @@ const screens = [
 export function Community() {
   return (
     <section className="section section--inside wrap wrap--narrow" id="inside">
-      <SectionHead eyebrow="INSIDE THE APP" title="What you’ll find in the app" />
+      <SectionHead eyebrow="INSIDE THE APP" title="A first look inside Zualingo" />
 
       <motion.div className="inside" variants={stagger(0.13)} initial="hidden" whileInView="show" viewport={viewport}>
         {screens.map((s) => (

@@ -26,10 +26,10 @@ export function Flights() {
         />
         <div className="flights__copy">
           <p className="eyebrow eyebrow--light">FLIGHTS</p>
-          <h2 className="flights__title">Book your flight in the app</h2>
+          <h2 className="flights__title">Fly to the places you’ve been dreaming about</h2>
           <p className="flights__text">
-            Found a place you want to see? Search for a flight and book it without leaving Zualingo. Practise the
-            greetings on the way there.
+            When the lessons make you want to be there, book your flight right inside Zualingo. Land ready to greet,
+            bargain, laugh and feel at home.
           </p>
           <JoinButton source="flights" className="btn btn--white flights__btn">
             Join the waitlist →

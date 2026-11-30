@@ -8,9 +8,9 @@ import { helpTopics } from './content/help';
  */
 export const SITE_URL = 'https://zualingo-web.vercel.app';
 export const SITE_NAME = 'Zualingo';
-export const DEFAULT_TITLE = 'Zualingo — Learn an African language. Then go there.';
+export const DEFAULT_TITLE = 'Zualingo — Learn African languages. Reconnect with your roots.';
 export const DEFAULT_DESCRIPTION =
-  'Learn Yoruba, Hausa, Igbo, Swahili, Zulu or Amharic, explore 700 places across Africa and book your flight in the same app. Join the waitlist.';
+  'Learn African languages, reconnect with your roots, explore the places and stories behind them, meet people and fly there. Join the Zualingo waitlist.';
 export const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export type PageMeta = {
@@ -34,6 +34,10 @@ const pages: Record<string, PageMeta> = {
   '/help': {
     title: 'Help center',
     description: 'Answers to common questions about Zualingo, the waitlist, languages, Premium and ZUBA.',
+  },
+  '/developers': {
+    title: 'Zualingo API',
+    description: 'The Zualingo API, coming soon: translation, pronunciation, lessons and culture for African languages. $35/month, $199/year, or custom Enterprise access.',
   },
   '/blog': {
     title: 'Blog',

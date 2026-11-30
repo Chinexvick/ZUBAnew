@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { ease, fadeUp, stagger, wordReveal } from '../lib/motion';
 import { JoinButton } from './JoinButton';
 
-const headline = 'Learn an African language. Then go there.'.split(' ');
+const headline = 'Learn African languages. Reconnect with your roots.'.split(' ');
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -38,8 +38,8 @@ export function Hero() {
           animate="show"
           transition={{ delay: 0.75, duration: 0.7, ease }}
         >
-          Short lessons in Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic. Read about 700 places across Africa, meet
-          the people who live there, and book your flight from the same app.
+          Zualingo is where language meets culture. Learn the words your grandparents spoke, discover the stories
+          behind every place, meet people across Africa and the diaspora, and fly there when you’re ready.
         </motion.p>
 
         <motion.div
@@ -51,7 +51,7 @@ export function Hero() {
         >
           <JoinButton source="hero" />
           <motion.a href="#how" className="btn btn--outline" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
-            See how it works
+            Explore the app
           </motion.a>
         </motion.div>
       </motion.div>

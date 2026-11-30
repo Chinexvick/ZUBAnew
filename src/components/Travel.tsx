@@ -17,8 +17,8 @@ export function Travel() {
     <section className="section section--travel wrap" id="travel">
       <SectionHead
         eyebrow="TRAVEL"
-        title="Go where the language is spoken"
-        subtitle="Each lesson is tied to real places. Read their history, see the photos, plan the trip."
+        title="Every word has a home"
+        subtitle="Explore cities, coastlines and kingdoms across Africa. Discover their history, see them through real photos and plan the journey."
       />
       <motion.ul className="bento" variants={stagger(0.08)} initial="hidden" whileInView="show" viewport={viewport}>
         {tiles.map((t) => (

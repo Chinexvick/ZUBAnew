@@ -10,6 +10,8 @@ import { Travel } from '../components/Travel';
 import { Flights } from '../components/Flights';
 import { Connect } from '../components/Connect';
 import { PoweredByZuba } from '../components/PoweredByZuba';
+import { Features } from '../components/Features';
+import { ApiTeaser } from '../components/ApiTeaser';
 import { usePageMeta } from '../lib/usePageMeta';
 
 export default function Home() {
@@ -20,6 +22,7 @@ export default function Home() {
       <Categories />
       <HowItWorks />
       <Utility />
+      <Features />
       <Travel />
       <ItemMarquee />
       <Flights />
@@ -27,6 +30,7 @@ export default function Home() {
       <Community />
       <Pricing />
       <PoweredByZuba />
+      <ApiTeaser />
       <Cta />
     </>
   );

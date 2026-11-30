@@ -7,8 +7,8 @@ import { fadeUp, stagger, viewport } from '../lib/motion';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const offer = [
-  { icon: 'book', title: 'Learn', text: 'Lessons from beginner to pro in Yoruba, Hausa, Igbo, Swahili, Zulu and Amharic.' },
-  { icon: 'pin', title: 'Explore', text: '700 places in 55 countries, each with its history and photos.' },
+  { icon: 'book', title: 'Learn', text: 'AI-powered lessons in African languages, from your first greeting to fluent conversation.' },
+  { icon: 'pin', title: 'Explore', text: 'Places across the continent, with the history, food and festivals behind them.' },
   { icon: 'users', title: 'Connect', text: 'Meet people, join groups and chats, share trips and go live.' },
   { icon: 'wallet', title: 'Earn', text: 'Earn ZUBA points as you learn. Your wallet is built in.' },
 ] as const;
@@ -19,8 +19,8 @@ export default function About() {
     <>
       <PageHero
         eyebrow="ABOUT ZUALINGO"
-        title="Making African languages easy to learn, for everyone."
-        lead="Zualingo is one app to learn African languages, explore places across the continent and meet the people who speak them."
+        title="Every language carries a home. We help you find yours."
+        lead="Zualingo is where language meets culture: learn African languages, discover the stories behind them, connect with the people who speak them and travel to the places they come from."
         photo={photos.lagos}
       />
 
