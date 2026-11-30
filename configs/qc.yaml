@@ -1,0 +1,17 @@
+# Audio + text quality gates. Every rejected clip is logged with its reason.
+target_sr: 24000          # Qwen3-TTS codec rate
+min_sec: 1.5
+max_sec: 30.0            # longer recordings are split at sentence pauses (nuru/segment.py)
+max_source_sec: 240.0     # passages longer than this are skipped
+max_clip_ratio: 0.001     # share of samples at/near full scale
+min_snr_db: 25.0          # estimated; studio TTS data usually sits at 35-60 dB
+min_bandwidth_hz: 7000    # rejects telephone / heavily low-passed audio
+max_lead_silence: 5.0     # seconds before speech starts; trimming removes normal pauses
+trim_top_db: 40
+pad_sec: 0.15             # silence kept at both ends after trimming
+loudness_lufs: -23.0
+rate_z_max: 3.0           # characters-per-second outlier gate, per speaker
+min_chars: 3
+ref_clip: {min_sec: 5.0, max_sec: 10.0}
+val_fraction: 0.03
+min_voice_minutes: 45     # below this a voice is flagged as too small to fine-tune well

@@ -1,0 +1,90 @@
+# Languages in the first Nuru voice wave, and how to treat their text.
+# iso: ISO 639-3 code used across the repo. waxal: WaxalNLP TTS folder name.
+# keep_marks: diacritics that carry meaning (tone / vowel quality) and must never be stripped.
+# numbers: "drop" removes utterances containing digits until a verbaliser exists for that language.
+
+yor:
+  name: Yoruba
+  countries: [NG, BJ]
+  waxal: yor
+  keep_marks: "tone marks (à á) and underdots (ẹ ọ ṣ)"
+  numbers: drop
+  extra_chars: "ẹọṣẸỌṢ"
+hau:
+  name: Hausa
+  countries: [NG, NE, GH]
+  waxal: hau
+  keep_marks: "hooked letters ɓ ɗ ƙ ƴ"
+  numbers: drop
+  extra_chars: "ɓɗƙƴƁƊƘƳ'"
+ibo:
+  name: Igbo
+  countries: [NG]
+  waxal: ibo
+  keep_marks: "dotted vowels ị ọ ụ, ṅ, tone marks"
+  numbers: drop
+  extra_chars: "ịọụṅỊỌỤṄ"
+pcm:
+  name: Nigerian Pidgin
+  countries: [NG]
+  waxal: pcm
+  numbers: en          # digits are read the English way in Pidgin, verbalised with num2words
+swa:
+  name: Swahili
+  countries: [KE, TZ, UG]
+  waxal: swa
+  numbers: drop
+twi:
+  name: Twi (Akan)
+  countries: [GH]
+  waxal: twi
+  keep_marks: "open vowels ɛ ɔ"
+  numbers: drop
+  extra_chars: "ɛɔƐƆ"
+ewe:
+  name: Ewe
+  countries: [GH, TG]
+  waxal: ewe
+  keep_marks: "ɖ ƒ ɣ ŋ ʋ ɛ ɔ and tone marks"
+  numbers: drop
+  extra_chars: "ɖƒɣŋʋɛɔƉƑƔŊƲƐƆ"
+lug:
+  name: Luganda
+  countries: [UG]
+  waxal: lug
+  numbers: drop
+  extra_chars: "ŋŊ"
+kik:
+  name: Kikuyu
+  countries: [KE]
+  waxal: kik
+  keep_marks: "ĩ ũ"
+  numbers: drop
+  extra_chars: "ĩũĨŨ"
+luo:
+  name: Dholuo
+  countries: [KE, TZ]
+  waxal: luo
+  numbers: drop
+wol:
+  name: Wolof
+  countries: [SN, GM]
+  waxal: wol
+  keep_marks: "ë é à ñ ŋ"
+  numbers: drop
+  extra_chars: "ëéàñŋ"
+ful:
+  name: Fula
+  countries: [NG, SN, GN]
+  waxal: ful
+  numbers: drop
+  extra_chars: "ɓɗŋƴ"
+amh:
+  name: Amharic
+  countries: [ET]
+  script: Ethiopic
+  numbers: drop
+zul:
+  name: Zulu
+  countries: [ZA]
+  numbers: drop

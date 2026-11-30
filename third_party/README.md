@@ -1,0 +1,1 @@
+Vendored copy of AfriSpeech Selector (CC-BY-4.0), https://github.com/AfriSpeech/afrispeech-selector, supplied by Zualingo. Use it to pull from its 4-corpus catalogue; check each corpus licence in docs/DATA_LICENSES.md first.

@@ -1,0 +1,24 @@
+# Each Nuru voice = one consistent speaker, fine-tuned from Qwen3-TTS.
+# speaker: "auto" picks the speaker with the most clean hours in that source/language.
+# Names are what the API exposes (POST /v1/nuru/speak {"voice": ...}).
+
+base_model: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+tokenizer: Qwen/Qwen3-TTS-Tokenizer-12Hz
+
+defaults:
+  batch_size: 4
+  grad_accum: 8
+  lr: 2.0e-5
+  warmup_steps: 100
+  epochs: 8
+  eval_every_steps: 200
+  max_audio_sec: 20
+
+voices:
+  - {name: twi-kumasi-warm, language: twi, source: waxal_tts, speaker: auto, licence_gate: "yes"}
+  - {name: ewe-accra-calm, language: ewe, source: waxal_tts, speaker: auto, licence_gate: "yes"}
+  - {name: yoruba-lagos-warm, language: yor, source: waxal_tts, speaker: auto, licence_gate: "review"}
+  - {name: hausa-kano-clear, language: hau, source: waxal_tts, speaker: auto, licence_gate: "review"}
+  - {name: igbo-enugu-warm, language: ibo, source: waxal_tts, speaker: auto, licence_gate: "review"}
+  - {name: pidgin-lagos-bright, language: pcm, source: waxal_tts, speaker: auto, licence_gate: "review"}
+  - {name: swahili-nairobi-calm, language: swa, source: waxal_tts, speaker: auto, licence_gate: "review"}

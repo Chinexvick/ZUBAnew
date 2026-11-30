@@ -1,0 +1,63 @@
+# Speech corpora Nuru can learn from.
+# commercial: "yes"  -> safe to train models we sell (Nuru app + Nuru API)
+#             review -> share-alike or unclear terms; get a legal sign-off before shipping weights trained on it
+#             no   -> research / evaluation only, never in production training
+#
+# Always re-check the dataset card before a production run; terms change.
+
+waxal_tts:
+  hub: google/WaxalNLP
+  kind: tts            # single-speaker studio reads of phonetically balanced scripts, 48 kHz
+  url: https://huggingface.co/datasets/google/WaxalNLP
+  paper: https://arxiv.org/abs/2602.02734
+  licenses_by_provider:
+    "University of Ghana": {license: CC-BY-4.0, commercial: "yes", languages: [aka_fat, twi, bau, ewe]}
+    "Makerere University": {license: CC-BY-SA-4.0, commercial: "review", languages: [ach, lug, swa, nyn]}
+    "Media Trust": {license: CC-BY-SA-4.0, commercial: "review", languages: [ful, ibo, hau, yor, pcm]}
+    "Loud and Clear": {license: CC-BY-SA-4.0, commercial: "review", languages: [kik, lug, luo, swa]}
+    "AIMS Senegal": {license: CC-BY-SA-4.0, commercial: "review", languages: [bam, fuf, wol]}
+  role: primary voice data (clean, consistent, single speaker per voice)
+
+waxal_asr:
+  hub: google/WaxalNLP
+  kind: asr            # many speakers, natural recordings, 16 kHz
+  licenses: {CC-BY-4.0: [aka, ewe, dag, dga, kpo], CC-BY-SA-4.0: [ach, lug, mas, nyn, sog, ful, lin, sna, mlg, amh, orm, sid, tir, wal]}
+  commercial: "review"   # CC-BY parts are yes
+  role: prosody / accent diversity, ASR for evaluation
+
+omnilingual:
+  hub: facebook/omnilingual-asr-corpus
+  kind: asr            # spontaneous speech, many speakers
+  license: CC-BY-4.0
+  commercial: "yes"
+  url: https://huggingface.co/datasets/facebook/omnilingual-asr-corpus
+  role: natural, conversational intonation (the "doesn't sound read" ingredient)
+
+common_voice:
+  hub: Mozilla Data Collective (Common Voice Scripted Speech)
+  kind: asr            # crowd-sourced, many speakers, mixed mic quality
+  license: CC0-1.0
+  commercial: "yes"
+  url: https://mozilladatacollective.com/organization/cmfh0j9o10006ns07jq45h7xk
+  access: download per language from the Mozilla Data Collective site (account), then point `nuru-data` at the extracted folder
+  role: accent coverage, speaker diversity, ASR evaluation; filter hard on quality before TTS use
+
+open_bible:
+  hub: AfriSpeech/open-bible-speech-african
+  kind: tts            # Bible readings, one narrator per language, long-form read style
+  license: CC-BY-SA-4.0
+  commercial: "review"
+  role: extra hours for low-resource languages; read/narration style (not conversational)
+
+afrispeech_public:
+  hub: AfriSpeech/african-speech-public_v1
+  kind: tts/asr
+  license: unstated on the card
+  commercial: "no"      # until the licence is confirmed in writing
+  role: research only
+
+own_recordings:
+  kind: tts
+  license: owned by Zualingo (signed voice-talent release)
+  commercial: "yes"
+  role: the flagship Nuru voices; see docs/VOICE_TALENT.md

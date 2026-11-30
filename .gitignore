@@ -1,0 +1,8 @@
+data/
+runs/
+*.wav
+*.parquet
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,14 @@
+{
+  "voice": "twi-kumasi-warm",
+  "speaker": "waxal_twi_2",
+  "language": "twi",
+  "source": "waxal_tts",
+  "licence": "CC-BY-4.0",
+  "commercial": "yes",
+  "train_clips": 407,
+  "val_clips": 12,
+  "minutes": 129.4,
+  "ref_audio": "data/twi_train/wavs/waxal_twi_twi_426.wav",
+  "ref_text": "Bepɔ a ɛware pa ara wɔ Ghana ne Afadjato.",
+  "warning": null
+}

@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nuru-voice"
+version = "0.1.0"
+description = "Data, training and serving for Zualingo's Nuru African TTS voices"
+requires-python = ">=3.10"
+
+[project.scripts]
+nuru-data = "nuru.cli:main"
+
+[tool.setuptools]
+packages = ["nuru", "nuru.sources"]
