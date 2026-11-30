@@ -1,0 +1,215 @@
+{
+ "name": "langid-v2",
+ "task": "language-identification",
+ "languages": [
+  "afr",
+  "amh",
+  "bam",
+  "bam_nkoo",
+  "ber",
+  "ber_latn",
+  "din",
+  "dyu",
+  "efi",
+  "eng",
+  "ewe",
+  "fon",
+  "ful",
+  "gaa",
+  "hau",
+  "ibo",
+  "kau",
+  "kik",
+  "kin",
+  "kon",
+  "kri",
+  "lin",
+  "lug",
+  "luo",
+  "mlg",
+  "mos",
+  "nso",
+  "nya",
+  "orm",
+  "pcm",
+  "run",
+  "sna",
+  "som",
+  "sot",
+  "ssw",
+  "swa",
+  "tir",
+  "tiv",
+  "tsn",
+  "tso",
+  "twi",
+  "ven",
+  "wol",
+  "xho",
+  "yor",
+  "zul"
+ ],
+ "created": "2026-11-30",
+ "base": {
+  "name": "nuru/from-scratch",
+  "licence": "own",
+  "commercial": "yes"
+ },
+ "datasets": [
+  {
+   "name": "google/smol",
+   "licence": "CC-BY-4.0",
+   "commercial": "yes"
+  }
+ ],
+ "commercial": "yes",
+ "config": {},
+ "metrics": {
+  "sentences": {
+   "n": 9581,
+   "accuracy": 0.9894
+  },
+  "sentences_keyboard": {
+   "n": 9581,
+   "accuracy": 0.9875
+  },
+  "first_3_words": {
+   "n": 9522,
+   "accuracy": 0.9245
+  },
+  "single_terms": {
+   "n": 4222,
+   "accuracy": 0.7679
+  },
+  "macro_f1": 0.9868,
+  "per_language_f1": {
+   "afr": 0.9971,
+   "amh": 1.0,
+   "bam": 0.9728,
+   "bam_nkoo": 1.0,
+   "ber": 1.0,
+   "ber_latn": 1.0,
+   "din": 1.0,
+   "dyu": 0.9388,
+   "efi": 0.997,
+   "eng": 0.9773,
+   "ewe": 1.0,
+   "fon": 0.9959,
+   "ful": 0.9978,
+   "gaa": 0.9932,
+   "hau": 0.9952,
+   "ibo": 1.0,
+   "kau": 0.9913,
+   "kik": 1.0,
+   "kin": 0.9155,
+   "kon": 1.0,
+   "kri": 0.9971,
+   "lin": 0.9905,
+   "lug": 1.0,
+   "luo": 0.9953,
+   "mlg": 0.9987,
+   "mos": 0.9829,
+   "nso": 0.97,
+   "nya": 1.0,
+   "orm": 1.0,
+   "pcm": 0.9329,
+   "run": 0.8897,
+   "sna": 0.9956,
+   "som": 0.9948,
+   "sot": 0.9857,
+   "ssw": 0.965,
+   "swa": 0.9966,
+   "tir": 1.0,
+   "tiv": 1.0,
+   "tsn": 0.9744,
+   "tso": 0.9957,
+   "twi": 1.0,
+   "ven": 0.9979,
+   "wol": 0.9964,
+   "xho": 0.9819,
+   "yor": 1.0,
+   "zul": 0.9811
+  },
+  "top_confusions": [
+   [
+    "run",
+    "kin",
+    29
+   ],
+   [
+    "pcm",
+    "eng",
+    14
+   ],
+   [
+    "dyu",
+    "bam",
+    5
+   ],
+   [
+    "bam",
+    "dyu",
+    4
+   ],
+   [
+    "xho",
+    "zul",
+    4
+   ],
+   [
+    "zul",
+    "ssw",
+    4
+   ],
+   [
+    "eng",
+    "pcm",
+    4
+   ],
+   [
+    "nso",
+    "tsn",
+    3
+   ],
+   [
+    "nso",
+    "sot",
+    2
+   ],
+   [
+    "tsn",
+    "nso",
+    2
+   ],
+   [
+    "tsn",
+    "sot",
+    2
+   ],
+   [
+    "zul",
+    "xho",
+    2
+   ],
+   [
+    "bam",
+    "eng",
+    1
+   ],
+   [
+    "efi",
+    "sot",
+    1
+   ],
+   [
+    "gaa",
+    "fon",
+    1
+   ]
+  ]
+ },
+ "artefacts": {
+  "langid.npz": "f60bff590db000e1"
+ },
+ "notes": ""
+}

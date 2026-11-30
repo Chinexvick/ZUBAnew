@@ -1,0 +1,59 @@
+{
+ "name": "restore-v1-ewe",
+ "task": "orthography-restoration",
+ "languages": [
+  "ewe"
+ ],
+ "created": "2026-11-30",
+ "base": {
+  "name": "nuru/from-scratch",
+  "licence": "own",
+  "commercial": "yes"
+ },
+ "datasets": [
+  {
+   "name": "google/smol",
+   "licence": "CC-BY-4.0",
+   "commercial": "yes"
+  }
+ ],
+ "commercial": "yes",
+ "config": {
+  "arch": {
+   "emb": 128,
+   "hidden": 192,
+   "layers": 3,
+   "dropout": 0.2,
+   "kind": "conv"
+  },
+  "best_epoch": 5
+ },
+ "metrics": {
+  "identity": {
+   "der": 0.1281,
+   "restored_letter_acc": 0.0,
+   "word_acc": 0.6194,
+   "letters": 11610,
+   "words": 2901
+  },
+  "lexicon_baseline": {
+   "der": 0.0461,
+   "restored_letter_acc": 0.7001,
+   "word_acc": 0.8707,
+   "letters": 11610,
+   "words": 2901
+  },
+  "nuru_restorer": {
+   "der": 0.0378,
+   "restored_letter_acc": 0.8588,
+   "word_acc": 0.8718,
+   "letters": 11610,
+   "words": 2901
+  },
+  "test_sentences": 316
+ },
+ "artefacts": {
+  "model.pt": "52b28d6ae936d6e7"
+ },
+ "notes": ""
+}

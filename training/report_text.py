@@ -82,7 +82,11 @@ def main():
             L.append(f"| {resolve(lang).name} | {what.get(lang, '')} | {m['test_sentences']} | "
                      f"{pct(m['identity']['word_acc'])} | {pct(m['lexicon_baseline']['word_acc'])} | "
                      f"**{pct(m['nuru_restorer']['word_acc'])}** | {pct(m['nuru_restorer']['restored_letter_acc'])} |")
-        L.append("")
+        L += ["", "**Reading these numbers honestly:** v1 learns from only 3,000–8,000 sentences per language, "
+              "so on frequent words it is about as good as a dictionary lookup (it already includes one). "
+              "Its edge is on words it never saw (higher letter accuracy). The next jumps come from data: "
+              "5–20× more correctly marked text (Wikipedia and BibleTTS transcripts, reviewed native text) "
+              "and the larger GPU model. Fon is weakest: tones are marked inconsistently in its text.", ""]
     wiki = a.models / "restore-v1-wiki" / "yor" / "metrics.json"
     if wiki.exists():
         m = json.loads(wiki.read_text())

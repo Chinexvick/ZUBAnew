@@ -1,0 +1,59 @@
+{
+ "name": "restore-v1-fon",
+ "task": "orthography-restoration",
+ "languages": [
+  "fon"
+ ],
+ "created": "2026-11-30",
+ "base": {
+  "name": "nuru/from-scratch",
+  "licence": "own",
+  "commercial": "yes"
+ },
+ "datasets": [
+  {
+   "name": "google/smol",
+   "licence": "CC-BY-4.0",
+   "commercial": "yes"
+  }
+ ],
+ "commercial": "yes",
+ "config": {
+  "arch": {
+   "emb": 128,
+   "hidden": 192,
+   "layers": 3,
+   "dropout": 0.2,
+   "kind": "conv"
+  },
+  "best_epoch": 3
+ },
+ "metrics": {
+  "identity": {
+   "der": 0.3189,
+   "restored_letter_acc": 0.0,
+   "word_acc": 0.2338,
+   "letters": 9105,
+   "words": 2972
+  },
+  "lexicon_baseline": {
+   "der": 0.1495,
+   "restored_letter_acc": 0.6391,
+   "word_acc": 0.6201,
+   "letters": 9105,
+   "words": 2972
+  },
+  "nuru_restorer": {
+   "der": 0.1441,
+   "restored_letter_acc": 0.6811,
+   "word_acc": 0.6242,
+   "letters": 9105,
+   "words": 2972
+  },
+  "test_sentences": 220
+ },
+ "artefacts": {
+  "model.pt": "1803bb70625da95e"
+ },
+ "notes": ""
+}
