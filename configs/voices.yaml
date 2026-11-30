@@ -14,6 +14,12 @@ defaults:
   eval_every_steps: 200
   max_audio_sec: 20
 
+# Diverse voices: also make a voice for every other speaker with at least min_minutes of clean audio
+# (WaxalNLP has 4-8 speakers per language, male and female).
+all_speakers:
+  enabled: true
+  min_minutes: 45
+
 voices:
   - {name: twi-kumasi-warm, language: twi, source: waxal_tts, speaker: auto, licence_gate: "yes"}
   - {name: ewe-accra-calm, language: ewe, source: waxal_tts, speaker: auto, licence_gate: "yes"}

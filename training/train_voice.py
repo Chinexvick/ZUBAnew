@@ -102,6 +102,8 @@ def main():
     p.add_argument("--eval-every", type=int, default=200)
     p.add_argument("--attn", default="flash_attention_2", help="flash_attention_2 | sdpa | eager")
     p.add_argument("--precision", default="bf16", help="bf16 | no")
+    p.add_argument("--optim", default="adamw", help="adamw | adamw8bit (bitsandbytes; fits 1.7B on 24 GB GPUs)")
+    p.add_argument("--grad-checkpointing", action="store_true", help="trade speed for memory")
     p.add_argument("--smoke", type=int, default=0, help="run N optimizer steps on CPU/GPU and exit (no save)")
     p.add_argument("--trainable", default="", help="regex of parameter names to train (default: all but speaker encoder);"
                    " e.g. 'talker.model.layers.2[67]|codec_head' for low-memory runs")
@@ -141,8 +143,13 @@ def main():
         if train_it:
             params.append(p_)
     acc.print(json.dumps({"trainable_params_M": round(sum(x.numel() for x in params) / 1e6, 1)}))
-    opt = AdamW(params,
-                lr=a.lr, weight_decay=0.01, betas=(0.9, 0.98))
+    if a.grad_checkpointing and hasattr(model.talker, "gradient_checkpointing_enable"):
+        model.talker.gradient_checkpointing_enable()
+    if a.optim == "adamw8bit":
+        import bitsandbytes as bnb
+        opt = bnb.optim.AdamW8bit(params, lr=a.lr, weight_decay=0.01, betas=(0.9, 0.98))
+    else:
+        opt = AdamW(params, lr=a.lr, weight_decay=0.01, betas=(0.9, 0.98))
     total = max(1, math.ceil(len(train_dl) / a.grad_accum) * a.epochs)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / a.warmup_steps) * 0.5 * (1 + math.cos(math.pi * min(s, total) / total)))

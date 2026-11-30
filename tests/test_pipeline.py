@@ -71,3 +71,12 @@ def test_split_long_passage_at_pauses():
 def test_split_refuses_when_no_pause():
     x = tone(40.0)
     assert split(x, SR, "One sentence. Two sentence. Three.", max_sec=12.0) is None
+
+
+def test_frontend_flags_missing_tones():
+    from nuru.frontend import prepare, tone_coverage
+    assert tone_coverage("Ẹ káàárọ̀, ṣé dáadáa ni?") > 0.5
+    _, w = prepare("E kaaro, se daadaa ni o?", "yor")
+    assert any(x.startswith("tones") for x in w)
+    t, w = prepare("I get 2 pikin", "pcm")
+    assert t == "I get two pikin" and not w

@@ -56,6 +56,15 @@ def select(a):
         spk = voices.pick_speaker(table, v["language"], v.get("source")) if v["speaker"] == "auto" else {"speaker": v["speaker"]}
         if spk:
             made.append(voices.write_voice(clips, spk["speaker"], v["name"], str(out / "voices" / v["name"])))
+    # Diverse voices: one extra voice per speaker with enough clean audio (configs/voices.yaml: all_speakers)
+    extra = config.load("voices").get("all_speakers") or {}
+    if extra.get("enabled"):
+        taken = {m["speaker"] for m in made}
+        for s in table:
+            if s["speaker"] in taken or s["minutes"] < extra.get("min_minutes", 45):
+                continue
+            name = f"{s['language']}-{(s['gender'] or 'voice')[:1]}-{s['speaker'].split('_')[-1]}".lower()
+            made.append(voices.write_voice(clips, s["speaker"], name, str(out / "voices" / name)))
     (out / "REPORT.md").write_text(report.build(clips, rejected, table, made), encoding="utf-8")
     print(f"report: {out / 'REPORT.md'}  voices: {[m['voice'] for m in made]}")
 

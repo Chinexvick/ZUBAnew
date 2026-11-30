@@ -59,6 +59,8 @@ python eval/evaluate.py --checkpoint runs/twi-kumasi-warm/best \
 NURU_VOICES=runs/serving uvicorn serve.app:app --port 8000
 ```
 
+**Google Colab (Pro):** open [`notebooks/nuru_colab.ipynb`](notebooks/nuru_colab.ipynb) in Colab. It picks settings for the GPU you get (A100, L4 or T4), saves checkpoints to Google Drive, and lets you listen to the data and the new voice.
+
 You can also run steps 1–4 in one go: `bash scripts/run_voice.sh twi twi-kumasi-warm aka`. To run on a rented GPU, see [infra/Dockerfile](infra/Dockerfile).
 
 ## What has been run and verified (30 Nov 2026)

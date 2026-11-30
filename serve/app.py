@@ -80,14 +80,17 @@ def speak(body: SpeakIn, _=Depends(auth)):
         raise HTTPException(404, f"unknown voice '{body.voice}'")
     if len(body.text) > MAX_CHARS:
         raise HTTPException(413, f"text longer than {MAX_CHARS} characters; split it into sentences")
+    from nuru.frontend import prepare
+    text, warnings = prepare(body.text, vs[body.voice]["language"])
     tts = model_for(body.voice)
-    wavs, sr = tts.generate_custom_voice(text=body.text, speaker=body.voice, temperature=body.temperature)
+    wavs, sr = tts.generate_custom_voice(text=text, speaker=body.voice, temperature=body.temperature)
     buf = io.BytesIO()
     sf.write(buf, wavs[0], sr, format="WAV", subtype="PCM_16")
     if body.format == "json":
-        return {"voice": body.voice, "language": vs[body.voice]["language"], "sample_rate": sr,
+        return {"voice": body.voice, "language": vs[body.voice]["language"], "sample_rate": sr, "warnings": warnings,
                 "audio_base64": base64.b64encode(buf.getvalue()).decode()}
-    return Response(buf.getvalue(), media_type="audio/wav")
+    headers = {"X-Nuru-Warnings": "; ".join(warnings)} if warnings else None
+    return Response(buf.getvalue(), media_type="audio/wav", headers=headers)
 
 
 @app.get("/healthz")
