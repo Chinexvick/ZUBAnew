@@ -147,7 +147,7 @@ def report(langs: dict[str, dict], out_md: Path) -> str:
             h = v.get("hours")
             extra = f" {h:g} h" + ("" if v.get("exact", True) else "≈") if h else ""
             if v.get("speakers"):
-                extra += f", {v['speakers']} spk"
+                extra += f", {v['speakers']} spk ≈{60 * h / v['speakers']:.0f} min each" if h else f", {v['speakers']} spk"
             lic = "" if v["commercial"] == "yes" else f" ({v['commercial']})"
             parts.append(f"{sid}{extra}{lic}")
         return "; ".join(parts)
@@ -175,7 +175,8 @@ def report(langs: dict[str, dict], out_md: Path) -> str:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--omni-scan", type=Path, default=None)
+    ap.add_argument("--omni-scan", type=Path, default=_DIR / "omni_scan.jsonl",
+                    help="exact per-file hours/speakers from nuru.speech.scan_omni (shipped in configs/speech)")
     ap.add_argument("--report", type=Path, default=config.ROOT / "docs" / "reports" / "speech_coverage.md")
     a = ap.parse_args(argv)
     langs = build(a.omni_scan)

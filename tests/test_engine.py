@@ -138,3 +138,26 @@ def test_normalise_drops_written_out_digits_and_noise_tags():
     assert normalise("Arah jẹ́ ẹgbẹ̀rin ó dín mẹ́ẹ̀ẹ́dọ́gbọ̀n (775)") == "Arah jẹ́ ẹgbẹ̀rin ó dín mẹ́ẹ̀ẹ́dọ́gbọ̀n"
     assert normalise("<noise> Raboke avao <laugh> zao") == "Raboke avao zao"
     assert normalise("Ọdún 2025 ni") == "Ọdún 2025 ni"
+
+
+def test_session_splitter_finds_lines_at_long_pauses():
+    import numpy as np
+    from nuru.speech.split_session import split
+    sr = 16000
+    rng = np.random.default_rng(0)
+    speech = lambda s: (0.2 * rng.standard_normal(int(s * sr))).astype("float32")
+    gap = lambda s: (0.0005 * rng.standard_normal(int(s * sr))).astype("float32")
+    # three lines; line 2 contains a short 0.4 s hesitation that must NOT split it
+    x = np.concatenate([gap(0.5), speech(2), gap(2), speech(1), gap(0.4), speech(1), gap(2), speech(3), gap(0.5)])
+    segs = split(x, sr, 3)
+    assert segs is not None and len(segs) == 3
+    lens = [(e - s) / sr for s, e in segs]
+    assert 2.4 < lens[1] < 3.2          # 1 + 0.4 + 1 s plus padding: hesitation kept inside the line
+    assert split(x, sr, 6) is None       # too few pauses -> refuse rather than misalign
+
+
+def test_speech_plan_maps_sources():
+    from nuru.speech.plan import plan
+    srcs = [p["src"] for p in plan("yor", include_omni=False)]
+    assert "bibletts:yoruba:yor" in srcs and "fleurs:yo_ng:yor" in srcs
+    assert all(p["commercial"] == "yes" for p in plan("yor", commercial_only=True, include_omni=False))

@@ -67,7 +67,12 @@ data/studio/<lang>/<speaker_id>/metadata.csv        # <line_id>|<exact text as s
 data/studio/<lang>/<speaker_id>/speaker.json        # {"gender","age_band","region","dialect","consent_id"}
 ```
 
+Phone sessions recorded as one long file per section are split into lines automatically
+(the N−1 longest pauses for N lines; refuses to write anything if the count does not match):
+
 ```bash
+python -m nuru.speech.split_session --audio session3.wav --script data/scripts/yor_script.csv \
+    --first yor_r0201 --lines 100 --speaker spk07 --out data/studio/yor
 python -m nuru.cli build --local data/studio/yor --local-lang yor --out data/own_yor
 ```
 

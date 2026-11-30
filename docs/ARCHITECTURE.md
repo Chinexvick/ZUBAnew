@@ -57,11 +57,22 @@ Every language is described once and every engine reads the same description.
   and our own recordings. CTC models for real-time agent use; LLM-ASR for accuracy.
 * Output goes through restoration, so transcripts carry correct tones.
 
-## 5. Voice (TTS) — `training/`, `nuru/prepare.py` (built)
+## 5. Voice (TTS) — `training/`, `nuru/prepare.py`, `nuru/speech/`
 
-* Base: **Qwen3-TTS-12Hz** (Apache-2.0), one fine-tuned voice per speaker.
-* Data: WaxalNLP studio reads (licence per provider), own voice talent.
-* Front-end: language core normalisation → numbers → lexicon → restoration.
+Why generic TTS sounds foreign in African languages: it learned them from little or no native
+audio, so it reads our words with another language's melody. Nuru is built the other way round:
+
+1. **Native data first.** `nuru/speech/catalogue.py` maps every open native-speech source per
+   language (213 African languages so far, tiers S/A/B/C); `nuru.speech.plan <lang>` turns that
+   into download flags; the recording kit (`docs/RECORDING_KIT.md`) covers languages with no data.
+2. **Language adaptation.** Qwen3-TTS-12Hz (Apache-2.0) is first trained on *all* clean native
+   speakers of the language at once (`train_voice.py --multi-speaker`, each clip conditioned on
+   its own speaker), so tones, rhythm and vowel quality come from many real speakers.
+3. **Voice fine-tune.** Each Nuru voice is one native speaker, fine-tuned from the adapted model.
+4. **Text front-end.** Normalisation → number reader → lexicon → orthography restoration, so the
+   model is always given correctly toned text.
+5. **Gates.** ASR intelligibility, speaker similarity, MOS ≥ 4.0 and the tone minimal-pair test
+   with native listeners before a voice is published.
 
 ## 6. Nuru brain (LLM) — `recipes/llm/`
 
