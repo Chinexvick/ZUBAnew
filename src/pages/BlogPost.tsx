@@ -3,11 +3,12 @@ import { Link, useParams } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { Icon } from '../components/Icon';
 import { Photo } from '../components/Photo';
-import { CtaBand, Section } from '../components/ui';
+import { Section } from '../components/ui';
 import { findPost, posts, type Block } from '../content/blog';
 import { ease } from '../lib/motion';
 import { usePageMeta } from '../lib/usePageMeta';
 import { Meta, PostCard } from './Blog';
+import { Comments } from '../components/Comments';
 import NotFound from './NotFound';
 
 export default function BlogPost() {
@@ -71,6 +72,7 @@ export default function BlogPost() {
               <p>Found this helpful? Share it with someone who could use it.</p>
               <Share title={post.title} inline />
             </div>
+            <Comments slug={post.slug} />
           </div>
         </div>
       </article>
@@ -84,11 +86,6 @@ export default function BlogPost() {
           ))}
         </ul>
       </Section>
-
-      <CtaBand
-        title="Ready to start speaking?"
-        text="Join the Zualingo waitlist and learn African languages with lessons, places and people in one app."
-      />
     </>
   );
 }

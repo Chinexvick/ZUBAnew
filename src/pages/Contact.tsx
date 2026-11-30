@@ -58,7 +58,7 @@ export default function Contact() {
               </span>
               <span className="scard__body">
                 <span className="scard__title">Help center</span>
-                <span className="scard__text">Quick answers about the app, Premium and ZUBA.</span>
+                <span className="scard__text">Quick answers about the app, Nuru and Premium.</span>
                 <span className="scard__cta">
                   Browse answers <Icon name="arrow" size={14} />
                 </span>

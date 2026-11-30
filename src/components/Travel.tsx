@@ -34,7 +34,7 @@ export function Travel({ more }: { more?: boolean }) {
       </motion.ul>
       {more && (
         <p className="travel__more">
-          <Link to="/explore" className="btn btn--outline">
+          <Link to="/explore#destinations" className="btn btn--outline">
             Explore destinations →
           </Link>
         </p>

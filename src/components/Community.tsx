@@ -17,7 +17,7 @@ const screens = [
   {
     screen: 'intro3',
     title: 'Meet people, share trips',
-    text: 'Chat, join groups, go live and send gifts. Your wallet is built in.',
+    text: 'Chat, join groups, go live and share your best moments.',
   },
 ];
 

@@ -38,7 +38,7 @@ export function Connect() {
             <div className="earn" aria-hidden>
               <img src="/brand/zuba-logo@2x.png" alt="" width={28} height={28} />
               <span>
-                <strong>+250 ZUBA</strong> gift received
+                <strong>+250</strong> ZUBA points
               </span>
             </div>
           </div>

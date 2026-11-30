@@ -16,10 +16,18 @@ const access = [
 ] as const;
 
 const useCases = [
-  { icon: 'card', title: 'Fintech & banking', text: 'Customer support and voice banking in the language your customers actually speak.' },
-  { icon: 'school', title: 'Education', text: 'Mother-tongue tutoring, reading support and language courses for schools and edtech.' },
-  { icon: 'heart', title: 'Health & public services', text: 'Clear information and outreach that reaches people in their own language.' },
-  { icon: 'truck', title: 'Travel & hospitality', text: 'Guides, bookings and support that greet every traveller like a local.' },
+  { icon: 'spark', title: 'AI apps & assistants', text: 'Build chatbots, tutors and assistants that talk to people in Yoruba, Swahili, Amharic, Zulu and hundreds more.' },
+  { icon: 'phone', title: 'AI voice agents for calls', text: 'Answer and make phone calls with a natural African voice for bookings, reminders, sales and support, day and night.' },
+  { icon: 'briefcase', title: 'African businesses', text: 'Serve every customer in their own language, from a Lagos bank to a Nairobi hospital or a Kigali online store.' },
+  { icon: 'users', title: 'Global companies entering Africa', text: 'Launch in new African markets with support, onboarding and marketing that sound local from day one.' },
+  { icon: 'card', title: 'Fintech & banking', text: 'Voice banking, payment help and fraud alerts in the language your customers actually speak.' },
+  { icon: 'chat', title: 'Customer support & call centres', text: 'Multilingual agents, live call translation and transcripts that understand African accents.' },
+  { icon: 'school', title: 'Education & edtech', text: 'Mother-tongue tutoring, reading support and language courses for schools and learning apps.' },
+  { icon: 'heart', title: 'Health & public services', text: 'Clear health information, outreach and hotlines that reach people in their own language.' },
+  { icon: 'leaf', title: 'Agriculture', text: 'Weather, market prices and farming advice delivered by voice to farmers in their local language.' },
+  { icon: 'camera', title: 'Media & entertainment', text: 'Dubbing, subtitles and voice-overs for films, podcasts, games and ads in African languages.' },
+  { icon: 'truck', title: 'Travel & hospitality', text: 'Guides, bookings and concierge support that greet every traveller like a local.' },
+  { icon: 'store', title: 'E-commerce & delivery', text: 'Product search, order updates and delivery calls that work in the languages people shop in.' },
 ] as const;
 
 export const apiPlans = [
@@ -171,8 +179,8 @@ export default function Developers() {
         </div>
       </Section>
 
-      <Section eyebrow="BUILT FOR" title="Products that serve Africa">
-        <FeatureGrid items={[...useCases]} cols={4} />
+      <Section eyebrow="USE CASES" title="What you can build with Nuru">
+        <FeatureGrid items={[...useCases]} cols={3} />
       </Section>
 
       <Section eyebrow="PRICING" title="Simple plans for every team">

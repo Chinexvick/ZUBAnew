@@ -1,8 +1,7 @@
 import { Community } from '../components/Community';
 import { Connect } from '../components/Connect';
+import { SocialCards } from '../components/Socials';
 import { PageHero } from '../components/PageHero';
-import { PoweredByZuba } from '../components/PoweredByZuba';
-import { CtaBand } from '../components/ui';
 import { usePageMeta } from '../lib/usePageMeta';
 
 export default function CommunityPage() {
@@ -17,8 +16,7 @@ export default function CommunityPage() {
       />
       <Connect />
       <Community />
-      <PoweredByZuba />
-      <CtaBand title="Your people are waiting." text="Join the waitlist and be part of the Zualingo community from day one." />
+      <SocialCards />
     </>
   );
 }

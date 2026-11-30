@@ -6,11 +6,11 @@ import { helpTopics } from './content/help';
  * build-time prerender (scripts/prerender.mjs) so every page ships real HTML with the right
  * <title>, description, canonical URL, social preview and structured data.
  */
-export const SITE_URL = 'https://zualingo-web.vercel.app';
+export const SITE_URL = 'https://zualingo.app';
 export const SITE_NAME = 'Zualingo';
 export const DEFAULT_TITLE = 'Zualingo — Your gateway to everything Africa';
 export const DEFAULT_DESCRIPTION =
-  'Learn African languages, reconnect with your roots, explore the places and stories behind them, meet people and fly there. Join the Zualingo waitlist.';
+  'Learn any African language with Nuru, an AI that speaks over 500 African languages. Explore cultures and destinations, connect with locals and join the Zualingo waitlist.';
 export const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export type PageMeta = {
@@ -33,7 +33,7 @@ const pages: Record<string, PageMeta> = {
   },
   '/help': {
     title: 'Help center',
-    description: 'Answers to common questions about Zualingo, the waitlist, languages, Premium and ZUBA.',
+    description: 'Answers to common questions about Zualingo, the waitlist, languages, Nuru and Premium.',
   },
   '/developers': {
     title: 'Nuru API',
@@ -104,7 +104,18 @@ export function jsonLdFor(pathname: string): object[] {
   });
 
   if (path === '/') {
-    return [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` }];
+    return [
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'MobileApplication',
+        name: SITE_NAME,
+        operatingSystem: 'Android, iOS',
+        applicationCategory: 'EducationalApplication',
+        description: DEFAULT_DESCRIPTION,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+    ];
   }
   if (path === '/help') {
     return [
@@ -138,6 +149,19 @@ export function jsonLdFor(pathname: string): object[] {
         mainEntityOfPage: `${SITE_URL}${path}`,
       },
       crumbs([['Home', '/'], ['Blog', '/blog'], [post.title, path]]),
+    ];
+  }
+  if (path === '/nuru' || path === '/developers') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: path === '/nuru' ? 'Nuru' : 'Nuru API',
+        applicationCategory: path === '/nuru' ? 'EducationalApplication' : 'DeveloperApplication',
+        description: pages[path].description,
+        publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },
+      },
+      crumbs([['Home', '/'], [pages[path].title as string, path]]),
     ];
   }
   const meta = pages[path];

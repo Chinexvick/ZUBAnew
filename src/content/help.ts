@@ -60,12 +60,12 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'premium',
     icon: 'star',
-    title: 'Premium & ZUBA',
-    blurb: 'Plans, prices and how ZUBA points work.',
+    title: 'Premium',
+    blurb: 'Plans, prices and what you unlock.',
     faqs: [
       {
         q: 'How much is Premium?',
-        a: '$4 a month, $16 for 6 months or $30 a year. You can pay by card or with ZUBA.',
+        a: '$4 a month, $16 for 6 months or $30 a year.',
       },
       {
         q: 'What does Premium unlock?',
@@ -73,7 +73,7 @@ export const helpTopics: HelpTopic[] = [
       },
       {
         q: 'What is ZUBA?',
-        a: 'ZUBA is the token that powers Zualingo. You earn ZUBA points as you learn, and your wallet is built into the app.',
+        a: 'ZUBA is the official token that powers Zualingo. You earn ZUBA points for free while using the app or the API, and your points can become ZUBA tokens you can use in real life.',
       },
     ],
   },

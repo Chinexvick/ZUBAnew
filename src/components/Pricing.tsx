@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { fadeUp, stagger, viewport } from '../lib/motion';
 import { SectionHead } from './SectionHead';
 
-const premium = ['✓ Every lesson and level unlocked', '✓ Gift Premium to any username', '✓ Pay by card or ZUBA'];
+const premium = ['✓ Every lesson and level unlocked', '✓ Gift Premium to any username'];
 
 const plans = [
   { name: 'Free', price: '$0', per: '/forever', features: ['✓ Starter lessons', '✓ Explore places and history', '✓ Earn ZUBA points'] },

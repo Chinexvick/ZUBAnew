@@ -7,7 +7,7 @@ const features = [
   { icon: 'camera', title: 'Movies & folktales', text: 'Animated African folktales and hero stories that bring the language to life.' },
   { icon: 'star', title: 'Quizzes & challenges', text: 'Quick games and challenges that make practice feel like play, every single day.' },
   { icon: 'users', title: 'Live rooms & groups', text: 'Go live, host rooms, join groups and chat with people who share your roots or your curiosity.' },
-  { icon: 'wallet', title: 'ZUBA wallet', text: 'Earn as you learn, receive gifts and tips, and keep it all in the wallet built into the app.' },
+  { icon: 'wallet', title: 'Earn ZUBA points', text: 'Earn free ZUBA points as you learn and share, then turn them into a token you can use in real life.' },
 ] as const;
 
 export function Features() {

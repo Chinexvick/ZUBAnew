@@ -1,3 +1,4 @@
+import { SocialLinks } from './Socials';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { fadeIn, fadeUp, stagger } from '../lib/motion';
@@ -6,7 +7,7 @@ import { JoinButton } from './JoinButton';
 const cols = [
   { title: 'Product', links: [['Explore', '/explore'], ['Community', '/community'], ['Nuru AI', '/nuru'], ['Pricing', '/pricing'], ['Nuru API', '/developers']] },
   { title: 'Company', links: [['About', '/about'], ['Contact', '/contact'], ['Blog', '/blog']] },
-  { title: 'Resources', links: [['Help center', '/help'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['zubatoken.com', 'https://zubatoken.com']] },
+  { title: 'Resources', links: [['Help center', '/help'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Visit ZUBA website', 'https://zubatoken.com']] },
 ];
 
 export function Footer() {
@@ -25,6 +26,7 @@ export function Footer() {
             <span className="footer__logo-name">Zualingo</span>
           </div>
           <p className="footer__tag">Your gateway to everything Africa.</p>
+          <SocialLinks className="socials--footer" />
         </motion.div>
 
         <motion.div className="footer__badges" variants={fadeUp}>
@@ -58,7 +60,7 @@ export function Footer() {
         <div className="footer__legal">
           <span>© 2026 Zualingo. All rights reserved.</span>
           <a className="footer__zuba" href="https://zubatoken.com" target="_blank" rel="noopener noreferrer">
-            <img src="/brand/zuba-logo@2x.png" alt="" width={18} height={18} /> Powered by ZUBA
+            <img src="/brand/zuba-logo@2x.png" alt="" width={18} height={18} /> Powered by ZUBA token
           </a>
           <span className="footer__legal-links">
             <Link to="/privacy">Privacy</Link> • <Link to="/terms">Terms</Link>

@@ -36,7 +36,7 @@ export default function Help() {
           <span className="sr-only">Search help articles</span>
           <input
             type="search"
-            placeholder="Search e.g. “Yoruba”, “Premium”, “ZUBA”"
+            placeholder="Search e.g. “Yoruba”, “Premium”, “Nuru”"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

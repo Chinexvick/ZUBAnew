@@ -1,8 +1,8 @@
 import { Flights } from '../components/Flights';
 import { ItemMarquee } from '../components/ItemMarquee';
 import { PageHero } from '../components/PageHero';
-import { Travel } from '../components/Travel';
-import { CtaBand, Section } from '../components/ui';
+import { Destinations } from '../components/Destinations';
+import { Section } from '../components/ui';
 import { posts } from '../content/blog';
 import { PostCard } from './Blog';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -18,9 +18,9 @@ export default function Explore() {
         lead="White-sand islands and rock-hewn churches, roaring waterfalls and markets that never sleep. Discover the places behind every language, learn their history and plan the journey of a lifetime."
         photo={{ pexels: 27878404, alt: 'Aerial view of Victoria Falls and the Zambezi river' }}
       />
-      <Travel />
-      <ItemMarquee />
+      <Destinations />
       <Flights />
+      <ItemMarquee />
       <Section eyebrow="STORIES" title="Long reads from across the continent">
         <ul className="bgrid">
           {stories.map((p) => (
@@ -30,7 +30,6 @@ export default function Explore() {
           ))}
         </ul>
       </Section>
-      <CtaBand title="Your next adventure starts with hello." text="Join the waitlist and start learning the language of the place you dream of." />
     </>
   );
 }

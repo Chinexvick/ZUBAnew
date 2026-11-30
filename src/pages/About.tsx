@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { PageHero } from '../components/PageHero';
 import { Photo } from '../components/Photo';
-import { CtaBand, FeatureGrid, Section } from '../components/ui';
+import { FeatureGrid, Section } from '../components/ui';
 import { photos } from '../content/photos';
 import { fadeUp, stagger, viewport } from '../lib/motion';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -10,7 +10,7 @@ const offer = [
   { icon: 'book', title: 'Learn', text: 'AI-powered lessons in African languages, from your first greeting to fluent conversation.' },
   { icon: 'pin', title: 'Explore', text: 'Places across the continent, with the history, food and festivals behind them.' },
   { icon: 'users', title: 'Connect', text: 'Meet people, join groups and chats, share trips and go live.' },
-  { icon: 'wallet', title: 'Earn', text: 'Earn ZUBA points as you learn. Your wallet is built in.' },
+  { icon: 'wallet', title: 'Earn', text: 'Earn free ZUBA points as you learn and share.' },
 ] as const;
 
 export default function About() {
@@ -56,8 +56,6 @@ export default function About() {
       <Section eyebrow="WHAT YOU CAN DO" title="One app, four ways to grow">
         <FeatureGrid items={[...offer]} cols={4} />
       </Section>
-
-      <CtaBand title="Be first to learn with Zualingo." text="Join the waitlist and we’ll let you in when the app opens." secondary={{ label: 'Contact us', to: '/contact' }} />
     </>
   );
 }
