@@ -16,3 +16,7 @@ uvicorn>=0.29
 pydantic>=2
 pytest>=7
 bitsandbytes>=0.43; platform_system=='Linux'
+scikit-learn>=1.4
+httpx
+# GPU recipes (translation / LLM LoRA): pip install peft
+# ASR baseline: pip install omnilingual-asr

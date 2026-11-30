@@ -12,6 +12,11 @@ Examples
 
   # Common Voice folder downloaded from Mozilla Data Collective
   python -m nuru.cli build --common-voice /data/cv/sw --cv-lang swa --out data/cv_swa
+
+  # any mix of native-speech sources, SOURCE:CODE[:NURU_LANG]
+  python -m nuru.cli build --src bibletts:yoruba:yor --src waxal_tts:yor --src fleurs:yo_ng:yor \
+      --src omni:yor_Latn:yor --out data/yor_all
+  sources: waxal_tts, waxal_asr, omni, fleurs, bibletts, kallaama
 """
 from __future__ import annotations
 
@@ -22,11 +27,36 @@ import os
 from pathlib import Path
 
 from . import config, prepare, report, voices
-from .sources import iter_common_voice, iter_local, iter_waxal_tts
+from .sources import iter_common_voice, iter_fleurs, iter_local, iter_omnilingual, iter_openslr, iter_waxal_tts
+
+BIBLETTS = {"akuapem-twi": "twi", "asante-twi": "twi", "ewe": "ewe", "hausa": "hau", "lingala": "lin", "yoruba": "yor"}
+KALLAAMA = {"wol": "wol", "fuc": "fuc", "srr": "srr"}
+
+
+def _src(spec: str, a):
+    parts = spec.split(":")
+    kind, code = parts[0], parts[1]
+    lang = parts[2] if len(parts) > 2 else code
+    tok = os.getenv("HF_TOKEN")
+    if kind in ("waxal_tts", "waxal_asr"):
+        return iter_waxal_tts(code, a.split, cache_dir=a.cache, max_shards=a.max_shards, token=tok,
+                              kind="TTS" if kind == "waxal_tts" else "ASR", language=lang)
+    if kind == "omni":
+        return iter_omnilingual(code, lang, split="train", cache_dir="data/raw/omnilingual",
+                                max_shards=a.max_shards, token=tok)
+    if kind == "fleurs":
+        return iter_fleurs(code, lang, split=a.split if a.split != "validation" else "dev", token=tok)
+    if kind == "bibletts":
+        return iter_openslr(f"https://www.openslr.org/resources/129/{code}.tgz", BIBLETTS.get(code, lang),
+                            "bibletts", "CC-BY-SA-4.0", "review", speaker=f"bibletts_{code}", max_items=a.limit)
+    if kind == "kallaama":
+        return iter_openslr(f"https://www.openslr.org/resources/151/speech_dataset_{code}.tar.gz",
+                            KALLAAMA.get(code, lang), "kallaama", "CC-BY-4.0", "yes", max_items=a.limit)
+    raise SystemExit(f"unknown source '{kind}' in --src {spec}")
 
 
 def _rows(a):
-    its = []
+    its = [_src(s, a) for s in (a.src or [])]
     for lang in [x for x in (a.waxal or "").split(",") if x]:
         its.append(iter_waxal_tts(lang, a.split, cache_dir=a.cache, max_shards=a.max_shards, token=os.getenv("HF_TOKEN")))
     if a.local:
@@ -74,6 +104,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="fetch, clean, select voices, write report")
     b.add_argument("--waxal", help="comma-separated WaxalNLP TTS languages, e.g. yor,hau,twi")
+    b.add_argument("--src", action="append", help="SOURCE:CODE[:NURU_LANG], repeatable (see examples)")
     b.add_argument("--split", default="train")
     b.add_argument("--max-shards", type=int, default=None)
     b.add_argument("--local", help="folder of own recordings")

@@ -1,4 +1,8 @@
-# Nuru Voice
+# Nuru Engine (voice + language AI)
+
+> The engine now covers more than voice: language identification, orthography restoration, translation, listening (ASR) and the Nuru brain share one language core. Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md); the text engine is described in [docs/TEXT_ENGINE.md](docs/TEXT_ENGINE.md).
+
+## Nuru Voice
 
 Nuru Voice is the speech model behind Nuru, the Zualingo AI. The goal is African voices with real intonation that don't sound synthetic, sold through the Nuru API.
 

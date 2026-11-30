@@ -3,9 +3,10 @@
 Pronunciation accuracy depends on the text as much as the model:
 - Lexicon overrides (configs/lexicon/<lang>.tsv: written<TAB>spoken) for names, brands and loanwords.
 - Number handling per language (configs/languages.yaml).
-- Tone-mark check: Yoruba/Igbo typed without tone marks is ambiguous ("oko" = husband, hoe,
-  vehicle, spear...). We flag it so the app can ask for marked text, and a diacritic-restoration
-  model can be plugged in here (planned, see docs/PLAN.md).
+- Number reading per language (nuru.lang.numbers; reviewed readers first, drafts flagged).
+- Orthography restoration: text typed on a plain keyboard ("E kaaro") is restored to the
+  correct orthography ("Ẹ káàrọ̀") by Nuru's restorer before speaking. Marks the user typed
+  are always kept.
 """
 from __future__ import annotations
 
@@ -15,6 +16,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import config
+from .lang import numbers as numreaders
+from .lang import resolve
 from .text import normalise, verbalise_numbers
 
 TONAL = {"yor", "ibo", "ewe", "twi"}
@@ -50,16 +53,32 @@ def tone_coverage(text: str) -> float:
     return marked / vowels if vowels else 1.0
 
 
-def prepare(text: str, lang: str) -> tuple[str, list[str]]:
+def prepare(text: str, lang: str, restore: bool = True) -> tuple[str, list[str]]:
     warnings = []
+    code = (resolve(lang).code if resolve(lang) else lang)
     t = normalise(text)
-    for pat, spoken in lexicon(lang):
+    for pat, spoken in lexicon(code):
         t = pat.sub(spoken, t)
-    policy = config.languages().get(lang, {}).get("numbers", "drop")
+    policy = config.languages().get(code, {}).get("numbers", "drop")
     if policy not in ("drop", "keep"):
         t = verbalise_numbers(t, policy)
     elif re.search(r"\d", t):
-        warnings.append("digits: write numbers out in words for correct pronunciation")
-    if lang in {"yor", "ibo"} and tone_coverage(t) < 0.15 and len(t) > 12:
+        t2, done = numreaders.verbalise(t, code, reviewed_only=True)
+        if not done:
+            t2, done = numreaders.verbalise(t, code, reviewed_only=False)
+            if numreaders.available(code, reviewed_only=False):
+                warnings.append("numbers: read with a draft number reader (native review pending)")
+        t = t2
+        if not done:
+            warnings.append("digits: write numbers out in words for correct pronunciation")
+    if restore:
+        from . import engine
+        r = engine.restorer(code)
+        if r is not None:
+            restored = r.restore(t)
+            if restored != t:
+                warnings.append("orthography: tones/letters restored automatically")
+                t = restored
+    if code in {"yor", "ibo"} and tone_coverage(t) < 0.15 and len(t) > 12:
         warnings.append("tones: text has few or no tone marks; pronunciation may be ambiguous")
     return t, warnings

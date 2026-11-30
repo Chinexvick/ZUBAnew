@@ -30,7 +30,7 @@ KEYS = {k.strip() for k in os.getenv("NURU_API_KEYS", "").split(",") if k.strip(
 DEVICE = os.getenv("NURU_DEVICE", "cuda:0" if torch.cuda.is_available() else "cpu")
 MAX_CHARS = int(os.getenv("NURU_MAX_CHARS", "600"))
 
-app = FastAPI(title="Nuru speech", version="0.1.0")
+app = FastAPI(title="Nuru Engine", version="0.2.0")
 _models: dict[str, object] = {}
 _lock = threading.Lock()
 
@@ -91,6 +91,11 @@ def speak(body: SpeakIn, _=Depends(auth)):
                 "audio_base64": base64.b64encode(buf.getvalue()).decode()}
     headers = {"X-Nuru-Warnings": "; ".join(warnings)} if warnings else None
     return Response(buf.getvalue(), media_type="audio/wav", headers=headers)
+
+
+from serve.text_api import router as _text_router  # noqa: E402
+
+app.include_router(_text_router, dependencies=[Depends(auth)])
 
 
 @app.get("/healthz")

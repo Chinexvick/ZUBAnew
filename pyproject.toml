@@ -3,13 +3,16 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nuru-voice"
-version = "0.1.0"
-description = "Data, training and serving for Zualingo's Nuru African TTS voices"
+name = "nuru-engine"
+version = "0.2.0"
+description = "Nuru Engine: African language AI (voice, text, translation, ASR, LLM) for Zualingo"
 requires-python = ">=3.10"
 
 [project.scripts]
 nuru-data = "nuru.cli:main"
 
 [tool.setuptools]
-packages = ["nuru", "nuru.sources"]
+packages = ["nuru", "nuru.sources", "nuru.lang", "nuru.lang.numbers", "nuru.corpus", "nuru.models"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml"]

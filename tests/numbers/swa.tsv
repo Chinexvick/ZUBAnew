@@ -1,0 +1,55 @@
+# Native-speaker review sheet. Fill `correct` only where Nuru's reading is wrong or unnatural.
+# When every row is checked, set REVIEWED = True in nuru/lang/numbers/swa.py
+number	nuru_reading	correct	notes
+0	sifuri		
+1	moja		
+2	mbili		
+3	tatu		
+4	nne		
+5	tano		
+6	sita		
+7	saba		
+8	nane		
+9	tisa		
+10	kumi		
+11	kumi na moja		
+12	kumi na mbili		
+15	kumi na tano		
+19	kumi na tisa		
+20	ishirini		
+21	ishirini na moja		
+25	ishirini na tano		
+30	thelathini		
+40	arobaini		
+50	hamsini		
+60	sitini		
+70	sabini		
+80	themanini		
+90	tisini		
+99	tisini na tisa		
+100	mia moja		
+101	mia moja na moja		
+105	mia moja na tano		
+110	mia moja na kumi		
+120	mia moja na ishirini		
+123	mia moja ishirini na tatu		
+150	mia moja na hamsini		
+200	mia mbili		
+250	mia mbili na hamsini		
+365	mia tatu sitini na tano		
+500	mia tano		
+999	mia tisa tisini na tisa		
+1000	elfu moja		
+1001	elfu moja na moja		
+1050	elfu moja na hamsini		
+1100	elfu moja mia moja		
+1999	elfu moja mia tisa tisini na tisa		
+2000	elfu mbili		
+2025	elfu mbili ishirini na tano		
+2500	elfu mbili mia tano		
+10000	elfu kumi		
+12345	elfu kumi na mbili mia tatu arobaini na tano		
+100000	elfu mia moja		
+250000	elfu mia mbili na hamsini		
+1000000	milioni moja		
+2500000	milioni mbili elfu mia tano		

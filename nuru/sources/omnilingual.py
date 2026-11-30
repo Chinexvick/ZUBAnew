@@ -25,9 +25,10 @@ def iter_omnilingual(config: str, language: str, split: str = "train", cache_dir
             for row in batch.to_pylist():
                 audio = row.get("audio") or {}
                 yield {
-                    "id": f"omni_{config}_{row.get('id') or row.get('utterance_id') or i}",
+                    "id": f"omni_{config}_{row.get('speaker_id')}_{row.get('prompt_id')}_{row.get('segment_id')}",
                     "audio": audio.get("bytes") if isinstance(audio, dict) else audio,
-                    "text": row.get("raw_text") or row.get("text") or row.get("transcription") or "",
+                    # raw_text keeps the speaker's own words; <noise>-style tags are removed by normalise()
+                    "text": (row.get("raw_text") or row.get("text") or "").replace("\n", " "),
                     "speaker": f"omni_{config}_{row.get('speaker_id') or 'unk'}",
                     "gender": "",
                     "language": language,

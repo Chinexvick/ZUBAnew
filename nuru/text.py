@@ -16,7 +16,9 @@ import unicodedata
 _QUOTES = {"‘": "'", "’": "'", "ʼ": "'", "“": '"', "”": '"', "«": '"', "»": '"'}
 _DASHES = {"–": "-", "—": "-", "−": "-"}
 _DEBRIS = re.compile(r"[=#*_~^|<>\\{}]")
-_BRACKETS = re.compile(r"\[[^\]]*\]|\{[^}]*\}")
+_BRACKETS = re.compile(r"\[[^\]]*\]|\{[^}]*\}|<[a-z_]+>")
+# "méjìdínláàádóje (128)": the number is already written out; the narrator does not read the digits
+_PAREN_NUM = re.compile(r"\s*\(\s*\d[\d,.\s]*\)")
 _SPACE_PUNCT = re.compile(r"\s+([,.;:!?])")
 _MULTI_PUNCT = re.compile(r"([,.;:!?])\1+")
 _WS = re.compile(r"\s+")
@@ -31,6 +33,7 @@ def normalise(text: str) -> str:
         t = t.replace(a, b)
     t = t.replace("…", "...")
     t = _BRACKETS.sub(" ", t)
+    t = _PAREN_NUM.sub("", t)
     t = _DEBRIS.sub(" ", t)
     t = _WS.sub(" ", t).strip()
     t = _SPACE_PUNCT.sub(r"\1", t)

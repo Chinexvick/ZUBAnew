@@ -76,7 +76,8 @@ def test_split_refuses_when_no_pause():
 def test_frontend_flags_missing_tones():
     from nuru.frontend import prepare, tone_coverage
     assert tone_coverage("Ẹ káàárọ̀, ṣé dáadáa ni?") > 0.5
-    _, w = prepare("E kaaro, se daadaa ni o?", "yor")
-    assert any(x.startswith("tones") for x in w)
+    t, w = prepare("E kaaro, se daadaa ni o?", "yor")
+    # without a trained restorer Nuru warns; with one it restores the marks itself
+    assert any(x.startswith("tones") for x in w) or any(x.startswith("orthography") for x in w)
     t, w = prepare("I get 2 pikin", "pcm")
     assert t == "I get two pikin" and not w

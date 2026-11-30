@@ -1,0 +1,55 @@
+# Native-speaker review sheet. Fill `correct` only where Nuru's reading is wrong or unnatural.
+# When every row is checked, set REVIEWED = True in nuru/lang/numbers/twi.py
+number	nuru_reading	correct	notes
+0	hwee		
+1	baako		
+2	mmienu		
+3	mmiɛnsa		
+4	ɛnan		
+5	enum		
+6	nsia		
+7	nson		
+8	nwɔtwe		
+9	nkron		
+10	du		
+11	dubaako		
+12	dumienu		
+15	dunum		
+19	dunkron		
+20	aduonu		
+21	aduonu baako		
+25	aduonu enum		
+30	aduasa		
+40	aduanan		
+50	aduonum		
+60	aduosia		
+70	aduoson		
+80	aduowɔtwe		
+90	aduokron		
+99	aduokron nkron		
+100	ɔha		
+101	ɔha ne baako		
+105	ɔha ne enum		
+110	ɔha ne du		
+120	ɔha ne aduonu		
+123	ɔha ne aduonu mmiɛnsa		
+150	ɔha ne aduonum		
+200	ahanu		
+250	ahanu ne aduonum		
+365	ahasa ne aduosia enum		
+500	ahanum		
+999	ahankron ne aduokron nkron		
+1000	apem		
+1001	apem ne baako		
+1050	apem ne aduonum		
+1100	apem ne ɔha		
+1999	apem ne ahankron ne aduokron nkron		
+2000	mpem mmienu		
+2025	mpem mmienu ne aduonu enum		
+2500	mpem mmienu ne ahanum		
+10000	mpem du		
+12345	mpem dumienu ne ahasa ne aduanan enum		
+100000	mpem ɔha		
+250000	mpem ahanu ne aduonum		
+1000000	ɔpepem		
+2500000	ɔpepem mmienu ne mpem ahanum		

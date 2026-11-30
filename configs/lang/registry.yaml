@@ -1,0 +1,121 @@
+# Nuru language registry — single source of truth for every engine.
+#
+# key        : canonical Nuru code (ISO 639-3; 'twi' for Akan/Twi, 'ber'/'ber_latn' for Tamazight scripts)
+# name       : English name
+# family     : broad family (Niger-Congo branches simplified)
+# script     : ISO 15924
+# countries  : main countries (ISO 3166-1 alpha-2)
+# tone       : lexical | pitch-accent | none
+# tone_marks : how standard writing marks tone: standard | optional | none
+#              (optional = correct but usually omitted, e.g. Igbo, Hausa)
+# letters    : letters beyond basic A-Z that the orthography uses
+# fold       : keyboard folding for special letters -> what people type on a plain keyboard
+#              (combining marks are always folded away; only list precomposed/IPA letters here)
+# codes      : identifiers in external resources
+#
+# Facts here should be verifiable; anything uncertain is left out rather than guessed.
+
+yor: {name: Yoruba, family: Niger-Congo/Volta-Niger, script: Latn, countries: [NG, BJ, TG], tone: lexical, tone_marks: standard,
+      letters: "ẹ ọ ṣ + tone marks on vowels and syllabic n/m", fold: {},
+      codes: {iso1: yo, smol: yo, wiki: yo, waxal: yor, madlad: yo, omni: yor_Latn}}
+ibo: {name: Igbo, family: Niger-Congo/Volta-Niger, script: Latn, countries: [NG], tone: lexical, tone_marks: optional,
+      letters: "ị ọ ụ ṅ (+ optional tone marks)", fold: {},
+      codes: {iso1: ig, smol: ig, wiki: ig, waxal: ibo, madlad: ig, omni: ibo_Latn}}
+hau: {name: Hausa, family: Afro-Asiatic/Chadic, script: Latn, countries: [NG, NE, GH, CM], tone: lexical, tone_marks: none,
+      letters: "ɓ ɗ ƙ ƴ ʼy", fold: {"ɓ": b, "Ɓ": B, "ɗ": d, "Ɗ": D, "ƙ": k, "Ƙ": K, "ƴ": y, "Ƴ": Y},
+      codes: {iso1: ha, smol: ha, wiki: ha, waxal: hau, madlad: ha, omni: hau_Latn}}
+pcm: {name: Nigerian Pidgin, family: Creole/English-based, script: Latn, countries: [NG], tone: none, tone_marks: none,
+      letters: "", fold: {}, codes: {smol: pcm, wiki: pcm, waxal: pcm, omni: pcm_Latn}}
+twi: {name: Twi (Akan), family: Niger-Congo/Kwa, script: Latn, countries: [GH], tone: lexical, tone_marks: none,
+      letters: "ɛ ɔ", fold: {"ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O},
+      codes: {iso1: ak, smol: ak, wiki: tw, waxal: twi, madlad: ak, omni: twi_Latn}}
+ewe: {name: Ewe, family: Niger-Congo/Kwa, script: Latn, countries: [GH, TG], tone: lexical, tone_marks: optional,
+      letters: "ɖ ƒ ɣ ŋ ʋ ɛ ɔ (+ tone marks)",
+      fold: {"ɖ": d, "Ɖ": D, "ƒ": f, "Ƒ": F, "ɣ": g, "Ɣ": G, "ŋ": n, "Ŋ": N, "ʋ": v, "Ʋ": V, "ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O},
+      codes: {iso1: ee, smol: ee, wiki: ee, waxal: ewe, madlad: ee, omni: ewe_Latn}}
+gaa: {name: Ga, family: Niger-Congo/Kwa, script: Latn, countries: [GH], tone: lexical, tone_marks: none,
+      letters: "ɛ ɔ ŋ", fold: {"ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O, "ŋ": n, "Ŋ": N}, codes: {smol: gaa, omni: gaa_Latn}}
+fon: {name: Fon, family: Niger-Congo/Kwa, script: Latn, countries: [BJ], tone: lexical, tone_marks: optional,
+      letters: "ɖ ɛ ɔ (+ tone marks)", fold: {"ɖ": d, "Ɖ": D, "ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O}, codes: {smol: fon, omni: fon_Latn}}
+efi: {name: Efik, family: Niger-Congo/Cross River, script: Latn, countries: [NG], tone: lexical, tone_marks: optional,
+      letters: "", fold: {}, codes: {smol: efi}}
+tiv: {name: Tiv, family: Niger-Congo/Benue-Congo, script: Latn, countries: [NG, CM], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {smol: tiv}}
+kri: {name: Krio, family: Creole/English-based, script: Latn, countries: [SL], tone: lexical, tone_marks: none,
+      letters: "ɛ ɔ", fold: {"ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O}, codes: {smol: kri}}
+mos: {name: Mooré, family: Niger-Congo/Gur, script: Latn, countries: [BF], tone: lexical, tone_marks: none,
+      letters: "ɛ ɩ ʋ", fold: {"ɛ": e, "Ɛ": E, "ɩ": i, "Ʋ": V, "ʋ": v}, codes: {smol: mos}}
+dyu: {name: Dyula, family: Niger-Congo/Mande, script: Latn, countries: [CI, BF], tone: lexical, tone_marks: none,
+      letters: "ɛ ɔ ɲ ŋ", fold: {"ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O, "ɲ": n, "Ɲ": N, "ŋ": n, "Ŋ": N}, codes: {smol: dyu}}
+bam: {name: Bambara, family: Niger-Congo/Mande, script: Latn, countries: [ML], tone: lexical, tone_marks: optional,
+      letters: "ɛ ɔ ɲ ŋ", fold: {"ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O, "ɲ": n, "Ɲ": N, "ŋ": n, "Ŋ": N},
+      codes: {iso1: bm, smol: bm, wiki: bm, madlad: bm}}
+bam_nkoo: {name: Bambara (N'Ko), family: Niger-Congo/Mande, script: Nkoo, countries: [ML, GN], tone: lexical, tone_marks: standard,
+      letters: "N'Ko script", fold: {}, codes: {smol: bm-Nkoo}}
+wol: {name: Wolof, family: Niger-Congo/Atlantic, script: Latn, countries: [SN, GM], tone: none, tone_marks: none,
+      letters: "à é ë ó ñ ŋ", fold: {"ŋ": n, "Ŋ": N}, codes: {iso1: wo, smol: wo, wiki: wo, waxal: wol, madlad: wo}}
+ful: {name: Fula, family: Niger-Congo/Atlantic, script: Latn, countries: [SN, GN, NG, ML, CM], tone: none, tone_marks: none,
+      letters: "ɓ ɗ ŋ ɲ ƴ", fold: {"ɓ": b, "Ɓ": B, "ɗ": d, "Ɗ": D, "ŋ": n, "Ŋ": N, "ɲ": n, "Ɲ": N, "ƴ": y, "Ƴ": Y},
+      codes: {iso1: ff, smol: ff, waxal: ful, madlad: ff}}
+kau: {name: Kanuri, family: Nilo-Saharan/Saharan, script: Latn, countries: [NG, NE, TD], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {smol: kr}}
+swa: {name: Swahili, family: Niger-Congo/Bantu, script: Latn, countries: [KE, TZ, UG, CD], tone: none, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: sw, smol: sw, wiki: sw, waxal: swa, madlad: sw, omni: swh_Latn}}
+kik: {name: Kikuyu, family: Niger-Congo/Bantu, script: Latn, countries: [KE], tone: lexical, tone_marks: none,
+      letters: "ĩ ũ", fold: {}, codes: {iso1: ki, smol: ki, waxal: kik}}
+luo: {name: Dholuo, family: Nilo-Saharan/Nilotic, script: Latn, countries: [KE, TZ], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {smol: luo, waxal: luo}}
+lug: {name: Luganda, family: Niger-Congo/Bantu, script: Latn, countries: [UG], tone: lexical, tone_marks: none,
+      letters: "ŋ", fold: {"ŋ": n, "Ŋ": N}, codes: {iso1: lg, smol: lg, wiki: lg, waxal: lug, madlad: lg}}
+kin: {name: Kinyarwanda, family: Niger-Congo/Bantu, script: Latn, countries: [RW], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: rw, smol: rw, wiki: rw, madlad: rw}}
+run: {name: Kirundi, family: Niger-Congo/Bantu, script: Latn, countries: [BI], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: rn, smol: rn, wiki: rn, madlad: rn}}
+lin: {name: Lingala, family: Niger-Congo/Bantu, script: Latn, countries: [CD, CG], tone: lexical, tone_marks: optional,
+      letters: "ɛ ɔ", fold: {"ɛ": e, "Ɛ": E, "ɔ": o, "Ɔ": O}, codes: {iso1: ln, smol: ln, wiki: ln, madlad: ln}}
+kon: {name: Kongo, family: Niger-Congo/Bantu, script: Latn, countries: [CD, CG, AO], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: kg, smol: kg, wiki: kg}}
+sag: {name: Sango, family: Creole/Ubangian-based, script: Latn, countries: [CF], tone: lexical, tone_marks: optional,
+      letters: "", fold: {}, codes: {iso1: sg, smol: sg, wiki: sg}}
+nya: {name: Chichewa, family: Niger-Congo/Bantu, script: Latn, countries: [MW, ZM], tone: lexical, tone_marks: none,
+      letters: "ŵ", fold: {}, codes: {iso1: ny, smol: ny, wiki: ny, madlad: ny}}
+sna: {name: Shona, family: Niger-Congo/Bantu, script: Latn, countries: [ZW], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: sn, smol: sn, wiki: sn, madlad: sn}}
+zul: {name: Zulu, family: Niger-Congo/Bantu, script: Latn, countries: [ZA], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: zu, smol: zu, wiki: zu, madlad: zu}}
+xho: {name: Xhosa, family: Niger-Congo/Bantu, script: Latn, countries: [ZA], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: xh, smol: xh, wiki: xh, madlad: xh}}
+ssw: {name: Swati, family: Niger-Congo/Bantu, script: Latn, countries: [SZ, ZA], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: ss, smol: ss, wiki: ss}}
+sot: {name: Sesotho, family: Niger-Congo/Bantu, script: Latn, countries: [LS, ZA], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: st, smol: st, wiki: st, madlad: st}}
+nso: {name: Northern Sotho, family: Niger-Congo/Bantu, script: Latn, countries: [ZA], tone: lexical, tone_marks: none,
+      letters: "š ê ô", fold: {}, codes: {smol: nso, wiki: nso}}
+tsn: {name: Setswana, family: Niger-Congo/Bantu, script: Latn, countries: [BW, ZA], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: tn, smol: tn, wiki: tn}}
+tso: {name: Xitsonga, family: Niger-Congo/Bantu, script: Latn, countries: [ZA, MZ], tone: lexical, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: ts, smol: ts, wiki: ts}}
+ven: {name: Tshivenda, family: Niger-Congo/Bantu, script: Latn, countries: [ZA], tone: lexical, tone_marks: none,
+      letters: "ḓ ḽ ṅ ṋ ṱ", fold: {}, codes: {iso1: ve, smol: ve, wiki: ve}}
+afr: {name: Afrikaans, family: Indo-European/Germanic, script: Latn, countries: [ZA, NA], tone: none, tone_marks: none,
+      letters: "ê ë ô û ŉ", fold: {}, codes: {iso1: af, smol: af, wiki: af, madlad: af}}
+amh: {name: Amharic, family: Afro-Asiatic/Semitic, script: Ethi, countries: [ET], tone: none, tone_marks: none,
+      letters: "Ge'ez script", fold: {}, codes: {iso1: am, smol: am, wiki: am, madlad: am, omni: amh_Ethi}}
+tir: {name: Tigrinya, family: Afro-Asiatic/Semitic, script: Ethi, countries: [ER, ET], tone: none, tone_marks: none,
+      letters: "Ge'ez script", fold: {}, codes: {iso1: ti, smol: ti, wiki: ti, madlad: ti}}
+orm: {name: Oromo, family: Afro-Asiatic/Cushitic, script: Latn, countries: [ET, KE], tone: pitch-accent, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: om, smol: om, wiki: om, madlad: om}}
+som: {name: Somali, family: Afro-Asiatic/Cushitic, script: Latn, countries: [SO, ET, DJ, KE], tone: pitch-accent, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: so, smol: so, wiki: so, madlad: so}}
+din: {name: Dinka, family: Nilo-Saharan/Nilotic, script: Latn, countries: [SS], tone: lexical, tone_marks: none,
+      letters: "ä ë ɛ ɣ ŋ ɔ", fold: {"ɛ": e, "Ɛ": E, "ɣ": g, "Ɣ": G, "ŋ": n, "Ŋ": N, "ɔ": o, "Ɔ": O}, codes: {smol: din}}
+nus: {name: Nuer, family: Nilo-Saharan/Nilotic, script: Latn, countries: [SS, ET], tone: lexical, tone_marks: none,
+      letters: "ä ë ɛ ɣ ŋ ɔ", fold: {"ɛ": e, "Ɛ": E, "ɣ": g, "Ɣ": G, "ŋ": n, "Ŋ": N, "ɔ": o, "Ɔ": O}, codes: {smol: nus}}
+mlg: {name: Malagasy, family: Austronesian, script: Latn, countries: [MG], tone: none, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: mg, smol: mg, wiki: mg, madlad: mg}}
+ber: {name: Tamazight (Tifinagh), family: Afro-Asiatic/Berber, script: Tfng, countries: [MA, DZ], tone: none, tone_marks: none,
+      letters: "Tifinagh script", fold: {}, codes: {smol: ber}}
+ber_latn: {name: Tamazight (Latin), family: Afro-Asiatic/Berber, script: Latn, countries: [MA, DZ], tone: none, tone_marks: none,
+      letters: "ḍ ɛ ɣ ḥ ṛ ṣ ṭ ẓ", fold: {"ɛ": e, "Ɛ": E, "ɣ": g, "Ɣ": G}, codes: {smol: ber-Latn}}
+eng: {name: English, family: Indo-European/Germanic, script: Latn, countries: [NG, GH, KE, ZA, UG], tone: none, tone_marks: none,
+      letters: "", fold: {}, codes: {iso1: en, madlad: en, omni: eng_Latn}}

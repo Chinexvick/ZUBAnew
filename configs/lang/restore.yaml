@@ -1,0 +1,14 @@
+# Orthography restoration targets: what the restorer puts back on keyboard-typed text.
+# keep_marks: combining marks (Unicode code points) the target orthography uses; all other
+#             combining marks in training text are treated as noise and dropped.
+# Special letters (ɛ ɔ ɓ ɗ ...) are always restored, via the registry `fold` map.
+# min_marks: drop training sentences whose vowel mark density is below this
+#            (removes text that was typed without marks from tone-marked languages).
+yor: {keep_marks: [0x300, 0x301, 0x304, 0x323], min_marks: 0.35}   # tones + underdot
+ibo: {keep_marks: [0x323, 0x307], min_marks: 0.0}                 # dotted vowels ị ọ ụ and ṅ (tones too sparse in data)
+fon: {keep_marks: [0x300, 0x301, 0x302, 0x303, 0x30c], min_marks: 0.15}
+wol: {keep_marks: [0x300, 0x301, 0x303, 0x308], min_marks: 0.0}   # à é ó ë ñ
+ewe: {keep_marks: [0x303], min_marks: 0.0}                         # nasal tilde + special letters
+hau: {keep_marks: [], min_marks: 0.0}                              # ɓ ɗ ƙ ƴ
+twi: {keep_marks: [], min_marks: 0.0}                              # ɛ ɔ
+gaa: {keep_marks: [0x303], min_marks: 0.0}

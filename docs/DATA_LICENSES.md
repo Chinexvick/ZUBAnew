@@ -30,3 +30,16 @@ Until there is a written answer:
 ## Evaluation-only tools
 
 `facebook/mms-1b-all` (CC-BY-NC) is used inside `eval/evaluate.py` only to measure intelligibility. It is never shipped, never used to make training data, and never part of the product.
+
+## Text data and model bases (Nuru Engine)
+
+| Source | What it is | Licence | Commercial use | Role |
+|---|---|---|---|---|
+| [Google SMOL](https://huggingface.co/datasets/google/smol) (SMOL-Sent, SMOL-Doc, GATITOS) | Professionally translated sentences, documents and terms, English → 45+ African languages | CC-BY-4.0 | **Yes** | Main text corpus: language ID, restoration, translation, LLM skills |
+| [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) (20231101 snapshot) | Encyclopedia text, mixed quality, tone marks often missing | CC-BY-SA-4.0 | Review | Research variants only, until legal review |
+| [FLORES+](https://huggingface.co/datasets/openlanguagedata/flores_plus) | Translation benchmark | CC-BY-SA-4.0 | Evaluation only | Never trained on |
+| [MADLAD-400 MT](https://huggingface.co/google/madlad400-3b-mt) 3B/7B | Translation model, 400+ languages | Apache-2.0 | **Yes** | Translation base |
+| [Omnilingual ASR](https://huggingface.co/facebook/omniASR-LLM-7B) (CTC/LLM, 300M–7B) | Speech recognition, 1,600+ languages | Apache-2.0 | **Yes** | Listening base |
+| NLLB-200 | Translation model | CC-BY-NC-4.0 | **No** | Not used |
+
+Attribution line for the API docs and app: *"Nuru's text models are trained in part on SMOL and GATITOS (Google, CC-BY-4.0)."*

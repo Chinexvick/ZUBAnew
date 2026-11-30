@@ -1,0 +1,132 @@
+# Native African speech sources for Nuru voices (verified 30 Nov 2026 — re-check cards before production).
+#
+# style:    studio_read   single speaker, studio, read script  -> best for a voice (TTS)
+#           read          many speakers reading prompts         -> voices from best speakers, ASR
+#           spontaneous   natural conversation / answers        -> natural prosody, ASR, voice prompts
+# access:   hf (Hugging Face), hf_gated (form), openslr, sadilar, mdc (Mozilla Data Collective), own
+# commercial: yes | review (CC-BY-SA, unclear) | no
+# languages: codes as used by the source; `iso` maps them to ISO 639-3 where they differ.
+
+waxal_tts:
+  name: Google WaxalNLP — TTS
+  url: https://huggingface.co/datasets/google/WaxalNLP
+  style: studio_read
+  access: hf
+  licence: "CC-BY-4.0 (Univ. of Ghana: Akan/Fante/Ewe/...) or CC-BY-SA-4.0 (other providers)"
+  commercial: per_language     # see configs/sources.yaml waxal_tts.licenses_by_provider
+  languages: [ach, bam, bau, ewe, fat, fuf, ful, hau, ibo, kik, lug, luo, nyn, pcm, swa, twi, wol, yor]
+  iso: {twi: aka, fat: aka, swa: swh, bau: waxal_bau, ful: ful}
+  names: {bau: "WaxalNLP 'bau' (Univ. of Ghana corpus; language identity to verify)", ful: "Fula (WaxalNLP, dialect to verify)"}
+waxal_asr:
+  name: Google WaxalNLP — ASR
+  url: https://huggingface.co/datasets/google/WaxalNLP
+  style: read
+  access: hf
+  licence: "CC-BY-4.0 / CC-BY-SA-4.0 by provider"
+  commercial: per_language
+  languages: [ach, aka, amh, dag, dga, ewe, ful, kpo, lin, lug, mas, mlg, nyn, orm, sid, sna, sog, tir, wal]
+  iso: {mlg: plt, orm: gaz, ful: ful, sog: waxal_sog}
+  names: {ful: "Fula (WaxalNLP, dialect to verify)", sog: "WaxalNLP 'sog' (language identity to verify)"}
+omnilingual:
+  name: Meta Omnilingual ASR corpus
+  url: https://huggingface.co/datasets/facebook/omnilingual-asr-corpus
+  style: spontaneous
+  access: hf
+  licence: CC-BY-4.0
+  commercial: "yes"
+  languages: scan          # 169 African languages; exact hours from nuru.speech.scan_omni
+bibletts:
+  name: BibleTTS (OpenSLR 129)
+  url: https://www.openslr.org/129
+  style: studio_read
+  access: openslr
+  licence: CC-BY-SA-4.0
+  commercial: review
+  notes: "Professional studio 48 kHz, one narrator per language, up to ~86 h aligned. Bible register."
+  languages: [aka, ewe, hau, lin, yor]          # Akuapem + Asante Twi both map to aka
+fleurs:
+  name: Google FLEURS
+  url: https://huggingface.co/datasets/google/fleurs
+  style: read
+  access: hf
+  licence: CC-BY-4.0
+  commercial: "yes"
+  languages: [afr, amh, fuc, hau, ibo, kam, kea, lug, lin, luo, nso, nya, gaz, sna, som, swh, umb, wol, xho, yor, zul]
+kallaama:
+  name: Kallaama (OpenSLR 151)
+  url: https://www.openslr.org/151
+  style: spontaneous
+  access: openslr
+  licence: CC-BY-4.0
+  commercial: "yes"
+  notes: "Agriculture radio/interviews; ~55 h Wolof, ~32 h Pulaar, Sereer. Audio quality varies."
+  languages: [wol, fuc, srr]
+nchlt:
+  name: NCHLT Speech Corpus (SADiLaR)
+  url: https://repo.sadilar.org/
+  style: read
+  access: sadilar
+  licence: CC-BY-3.0
+  commercial: "yes"
+  notes: "≈50 h per language, ≈200 speakers per language, wide-band read speech."
+  languages: [afr, nbl, nso, sot, ssw, tsn, tso, ven, xho, zul]
+lwazi:
+  name: Lwazi ASR corpus (SADiLaR)
+  url: https://repo.sadilar.org/
+  style: read
+  access: sadilar
+  licence: CC-BY-3.0
+  commercial: "yes"
+  notes: "Telephone-band; useful for ASR robustness, not for voices."
+  languages: [afr, nbl, nso, sot, ssw, tsn, tso, ven, xho, zul]
+swivuriso:
+  name: Swivuriso — African Next Voices South Africa
+  url: https://dsfsi.co.za/za-african-next-voices/
+  style: spontaneous
+  access: hf_gated
+  licence: CC-BY-4.0
+  commercial: "yes"
+  notes: "≈3,000 h, scripted + unscripted, agriculture/health/general, 2,353 speakers, 7 languages."
+  languages: [nso, sot, ssw, tsn, tso, ven, zul]     # verify exact set on the dataset card
+afrivoices_ke:
+  name: AfriVoices-KE — African Next Voices Kenya
+  url: https://arxiv.org/abs/2604.08448
+  style: spontaneous
+  access: hf_gated
+  licence: CC-BY-4.0
+  commercial: "yes"
+  notes: "≈3,000 h (750 h scripted, 2,250 h spontaneous), 4,777 native speakers."
+  languages: [luo, kik, kln, mas, som]
+anv_nigeria:
+  name: African Next Voices — Nigeria (Data Science Nigeria)
+  url: https://www.datasciencenigeria.org/
+  style: spontaneous
+  access: hf_gated
+  licence: check_card
+  commercial: review
+  languages: [yor, hau, ibo, pcm, bam]
+common_voice:
+  name: Mozilla Common Voice (Mozilla Data Collective)
+  url: https://mozilladatacollective.com/organization/cmfh0j9o10006ns07jq45h7xk
+  style: read
+  access: mdc
+  licence: CC0-1.0
+  commercial: "yes"
+  notes: "Crowd-sourced phone/laptop mics; strict QC; per-language packs, download manually."
+  languages: check_mdc
+open_bible_afrispeech:
+  name: Open Bible speech (AfriSpeech HF mirror)
+  url: https://huggingface.co/datasets/AfriSpeech/open-bible-speech-african
+  style: studio_read
+  access: hf
+  licence: CC-BY-SA-4.0
+  commercial: review
+  languages: check_card
+zualingo_studio:
+  name: Zualingo native voice talent (own recordings)
+  url: docs/RECORDING_KIT.md
+  style: studio_read
+  access: own
+  licence: owned (signed release)
+  commercial: "yes"
+  languages: open        # any language we record

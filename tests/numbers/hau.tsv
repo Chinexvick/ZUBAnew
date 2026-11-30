@@ -1,0 +1,55 @@
+# Native-speaker review sheet. Fill `correct` only where Nuru's reading is wrong or unnatural.
+# When every row is checked, set REVIEWED = True in nuru/lang/numbers/hau.py
+number	nuru_reading	correct	notes
+0	sifili		
+1	ɗaya		
+2	biyu		
+3	uku		
+4	huɗu		
+5	biyar		
+6	shida		
+7	bakwai		
+8	takwas		
+9	tara		
+10	goma		
+11	goma sha ɗaya		
+12	goma sha biyu		
+15	goma sha biyar		
+19	goma sha tara		
+20	ashirin		
+21	ashirin da ɗaya		
+25	ashirin da biyar		
+30	talatin		
+40	arbaʼin		
+50	hamsin		
+60	sittin		
+70	sabaʼin		
+80	tamanin		
+90	casaʼin		
+99	casaʼin da tara		
+100	ɗari		
+101	ɗari da ɗaya		
+105	ɗari da biyar		
+110	ɗari da goma		
+120	ɗari da ashirin		
+123	ɗari da ashirin da uku		
+150	ɗari da hamsin		
+200	ɗari biyu		
+250	ɗari biyu da hamsin		
+365	ɗari uku da sittin da biyar		
+500	ɗari biyar		
+999	ɗari tara da casaʼin da tara		
+1000	dubu		
+1001	dubu da ɗaya		
+1050	dubu da hamsin		
+1100	dubu da ɗari		
+1999	dubu da ɗari tara da casaʼin da tara		
+2000	dubu biyu		
+2025	dubu biyu da ashirin da biyar		
+2500	dubu biyu da ɗari biyar		
+10000	dubu goma		
+12345	dubu goma sha biyu da ɗari uku da arbaʼin da biyar		
+100000	dubu ɗari		
+250000	dubu ɗari biyu da hamsin		
+1000000	miliyan ɗaya		
+2500000	miliyan biyu da dubu ɗari biyar		
