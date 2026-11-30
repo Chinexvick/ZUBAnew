@@ -37,3 +37,11 @@ Listeners can also flag a clip as `robotic`, `wrong tone`, `foreign accent` or `
 - The human reference must score ≥ 4.5; otherwise the panel or setup is off and the test is repeated.
 
 Record every result in `runs/<voice>/listening_test.md`, with the date, the panel and the scores.
+
+## Tone accuracy test (tonal languages)
+
+`eval/tone_pairs/<lang>.tsv` lists minimal pairs: words that differ only in tone or vowel
+quality, read inside the same carrier sentence. Nuru speaks each word; at least 10 native
+listeners write down which word they heard. **Gate: ≥ 95 % correct for every pair.** A
+voice that fails is retrained after fixing the text front-end or adding recordings of the
+confused words. The language reviewer owns and extends each list (40+ pairs).

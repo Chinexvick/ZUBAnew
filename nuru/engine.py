@@ -1,8 +1,8 @@
 """Text engine service: lazy access to Nuru's text models.
 
 NURU_TEXT_MODELS (default ../models relative to the repo) holds:
-    langid-v1/           language identifier
-    restore-v1/<lang>/   orthography restorers
+    langid-v*/           language identifier (latest version wins; NURU_LANGID to pin)
+    restore-v*/<lang>/   orthography restorers (latest; NURU_RESTORE to pin; '-wiki' research variants skipped)
 """
 from __future__ import annotations
 
@@ -24,12 +24,15 @@ def models_dir() -> Path:
 @lru_cache(maxsize=1)
 def langid():
     from .models.langid import LangID
-    p = _ROOT / os.getenv("NURU_LANGID", "langid-v1")
+    name = os.getenv("NURU_LANGID") or (sorted(d.name for d in _ROOT.glob("langid-v*") if d.is_dir()) or ["langid-v1"])[-1]
+    p = _ROOT / name
     return LangID.load(p) if (p / "langid.npz").exists() else None
 
 
 def _restore_dir() -> Path:
-    return _ROOT / os.getenv("NURU_RESTORE", "restore-v1")
+    name = os.getenv("NURU_RESTORE") or (sorted(d.name for d in _ROOT.glob("restore-v*")
+                                                if d.is_dir() and not d.name.endswith("-wiki")) or ["restore-v1"])[-1]
+    return _ROOT / name
 
 
 @lru_cache(maxsize=32)
@@ -51,10 +54,14 @@ def restorable() -> list[str]:
 
 
 def detect(text: str, k: int = 3) -> list[dict]:
+    """Top-k languages. `reliable` is False for very short input (< 2 words or < 8 letters),
+    where any language identifier is guessing; callers should ask the user or use context."""
     m = langid()
     if m is None:
         raise RuntimeError("language identifier not installed")
-    return [{"language": code, "name": resolve(code).name, "confidence": round(p, 4)}
+    letters = sum(ch.isalpha() for ch in text)
+    reliable = len(text.split()) >= 2 and letters >= 8
+    return [{"language": code, "name": resolve(code).name, "confidence": round(p, 4), "reliable": reliable}
             for code, p in m.predict(text, k)]
 
 

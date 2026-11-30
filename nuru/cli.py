@@ -99,6 +99,16 @@ def select(a):
     print(f"report: {out / 'REPORT.md'}  voices: {[m['voice'] for m in made]}")
 
 
+def langset(a):
+    out = Path(a.out)
+    clips = prepare.read_jsonl(out / "clips.jsonl")
+    langs = sorted({c["language"] for c in clips}) if not a.lang else [a.lang]
+    for lang in langs:
+        info = voices.write_language_set(clips, lang, str(out / "langsets" / lang), a.min_minutes, a.max_minutes)
+        print(f"{lang}: {info['speakers']} speakers, {info['minutes']} min, {info['train_clips']} clips "
+              f"({info['commercial']}) -> {out / 'langsets' / lang}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="nuru-data")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -119,6 +129,12 @@ def main(argv=None):
     s = sub.add_parser("select", help="re-run speaker selection + report on an existing build")
     s.add_argument("--out", required=True)
     s.set_defaults(fn=select)
+    ls = sub.add_parser("langset", help="multi-speaker language-adaptation set from an existing build")
+    ls.add_argument("--out", required=True)
+    ls.add_argument("--lang", default=None)
+    ls.add_argument("--min-minutes", type=float, default=3.0)
+    ls.add_argument("--max-minutes", type=float, default=90.0)
+    ls.set_defaults(fn=langset)
     a = p.parse_args(argv)
     a.fn(a)
 

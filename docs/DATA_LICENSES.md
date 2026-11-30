@@ -1,5 +1,10 @@
 # Data and licences
 
+**Rule: Nuru is trained only on recordings that native speakers agreed to give, under a licence
+that allows it.** No scraped videos, no private recordings, no cloning of a person without their
+written consent. Full source list with coverage per language: `configs/speech/sources.yaml` and
+[reports/speech_coverage.md](reports/speech_coverage.md).
+
 Nuru voices will be sold, so every hour of training audio needs a licence that allows it. Status as checked on 30 Nov 2026. Always re-read the dataset card before a production run.
 
 | Source | What it is | Licence | Commercial use | Role |
@@ -10,6 +15,12 @@ Nuru voices will be sold, so every hour of training audio needs a licence that a
 | [Mozilla Common Voice](https://mozilladatacollective.com/organization/cmfh0j9o10006ns07jq45h7xk) (Mozilla Data Collective) | Crowd-sourced read speech, many speakers | CC0-1.0 | **Yes** | Accents, ASR; strict QC needed |
 | [Open Bible Speech (African)](https://huggingface.co/datasets/AfriSpeech/open-bible-speech-african) | Bible narration, one narrator per language | CC-BY-SA-4.0 | Review | Extra hours, narration style |
 | [AfriSpeech public v1](https://huggingface.co/datasets/AfriSpeech/african-speech-public_v1) | Short read speech, 142 language subsets | Not stated on the card | **No**, until confirmed | Research only |
+| [BibleTTS](https://www.openslr.org/129) (OpenSLR 129) | Professional native narrators, studio 48 kHz, up to ~86 h per language: Yoruba, Hausa, Ewe, Lingala, Asante Twi, Akuapem Twi | CC-BY-SA-4.0 | Review | Studio voices (testing until legal review) |
+| [Google FLEURS](https://huggingface.co/datasets/google/fleurs) | Read sentences, several native speakers, ~20 African languages | CC-BY-4.0 | **Yes** | Accents, ASR, evaluation |
+| [Kallaama](https://www.openslr.org/151) (OpenSLR 151) | Spontaneous agricultural radio/interviews: Wolof, Pulaar, Sereer | CC-BY-4.0 | **Yes** | Natural speech, ASR |
+| NCHLT / Lwazi (SADiLaR) | Read speech, ~200 speakers per language, South African languages | CC-BY-3.0 | **Yes** | Voices from best speakers, ASR |
+| Swivuriso / AfriVoices-KE (African Next Voices) | ~3,000 h each, South Africa / Kenya, scripted + spontaneous, thousands of native speakers | CC-BY-4.0 (access by request) | **Yes** | Natural speech at scale |
+| African Next Voices — Nigeria | Yoruba, Hausa, Igbo, Pidgin, Bambara conversations | Check the dataset card | Review | Natural speech at scale |
 | Zualingo studio recordings | Our voice talents | Owned (signed release) | **Yes** | Flagship voices |
 
 ## What attribution we owe

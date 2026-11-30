@@ -68,12 +68,20 @@ def step_loss(model, batch, fixed_spk=None):
     return out.loss + 0.3 * sub_loss, spk
 
 
-def save_checkpoint(accelerator, model, base_path, out_dir, speaker, spk_vec, language):
+def save_checkpoint(accelerator, model, base_path, out_dir, speaker, spk_vec, language, multi=False):
     out_dir = Path(out_dir)
     if out_dir.exists():
         shutil.rmtree(out_dir)
     shutil.copytree(base_path, out_dir, ignore=shutil.ignore_patterns("*.safetensors", "*.bin"))
     cfg = json.loads((Path(base_path) / "config.json").read_text(encoding="utf-8"))
+    if multi:
+        # language-adapted *base* model: keeps the speaker encoder so it can clone any native
+        # speaker from a reference clip, and serves as --init-model for single-voice fine-tunes
+        cfg["nuru"] = {"language_adapted": language, "saved": time.strftime("%Y-%m-%d %H:%M")}
+        (out_dir / "config.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
+        sd = {k: v.detach().to("cpu") for k, v in accelerator.unwrap_model(model).state_dict().items()}
+        save_file(sd, str(out_dir / "model.safetensors"))
+        return
     cfg["tts_model_type"] = "custom_voice"
     tc = cfg.get("talker_config", {})
     tc["spk_id"] = {speaker: SPEAKER_SLOT}
@@ -92,6 +100,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--voice-dir", required=True)
     p.add_argument("--speaker-name", required=True)
+    p.add_argument("--multi-speaker", action="store_true",
+                   help="language adaptation on many native speakers (each row uses its own speaker's reference); "
+                        "saves a base model for cloning / later single-voice fine-tunes")
     p.add_argument("--out", required=True)
     p.add_argument("--init-model", default="Qwen/Qwen3-TTS-12Hz-1.7B-Base")
     p.add_argument("--batch-size", type=int, default=4)
@@ -179,7 +190,7 @@ def main():
         for batch in train_dl:
             with acc.accumulate(model):
                 loss, spk = step_loss(model, batch)
-                if spk_vec is None:
+                if spk_vec is None and not a.multi_speaker:
                     spk_vec = spk[:1].detach()  # one fixed speaker vector for the voice (ref audio is shared)
                 acc.backward(loss)
                 if acc.sync_gradients:
@@ -200,17 +211,17 @@ def main():
                     acc.print(json.dumps(rec))
                     if rec["val_loss"] < best and acc.is_main_process:
                         best = rec["val_loss"]
-                        save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language)
+                        save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language, a.multi_speaker)
                 if acc.is_main_process:
                     log.write(json.dumps(rec) + "\n")
                     log.flush()
         if acc.is_main_process:
             vl = evaluate()
             acc.print(json.dumps({"epoch_end": epoch, "val_loss": vl}))
-            save_checkpoint(acc, model, base_path, out / f"epoch-{epoch}", a.speaker_name, spk_vec, language)
+            save_checkpoint(acc, model, base_path, out / f"epoch-{epoch}", a.speaker_name, spk_vec, language, a.multi_speaker)
             if vl < best:
                 best = vl
-                save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language)
+                save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language, a.multi_speaker)
 
 
 if __name__ == "__main__":

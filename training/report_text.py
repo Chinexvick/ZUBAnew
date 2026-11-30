@@ -27,11 +27,21 @@ def main():
     L = ["# Text engine v1 — results", "",
          "All numbers are on held-out test documents never seen in training (document-level split).", ""]
 
-    lid = a.models / "langid-v1" / "metrics.json"
-    if lid.exists():
+    lids = sorted(a.models.glob("langid-v*/metrics.json"))
+    if lids:
+        lid = lids[-1]
+        lname = lid.parent.name
         m = json.loads(lid.read_text())["test"]
-        L += ["## Language identification (`langid-v1`)", "",
-              f"48 classes (47 African languages + English), character n-gram linear model, CPU.", "",
+        if len(lids) > 1:
+            prev = json.loads(lids[-2].read_text())["test"]
+            L += [f"## Language identification (`{lname}`)", "",
+                  f"Previous version `{lids[-2].parent.name}`: sentences {pct(prev['sentences']['accuracy'])}, "
+                  f"first 3 words {pct(prev['first_3_words']['accuracy'])}. v2 adds random 1-4 word snippets to "
+                  "training so very short inputs are recognised.", ""]
+        else:
+            L += [f"## Language identification (`{lname}`)", ""]
+        L += [
+              "48 classes (47 African languages + English), character n-gram linear model, CPU.", "",
               "| Test | Examples | Accuracy |", "|---|---|---|"]
         for k, name in [("sentences", "Full sentences, correct orthography"),
                         ("sentences_keyboard", "Full sentences typed without marks/special letters"),
@@ -43,8 +53,8 @@ def main():
               "Most frequent confusions (true → predicted, count): " +
               ", ".join(f"{resolve(x).name} → {resolve(y).name} ({n})" for x, y, n in m["top_confusions"][:8]) + ".",
               "These are closely related, partly mutually intelligible pairs.", ""]
-        register("langid-v1", "language-identification", "nuru/from-scratch", [SMOL], m,
-                 artefacts=[a.models / "langid-v1" / "langid.npz"], languages=sorted(m["per_language_f1"]))
+        register(lname, "language-identification", "nuru/from-scratch", [SMOL], m,
+                 artefacts=[lid.parent / "langid.npz"], languages=sorted(m["per_language_f1"]))
 
     rows = []
     rdirs = [d for d in sorted(a.models.glob("restore-v*")) if d.is_dir() and not d.name.endswith("-wiki")]
