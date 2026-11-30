@@ -58,7 +58,7 @@ export function Footer() {
         <div className="footer__legal">
           <span>© 2026 Zualingo. All rights reserved.</span>
           <a className="footer__zuba" href="https://zubatoken.com" target="_blank" rel="noopener noreferrer">
-            <img src="/brand/zuba-coin.png" alt="" width={18} height={18} /> Powered by ZUBA
+            <img src="/brand/zuba-logo@2x.png" alt="" width={18} height={18} /> Powered by ZUBA
           </a>
           <span className="footer__legal-links">
             <Link to="/privacy">Privacy</Link> • <Link to="/terms">Terms</Link>

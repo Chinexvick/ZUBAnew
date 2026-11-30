@@ -14,13 +14,13 @@ export function PoweredByZuba() {
         viewport={viewport}
         transition={{ duration: 0.7, ease }}
       >
-        <img className="zuba__coin" src="/brand/zuba-coin.png" alt="ZUBA token" width={88} height={88} />
+        <img className="zuba__coin" src="/brand/zuba-logo@2x.png" alt="ZUBA" width={56} height={56} />
         <div className="zuba__copy">
           <p className="eyebrow eyebrow--light">POWERED BY ZUBA</p>
-          <h2 className="zuba__title">Your points, gifts and tips run on ZUBA</h2>
+          <h2 className="zuba__title">ZUBA AI, rewards and your wallet run on ZUBA</h2>
           <p className="zuba__text">
-            ZUBA is the token behind Zualingo. You earn it for lessons, receive it as gifts when people enjoy your posts,
-            and keep it in the wallet built into the app.
+            ZUBA powers the AI that speaks over 500 African languages, the rewards you earn for learning, and the gifts
+            and tips people send when they love what you share. It all lives in the wallet built into Zualingo.
           </p>
         </div>
         <a className="btn btn--white zuba__btn" href={ZUBA_URL} target="_blank" rel="noopener noreferrer">

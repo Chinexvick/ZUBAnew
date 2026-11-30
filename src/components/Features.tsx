@@ -2,7 +2,7 @@ import { FeatureGrid } from './ui';
 import { SectionHead } from './SectionHead';
 
 const features = [
-  { icon: 'spark', title: 'AI language tutor', text: 'Lessons that adapt to your level and pace, from your very first greeting to confident conversation.' },
+  { icon: 'spark', title: 'ZUBA AI tutor', text: 'An AI that understands and speaks over 500 African languages, and adapts every lesson to you.' },
   { icon: 'flag', title: 'History & heritage', text: 'Kingdoms, heroes, festivals and traditions, told in a way that makes you proud to know them.' },
   { icon: 'camera', title: 'Movies & folktales', text: 'Animated African folktales and hero stories that bring the language to life.' },
   { icon: 'star', title: 'Quizzes & challenges', text: 'Quick games and challenges that make practice feel like play, every single day.' },

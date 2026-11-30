@@ -11,6 +11,7 @@ import { Flights } from '../components/Flights';
 import { Connect } from '../components/Connect';
 import { PoweredByZuba } from '../components/PoweredByZuba';
 import { Features } from '../components/Features';
+import { ZubaAI } from '../components/ZubaAI';
 import { ApiTeaser } from '../components/ApiTeaser';
 import { usePageMeta } from '../lib/usePageMeta';
 
@@ -20,6 +21,7 @@ export default function Home() {
     <>
       <Hero />
       <Categories />
+      <ZubaAI />
       <HowItWorks />
       <Utility />
       <Features />

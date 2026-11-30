@@ -28,6 +28,10 @@ export const helpTopics: HelpTopic[] = [
         a: 'Enter your email in any “Join the waitlist” box on this site and press Join. You will see your place in line straight away.',
       },
       {
+        q: 'What is ZUBA AI?',
+        a: 'ZUBA AI is the assistant inside Zualingo. It understands and speaks over 500 African languages, so you can ask questions, translate phrases, practise conversations out loud and get lessons that adapt to you.',
+      },
+      {
         q: 'Is Zualingo free?',
         a: 'Yes. You can start learning for free. Premium unlocks every lesson and level.',
       },

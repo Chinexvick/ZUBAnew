@@ -36,7 +36,7 @@ export function Connect() {
           <div className="connect__media">
             <Photo pexels={5050488} alt="Two friends lying on a picnic blanket taking a selfie" sizes="(min-width: 1024px) 600px, 100vw" maxWidth={1200} />
             <div className="earn" aria-hidden>
-              <img src="/brand/zuba-coin.png" alt="" width={28} height={28} />
+              <img src="/brand/zuba-logo@2x.png" alt="" width={28} height={28} />
               <span>
                 <strong>+250 ZUBA</strong> gift received
               </span>
