@@ -1,145 +1,205 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { JoinButton } from '../components/JoinButton';
-import { FeatureGrid, Section } from '../components/ui';
-import { ease, fadeUp, stagger, viewport } from '../lib/motion';
+import { useWaitlist } from '../waitlist';
+import { fadeUp, stagger, viewport } from '../lib/motion';
 import { usePageMeta } from '../lib/usePageMeta';
 
-const img = (name: string) => ({ src: `/assets/nuru/${name}.webp`, srcSet: `/assets/nuru/${name}-900.webp 900w, /assets/nuru/${name}.webp 1600w` });
+const NURU = { src: '/assets/nuru/nuru-cut.webp', srcSet: '/assets/nuru/nuru-cut-270.webp 270w, /assets/nuru/nuru-cut.webp 540w' };
 
-const abilities = [
-  { icon: 'chat', title: 'Talks like a local', text: 'Warm, natural speech with real African accents, the right tone and the respect forms elders expect.' },
-  { icon: 'spark', title: 'Translates the meaning', text: 'Not just words. Nuru carries proverbs, humour and politeness across languages so nothing gets lost.' },
-  { icon: 'book', title: 'Teaches at your pace', text: 'A patient tutor that listens to you speak, corrects you kindly and builds every lesson around you.' },
-  { icon: 'pin', title: 'Guides your travels', text: 'Ask how to bargain in Kumasi, what to wear in Lalibela or how to greet a host in Kano.' },
-  { icon: 'flag', title: 'Knows the culture', text: 'Festivals, food, history and etiquette from across the continent, explained the way a friend would.' },
-  { icon: 'heart', title: 'Remembers you', text: 'Your languages, your goals and your progress, so every conversation picks up where you left off.' },
-] as const;
+function Nuru({ className = '', sizes = '(min-width: 1024px) 320px, 60vw' }: { className?: string; sizes?: string }) {
+  return <img className={`nuru-fig ${className}`} {...NURU} sizes={sizes} width={528} height={621} alt="Nuru, the Zualingo AI robot, waving" />;
+}
 
-const gallery = [
-  { name: 'beach', caption: 'Learning Swahili on the shores of Zanzibar', alt: 'Nuru the AI robot waving on a white sand beach in Zanzibar' },
-  { name: 'safari', caption: 'On safari in Tanzania, naming everything in Swahili', alt: 'Nuru the AI robot waving beside a safari jeep and elephants' },
-  { name: 'road', caption: 'Road-tripping through the savanna', alt: 'Nuru the AI robot standing on a dusty savanna road with a safari jeep behind' },
+function Chip({ children, className = '' }: { children: string; className?: string }) {
+  return (
+    <span className={`nchip ${className}`}>
+      <i aria-hidden /> {children}
+    </span>
+  );
+}
+
+function Prompt({ text }: { text: string }) {
+  return (
+    <span className="nprompt" aria-hidden>
+      <span>{text}</span>
+      <b>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </b>
+    </span>
+  );
+}
+
+const jobs = [
+  { title: 'I teach', text: 'Any African language, out loud. I listen to you speak, correct you kindly and build every lesson around you.', chip: 'Yoruba lesson ready', prompt: 'Teach me to greet my grandma in Yoruba', fig: 'full' },
+  { title: 'I translate', text: 'Meaning, not just words. Proverbs, respect forms and humour arrive the way they were meant.', chip: 'Swahili proverb translated', prompt: 'What does “Haraka haraka haina baraka” mean?', fig: 'mid' },
+  { title: 'I guide', text: 'Where to eat, what to wear and how to greet your host. I know the places behind every language.', chip: 'Lagos trip planned', prompt: 'Plan 3 days in Lagos for me', fig: 'full' },
 ];
 
-const chat = [
-  { me: true, text: 'How do I greet my grandmother in Swahili?' },
-  { me: false, text: 'Say “Shikamoo, bibi.” It’s the respectful greeting for an elder. She’ll answer “Marahaba.” 😊' },
-  { me: true, text: 'And how do I say thank you in Yoruba to an elder?' },
-  { me: false, text: '“E se.” The “E” shows respect. With a friend you can just say “O se.”' },
+const prompts = [
+  '“How do I say thank you in Igbo?”',
+  '“Practise a market conversation in Hausa with me”',
+  '“Tell me the story behind Lalibela’s churches”',
+  '“Translate this Zulu song for my kids”',
+  '“What should I eat first in Accra?”',
+  '“Correct my Swahili pronunciation”',
+  '“Help me write a birthday message in Amharic”',
 ];
 
-export default function Nuru() {
+const languages = ['Yoruba', 'Swahili', 'Hausa', 'Igbo', 'Zulu', 'Amharic'];
+
+export default function NuruPage() {
   usePageMeta();
+  const { open } = useWaitlist();
   return (
     <>
-      <section className="nhero">
-        <div className="nhero__inner">
-          <motion.div className="nhero__copy" variants={stagger(0.08, 0.1)} initial="hidden" animate="show">
-            <motion.p className="eyebrow" variants={fadeUp}>
-              MEET NURU
-            </motion.p>
-            <motion.h1 className="nhero__title" variants={fadeUp}>
-              The AI that understands Africa.
+      {/* Hero */}
+      <section className="nx-hero">
+        <div className="nx-hero__inner">
+          <motion.div className="nx-hero__copy" variants={stagger(0.08, 0.05)} initial="hidden" animate="show">
+            <motion.h1 className="nx-h1" variants={fadeUp}>
+              Hi, I’m Nuru.
+              <br />I speak your language.
             </motion.h1>
-            <motion.p className="nhero__lead" variants={fadeUp}>
-              Nuru understands and speaks over 500 African languages, and sounds like someone from home. Ask, chat, learn
-              and explore with an AI that knows the words, the accents and the stories behind them.
+            <motion.p className="nx-lead" variants={fadeUp}>
+              The AI that understands Africa. I speak over 500 African languages and sound like someone from home. Ask me
+              anything, in any of them.
             </motion.p>
-            <motion.div className="nhero__actions" variants={fadeUp}>
-              <JoinButton source="nuru-hero" className="btn btn--green nhero__btn">
+            <motion.div className="nx-actions" variants={fadeUp}>
+              <JoinButton source="nuru-hero" className="nx-btn">
                 Talk to Nuru first →
               </JoinButton>
-              <Link to="/developers" className="btn btn--outline nhero__btn">
+              <Link to="/developers" className="nx-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8.5 12 2.5 2.5 4.5-5" />
+                </svg>
                 Use the Nuru API
               </Link>
             </motion.div>
           </motion.div>
-          <motion.div
-            className="nhero__media"
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.9, ease, delay: 0.2 }}
-          >
-            <img
-              src="/assets/shared/zuba-ai.webp"
-              srcSet="/assets/shared/zuba-ai-960.webp 960w, /assets/shared/zuba-ai.webp 1280w"
-              sizes="(min-width: 1024px) 640px, 100vw"
-              alt="Nuru, a friendly white AI robot powered by ZUBA, waving with speech bubbles in Yoruba, Swahili and Zulu"
-              width={1280}
-              height={720}
-            />
+
+          <motion.div className="nx-stage nx-stage--hero" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15 }}>
+            <span className="nx-bubble">“How do I greet my grandma in Igbo?”</span>
+            <Nuru className="nuru-fig--hero" sizes="(min-width: 1024px) 340px, 62vw" />
+            <Chip className="nchip--a">Igbo lesson ready</Chip>
+            <Chip className="nchip--b">Spoken out loud</Chip>
+            <Chip className="nchip--c">Kedu, nne m!</Chip>
+            <Prompt text="Ask Nuru anything…" />
           </motion.div>
         </div>
+        <p className="nx-trust">
+          Speaks <strong>500+</strong> African languages, including{' '}
+          {languages.map((l, i) => (
+            <span key={l}>
+              <u>{l}</u>
+              {i < languages.length - 1 ? ', ' : ' '}
+            </span>
+          ))}
+          and many more.
+        </p>
       </section>
 
-      <Section eyebrow="500+ LANGUAGES" title="Sounds real. Sounds like home.">
-        <div className="nvoice">
-          <motion.div className="prose" variants={stagger(0.08)} initial="hidden" whileInView="show" viewport={viewport}>
-            <motion.p variants={fadeUp}>
-              Most voice assistants speak African languages like visitors reading from a phrasebook. Nuru was built to sound
-              like a real African: the musical rise and fall of Yoruba tones, the clicks of isiZulu, the gentle respect of a
-              Swahili greeting to an elder.
-            </motion.p>
-            <motion.p variants={fadeUp}>
-              Speak to Nuru in the language you grew up with, or the one you’re learning, and it answers naturally, out loud,
-              the way a friend from home would. It understands slang, mixed languages and Pidgin, because that is how people
-              really talk.
-            </motion.p>
-          </motion.div>
-          <motion.div className="nchat" variants={stagger(0.25)} initial="hidden" whileInView="show" viewport={viewport} aria-label="Example conversation with Nuru">
-            {chat.map((m, i) => (
-              <motion.p key={i} className={`nchat__msg ${m.me ? 'nchat__msg--me' : ''}`} variants={fadeUp}>
-                {!m.me && <span className="nchat__who">Nuru</span>}
-                {m.text}
-              </motion.p>
-            ))}
-          </motion.div>
+      {/* Three jobs */}
+      <section className="nx-sec">
+        <div className="nx-head">
+          <h2 className="nx-h2">Three things. Just ask me.</h2>
+          <p className="nx-sub">You tell me what you need. I do it in your language.</p>
         </div>
-      </Section>
-
-      <Section eyebrow="WHAT NURU CAN DO" title="Your guide to languages, places and people">
-        <FeatureGrid items={[...abilities]} cols={3} />
-      </Section>
-
-      <Section eyebrow="NURU GOES WHERE YOU GO" title="From the coast to the savanna">
-        <motion.ul className="ngallery" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={viewport}>
-          {gallery.map((g, i) => (
-            <motion.li key={g.name} className={`ngallery__item ${i === 0 ? 'ngallery__item--big' : ''}`} variants={fadeUp}>
-              <img {...img(g.name)} sizes={i === 0 ? '(min-width: 1024px) 760px, 100vw' : '(min-width: 1024px) 380px, 100vw'} alt={g.alt} loading="lazy" decoding="async" />
-              <span className="ngallery__cap">{g.caption}</span>
+        <motion.ul className="nx-jobs" variants={stagger(0.12)} initial="hidden" whileInView="show" viewport={viewport}>
+          {jobs.map((j) => (
+            <motion.li key={j.title} className="nx-job" variants={fadeUp}>
+              <div className="nx-stage nx-stage--card">
+                <Nuru className={`nuru-fig--${j.fig}`} sizes="(min-width: 1024px) 220px, 50vw" />
+                <Chip className="nchip--top">{j.chip}</Chip>
+                <Prompt text={j.prompt} />
+              </div>
+              <h3 className="nx-h3">{j.title}</h3>
+              <p className="nx-p">{j.text}</p>
+              <button type="button" className="nx-try" onClick={() => open(`nuru-${j.title.split(' ')[1]}`)}>
+                Try it now →
+              </button>
             </motion.li>
           ))}
         </motion.ul>
-      </Section>
+      </section>
 
-      <section className="psec">
-        <div className="psec__inner">
-          <motion.div
-            className="nbuild"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={viewport}
-            transition={{ duration: 0.8, ease }}
-          >
-            <img className="nbuild__img" {...img('studio')} sizes="(min-width: 1024px) 1200px, 100vw" alt="Nuru the AI robot surrounded by glowing sound waves" loading="lazy" decoding="async" />
-            <div className="nbuild__copy">
-              <p className="eyebrow eyebrow--light">FOR DEVELOPERS · COMING SOON</p>
-              <h2>Bring Nuru into your app</h2>
-              <p>
-                The Nuru API will let you add natural African voices, speech recognition, translation and cultural knowledge
-                to your own products. Plans start at $35 a month.
-              </p>
-              <div className="nbuild__actions">
-                <Link to="/developers" className="btn btn--white nbuild__btn">
-                  Explore the Nuru API →
-                </Link>
-                <Link to="/contact?topic=api" className="btn nbuild__btn nbuild__btn--ghost">
-                  Talk to our team
-                </Link>
-              </div>
+      {/* Across Zualingo (dark) */}
+      <section className="nx-dark">
+        <div className="nx-head nx-head--light">
+          <h2 className="nx-h2">I’m with you across all of Zualingo.</h2>
+          <p className="nx-sub">Lessons, places, friends and trips. I help with every part of the app.</p>
+        </div>
+        <motion.div className="nx-app" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={viewport} transition={{ duration: 0.8 }}>
+          <div className="nx-app__screens">
+            <img src="/assets/app/q1sel.webp" alt="Choosing a language in the Zualingo app" loading="lazy" />
+            <img src="/assets/app/intro2.webp" alt="Discovering places across Africa in Zualingo" loading="lazy" />
+            <img src="/assets/app/ready.webp" alt="A personal learning path ready in Zualingo" loading="lazy" />
+          </div>
+          <span className="nx-tag nx-tag--1">Learn</span>
+          <span className="nx-tag nx-tag--2">Explore</span>
+          <span className="nx-tag nx-tag--3">Connect</span>
+          <Nuru className="nuru-fig--app" sizes="(min-width: 1024px) 260px, 40vw" />
+          <Chip className="nchip--app">Helping across the app</Chip>
+        </motion.div>
+        <div className="nx-center">
+          <JoinButton source="nuru-dark" className="nx-btn nx-btn--light">
+            Try it now
+          </JoinButton>
+        </div>
+      </section>
+
+      {/* Things you can tell me */}
+      <section className="nx-sec">
+        <div className="nx-head">
+          <h2 className="nx-h2">Things you can tell me.</h2>
+        </div>
+        <div className="nx-tell">
+          <Nuru className="nuru-fig--tell" sizes="(min-width: 1024px) 200px, 40vw" />
+          <div className="nx-tell__box" aria-label="Example requests for Nuru">
+            <ul className="nx-tell__list">
+              {[...prompts, ...prompts].map((p, i) => (
+                <li key={i} aria-hidden={i >= prompts.length}>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Quote */}
+      <section className="nx-quote">
+        <blockquote>
+          <p>“Ẹ káàbọ̀. Karibu. Sannu da zuwa. Wherever you’re from, welcome home.”</p>
+          <footer>
+            <img src="/assets/nuru/nuru-cut-270.webp" alt="" width={36} height={36} /> <strong>Nuru</strong> · speaks 500+ African languages
+          </footer>
+        </blockquote>
+      </section>
+
+      {/* API band */}
+      <section className="section wrap">
+        <div className="nbuild">
+          <img className="nbuild__img" src="/assets/nuru/studio.webp" srcSet="/assets/nuru/studio-900.webp 900w, /assets/nuru/studio.webp 1600w" sizes="(min-width: 1024px) 1100px, 100vw" alt="Nuru in a studio surrounded by glowing sound waves" loading="lazy" />
+          <div className="nbuild__copy">
+            <p className="eyebrow eyebrow--light">FOR DEVELOPERS · COMING SOON</p>
+            <h2>Bring Nuru into your app</h2>
+            <p>
+              The Nuru API lets you add natural African voices, speech recognition, translation and cultural knowledge to
+              your own products.
+            </p>
+            <div className="nbuild__actions">
+              <Link to="/developers" className="btn btn--white nbuild__btn">
+                Explore the Nuru API →
+              </Link>
+              <Link to="/contact?topic=api" className="btn nbuild__btn nbuild__btn--ghost">
+                Talk to our team
+              </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </>
