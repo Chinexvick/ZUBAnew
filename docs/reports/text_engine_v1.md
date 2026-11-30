@@ -39,3 +39,11 @@ Input: the sentence as typed on a plain keyboard (no tones, dots, hooks or speci
 | Wolof | à é ó ë ñ ŋ | 434 | 80.7% | 96.0% | **95.3%** | 87.1% |
 | Yoruba | tones + ẹ ọ ṣ | 385 | 19.7% | 74.1% | **76.5%** | 85.5% |
 
+**Reading these numbers honestly:** v1 learns from only 3,000–8,000 sentences per language, so on frequent words it is about as good as a dictionary lookup (it already includes one). Its edge is on words it never saw (higher letter accuracy). The next jumps come from data: 5–20× more correctly marked text (Wikipedia and BibleTTS transcripts, reviewed native text) and the larger GPU model. Fon is weakest: tones are marked inconsistently in its text.
+
+### Yoruba with Wikipedia (research variant)
+
+Adds 42,725 well-marked Yoruba Wikipedia sentences to training (CC-BY-SA → research only until legal review). Same SMOL test set.
+
+Word accuracy **78.0%**, letter accuracy (restored) 88.5% (v1: 76.5% / 85.5%), after only 5 epochs on CPU with dev loss still falling — the GPU run goes further.
+

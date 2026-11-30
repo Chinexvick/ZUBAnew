@@ -95,7 +95,7 @@ def main():
               f"Adds {meta['train_sentences'] - 7668:,} well-marked Yoruba Wikipedia sentences to training "
               "(CC-BY-SA → research only until legal review). Same SMOL test set.", "",
               f"Word accuracy **{pct(m['nuru_restorer']['word_acc'])}**, letter accuracy (restored) "
-              f"{pct(m['nuru_restorer']['restored_letter_acc'])}.", ""]
+              f"{pct(m['nuru_restorer']['restored_letter_acc'])} (v1: 76.5% / 85.5%), after only 5 epochs on CPU with dev loss still falling — the GPU run goes further.", ""]
         register("restore-v1-wiki-yor", "orthography-restoration", "nuru/from-scratch", [SMOL, WIKI], m,
                  config={"arch": meta["arch"]}, artefacts=[wiki.parent / "model.pt"], languages=["yor"],
                  notes="research variant: includes CC-BY-SA Wikipedia text")

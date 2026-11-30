@@ -1,0 +1,63 @@
+{
+ "name": "restore-v1-wiki-yor",
+ "task": "orthography-restoration",
+ "languages": [
+  "yor"
+ ],
+ "created": "2026-11-30",
+ "base": {
+  "name": "nuru/from-scratch",
+  "licence": "own",
+  "commercial": "yes"
+ },
+ "datasets": [
+  {
+   "name": "google/smol",
+   "licence": "CC-BY-4.0",
+   "commercial": "yes"
+  },
+  {
+   "name": "wikimedia/wikipedia",
+   "licence": "CC-BY-SA-4.0",
+   "commercial": "review"
+  }
+ ],
+ "commercial": "review",
+ "config": {
+  "arch": {
+   "emb": 128,
+   "hidden": 192,
+   "layers": 3,
+   "dropout": 0.2,
+   "kind": "conv"
+  }
+ },
+ "metrics": {
+  "identity": {
+   "der": 0.3913,
+   "restored_letter_acc": 0.0,
+   "word_acc": 0.1967,
+   "letters": 26234,
+   "words": 7148
+  },
+  "lexicon_baseline": {
+   "der": 0.1081,
+   "restored_letter_acc": 0.8161,
+   "word_acc": 0.7317,
+   "letters": 26234,
+   "words": 7148
+  },
+  "nuru_restorer": {
+   "der": 0.0804,
+   "restored_letter_acc": 0.8855,
+   "word_acc": 0.7799,
+   "letters": 26234,
+   "words": 7148
+  },
+  "test_sentences": 385
+ },
+ "artefacts": {
+  "model.pt": "7834d618dddf54e2"
+ },
+ "notes": "research variant: includes CC-BY-SA Wikipedia text"
+}
