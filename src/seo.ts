@@ -8,7 +8,7 @@ import { helpTopics } from './content/help';
  */
 export const SITE_URL = 'https://zualingo-web.vercel.app';
 export const SITE_NAME = 'Zualingo';
-export const DEFAULT_TITLE = 'Zualingo — Learn African languages. Reconnect with your roots.';
+export const DEFAULT_TITLE = 'Zualingo — Your gateway to everything Africa';
 export const DEFAULT_DESCRIPTION =
   'Learn African languages, reconnect with your roots, explore the places and stories behind them, meet people and fly there. Join the Zualingo waitlist.';
 export const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
