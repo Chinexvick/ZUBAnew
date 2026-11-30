@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { clean, ipHash, parseBody, prepare } from './_guard.js';
+import { sendWelcome } from './_mail.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -26,7 +27,10 @@ export default async function handler(req: any, res: any) {
       ON CONFLICT (email) DO NOTHING RETURNING id`;
     const already = inserted.length === 0;
     const rows = await sql`SELECT COUNT(*)::int AS n FROM waitlist_signups WHERE id <= (SELECT id FROM waitlist_signups WHERE email = ${email})`;
-    return res.status(200).json({ ok: true, already, position: rows[0]?.n });
+    const position = rows[0]?.n;
+    // Only new sign-ups get the welcome email, so the form can't be used to spam an address.
+    if (!already) await sendWelcome(email, position);
+    return res.status(200).json({ ok: true, already, position });
   } catch (e) {
     console.error('waitlist error', e);
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
