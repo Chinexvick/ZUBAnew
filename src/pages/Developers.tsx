@@ -35,6 +35,7 @@ export const apiPlans = [
     name: 'Monthly',
     price: '$35',
     per: '/month',
+    credits: '40K ZUBA credits / month',
     features: ['Nuru chat in 500+ African languages', 'Natural African voices and speech recognition', 'Translation and learning content', 'Email support'],
     cta: 'join' as const,
   },
@@ -42,7 +43,8 @@ export const apiPlans = [
     name: 'Yearly',
     price: '$199',
     per: '/year',
-    features: ['Everything in Monthly', 'Best value for growing teams', 'Early access to new voices and languages', 'Priority support'],
+    credits: '600K ZUBA credits / year',
+    features: ['Everything in Monthly', '50K credits a month, used any time in the year', 'Early access to new voices and languages', 'Priority support'],
     cta: 'join' as const,
     featured: true,
   },
@@ -50,12 +52,54 @@ export const apiPlans = [
     name: 'Enterprise',
     price: 'Custom',
     per: '',
+    credits: 'Custom credit allowance',
     features: ['Custom access, volumes and limits', 'Custom voices and fine-tuning', 'Dedicated support and onboarding', 'Contracts and invoicing'],
     cta: 'contact' as const,
   },
 ];
 
+const creditCosts = [
+  ['Chat message (text in, text out)', '1 credit'],
+  ['Translation, per 100 words', '2 credits'],
+  ['Speech to text, per minute', '10 credits'],
+  ['Text to speech, per minute of audio', '20 credits'],
+  ['Live voice agent call, per minute', '40 credits'],
+];
+
+function CreditTable() {
+  return (
+    <div className="credits">
+      <div className="credits__head">
+        <h3>How ZUBA credits work</h3>
+        <p>
+          Every plan comes with ZUBA credits. Each request uses a few credits depending on what it does. Credits refresh with
+          your plan, and you can top up any time with credit packs from 10K credits. Plans have no unlimited usage, so your
+          costs always stay predictable.
+        </p>
+      </div>
+      <table className="credits__table">
+        <thead>
+          <tr>
+            <th scope="col">Request</th>
+            <th scope="col">Credits</th>
+          </tr>
+        </thead>
+        <tbody>
+          {creditCosts.map(([k, v]) => (
+            <tr key={k}>
+              <td>{k}</td>
+              <td>{v}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const faqs = [
+  { q: 'What are ZUBA credits?', a: 'ZUBA credits are how usage of the Nuru API is measured. Each plan includes a set number of credits, each request uses a few of them, and you can buy top-up packs whenever you need more.' },
+  { q: 'What happens if I run out of credits?', a: 'Requests pause until your credits refresh or you add a top-up pack. We email you when you have used 80% of your credits, so you are never surprised.' },
   { q: 'When will the Nuru API be available?', a: 'The API is coming soon. Join the API waitlist and we will email you as soon as access opens, before the public launch.' },
   { q: 'Which languages does Nuru support?', a: 'Nuru understands and speaks over 500 African languages, from widely spoken languages like Swahili, Hausa, Yoruba, Amharic and Zulu to many smaller languages.' },
   { q: 'Can I get a custom voice or higher limits?', a: 'Yes. Enterprise plans include custom voices, fine-tuning, higher volumes and dedicated support. Contact our team to discuss what you need.' },
@@ -74,6 +118,9 @@ export function ApiPlans() {
           <p className="apiplan__price">
             {p.price}
             {p.per && <span>{p.per}</span>}
+          </p>
+          <p className="apiplan__credits">
+            <Icon name="spark" size={16} /> {p.credits}
           </p>
           <ul>
             {p.features.map((f) => (
@@ -150,9 +197,6 @@ export default function Developers() {
                 <Icon name="check" size={16} /> SDKs for web and mobile
               </li>
             </motion.ul>
-            <motion.p className="dev__note" variants={fadeUp}>
-              Preview only. The final API may change before launch.
-            </motion.p>
           </motion.div>
           <motion.pre
             className="dcode__block"
@@ -185,7 +229,7 @@ export default function Developers() {
 
       <Section eyebrow="PRICING" title="Simple plans for every team">
         <ApiPlans />
-        <p className="dev__note">The Nuru API is not live yet. Prices are what we plan to charge at launch.</p>
+        <CreditTable />
       </Section>
 
       <Section eyebrow="QUESTIONS" title="Nuru API FAQ">
