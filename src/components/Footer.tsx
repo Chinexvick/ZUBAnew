@@ -4,8 +4,8 @@ import { fadeIn, fadeUp, stagger } from '../lib/motion';
 import { JoinButton } from './JoinButton';
 
 const cols = [
-  { title: 'Product', links: [['Languages', '/#languages'], ['How it works', '/#how'], ['Pricing', '/#pricing'], ['Waitlist', '/#waitlist']] },
-  { title: 'Company', links: [['About', '/about'], ['Contact', '/contact'], ['Blog', '/blog'], ['API', '/developers']] },
+  { title: 'Product', links: [['Explore', '/explore'], ['Community', '/community'], ['Nuru AI', '/nuru'], ['Pricing', '/pricing'], ['Nuru API', '/developers']] },
+  { title: 'Company', links: [['About', '/about'], ['Contact', '/contact'], ['Blog', '/blog']] },
   { title: 'Resources', links: [['Help center', '/help'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['zubatoken.com', 'https://zubatoken.com']] },
 ];
 
@@ -24,7 +24,7 @@ export function Footer() {
             <img className="footer__logo-mark" src="/brand/zualingo-mark.png" alt="" width={34} height={32} draggable={false} />
             <span className="footer__logo-name">Zualingo</span>
           </div>
-          <p className="footer__tag">Learn African languages. Reconnect with your roots.</p>
+          <p className="footer__tag">Your gateway to everything Africa.</p>
         </motion.div>
 
         <motion.div className="footer__badges" variants={fadeUp}>

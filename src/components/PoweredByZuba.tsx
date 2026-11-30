@@ -17,9 +17,9 @@ export function PoweredByZuba() {
         <img className="zuba__coin" src="/brand/zuba-logo@2x.png" alt="ZUBA" width={56} height={56} />
         <div className="zuba__copy">
           <p className="eyebrow eyebrow--light">POWERED BY ZUBA</p>
-          <h2 className="zuba__title">ZUBA AI, rewards and your wallet run on ZUBA</h2>
+          <h2 className="zuba__title">Nuru, rewards and your wallet run on ZUBA</h2>
           <p className="zuba__text">
-            ZUBA powers the AI that speaks over 500 African languages, the rewards you earn for learning, and the gifts
+            ZUBA powers Nuru, the AI that speaks over 500 African languages, the rewards you earn for learning, and the gifts
             and tips people send when they love what you share. It all lives in the wallet built into Zualingo.
           </p>
         </div>

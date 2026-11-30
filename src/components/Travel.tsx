@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { fadeUp, stagger, viewport } from '../lib/motion';
 import { Photo } from './Photo';
 import { SectionHead } from './SectionHead';
@@ -12,7 +13,7 @@ const tiles = [
   { pexels: 19752531, place: 'Stone Town, Zanzibar', note: 'Swahili', alt: 'A woman walking down a sunlit street in Stone Town' },
 ];
 
-export function Travel() {
+export function Travel({ more }: { more?: boolean }) {
   return (
     <section className="section section--travel wrap" id="travel">
       <SectionHead
@@ -31,6 +32,13 @@ export function Travel() {
           </motion.li>
         ))}
       </motion.ul>
+      {more && (
+        <p className="travel__more">
+          <Link to="/explore" className="btn btn--outline">
+            Explore destinations →
+          </Link>
+        </p>
+      )}
     </section>
   );
 }

@@ -12,6 +12,10 @@ import Contact from './pages/Contact';
 import Help from './pages/Help';
 import Blog from './pages/Blog';
 import Developers from './pages/Developers';
+import Nuru from './pages/Nuru';
+import Explore from './pages/Explore';
+import CommunityPage from './pages/CommunityPage';
+import PricingPage from './pages/PricingPage';
 import BlogPost from './pages/BlogPost';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
@@ -37,6 +41,10 @@ export default function App() {
               <Route path="/help" element={<Help />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/developers" element={<Developers />} />
+              <Route path="/nuru" element={<Nuru />} />
+              <Route path="/explore" element={<Explore />} />
+              <Route path="/community" element={<CommunityPage />} />
+              <Route path="/pricing" element={<PricingPage />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/privacy" element={<Legal doc="privacy" />} />
               <Route path="/terms" element={<Legal doc="terms" />} />

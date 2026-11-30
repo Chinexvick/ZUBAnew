@@ -36,8 +36,24 @@ const pages: Record<string, PageMeta> = {
     description: 'Answers to common questions about Zualingo, the waitlist, languages, Premium and ZUBA.',
   },
   '/developers': {
-    title: 'Zualingo API',
-    description: 'The Zualingo API, coming soon: translation, pronunciation, lessons and culture for African languages. $35/month, $199/year, or custom Enterprise access.',
+    title: 'Nuru API',
+    description: 'Integrate Nuru, the AI that understands and speaks over 500 African languages, into your product. Natural African voices, speech recognition and translation. Coming soon.',
+  },
+  '/nuru': {
+    title: 'Meet Nuru, the AI that understands Africa',
+    description: 'Nuru understands and speaks over 500 African languages and sounds like someone from home. Learn, translate, travel and explore with Nuru.',
+  },
+  '/explore': {
+    title: 'Explore Africa',
+    description: 'Discover destinations across Africa, their history and culture, and book your flight in the Zualingo app.',
+  },
+  '/community': {
+    title: 'Community',
+    description: 'Ask locals, meet people across Africa and the diaspora, and earn when people love the moments you share.',
+  },
+  '/pricing': {
+    title: 'Pricing',
+    description: 'Start free. Zualingo Premium unlocks every lesson, level and story: $4 a month, $16 for 6 months or $30 a year.',
   },
   '/blog': {
     title: 'Blog',

@@ -1,9 +1,12 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ease, fadeUp, stagger, wordReveal } from '../lib/motion';
+import { Link } from 'react-router-dom';
 import { JoinButton } from './JoinButton';
 
-const headline = 'Learn African languages. Reconnect with your roots.'.split(' ');
+const MotionLink = motion.create(Link);
+
+const headline = 'Your gateway to everything Africa.'.split(' ');
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -38,8 +41,8 @@ export function Hero() {
           animate="show"
           transition={{ delay: 0.75, duration: 0.7, ease }}
         >
-          Zualingo is where language meets culture. Learn the words your grandparents spoke, discover the stories
-          behind every place, meet people across Africa and the diaspora, and fly there when you’re ready.
+          Learn any African language with AI, explore its cultures and destinations, and connect with the people who
+          call it home. All in one place.
         </motion.p>
 
         <motion.div
@@ -49,10 +52,12 @@ export function Hero() {
           animate="show"
           transition={{ delay: 0.9, duration: 0.7, ease }}
         >
-          <JoinButton source="hero" />
-          <motion.a href="#how" className="btn btn--outline" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
-            Explore the app
-          </motion.a>
+          <MotionLink to="/explore" className="btn btn--green" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
+            Explore Zualingo →
+          </MotionLink>
+          <JoinButton source="hero-community" className="btn btn--outline">
+            Join the Community
+          </JoinButton>
         </motion.div>
       </motion.div>
 

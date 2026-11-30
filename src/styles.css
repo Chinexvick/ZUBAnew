@@ -2677,3 +2677,395 @@ picture {
     height: 64px;
   }
 }
+
+/* Travel "explore more" link */
+.travel__more {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+.travel__more .btn {
+  height: 48px;
+  padding: 0 26px;
+  font-size: 14px;
+}
+
+/* Nuru page */
+.nhero {
+  background:
+    radial-gradient(60% 80% at 100% 0%, rgba(202, 255, 210, 0.7) 0%, transparent 60%),
+    linear-gradient(160deg, #fff 40%, #f3f6f4 100%);
+  padding: 44px 20px 32px;
+}
+.nhero__inner {
+  max-width: 1200px;
+  margin-inline: auto;
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+.nhero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nhero__title {
+  font-size: 36px;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+.nhero__lead {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--slate);
+  max-width: 34em;
+}
+.nhero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+.nhero__btn {
+  height: 48px;
+  padding: 0 24px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nhero__media img {
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.nvoice {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+.nchat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 24px;
+  background: #0b1930;
+}
+.nchat__msg {
+  max-width: 86%;
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 4px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.nchat__msg--me {
+  align-self: flex-end;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--green);
+  color: #fff;
+}
+.nchat__who {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--green-text);
+  text-transform: uppercase;
+}
+.ngallery {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.ngallery__item {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+}
+.ngallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ngallery__item:hover img {
+  transform: scale(1.04);
+}
+.ngallery__item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(5, 20, 10, 0.7) 100%);
+}
+.ngallery__cap {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  z-index: 1;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+.nbuild {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  min-height: 460px;
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+  background: #0b1930;
+}
+.nbuild__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+.nbuild::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 12, 24, 0) 25%, rgba(5, 12, 24, 0.9) 100%);
+}
+.nbuild__copy {
+  position: relative;
+  z-index: 1;
+  padding: 28px 24px;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nbuild__copy h2 {
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.nbuild__copy p:not(.eyebrow) {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+.nbuild__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.nbuild__btn {
+  height: 46px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+.nbuild__btn--ghost {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+@media (min-width: 1024px) {
+  .nhero {
+    padding: 80px 40px 64px;
+  }
+  .nhero__inner {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 56px;
+  }
+  .nhero__title {
+    font-size: 60px;
+  }
+  .nhero__lead {
+    font-size: 18px;
+  }
+  .nvoice {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 56px;
+  }
+  .ngallery {
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 18px;
+    height: 560px;
+  }
+  .ngallery__item {
+    aspect-ratio: auto;
+  }
+  .ngallery__item--big {
+    grid-row: span 2;
+  }
+  .nbuild {
+    min-height: 560px;
+    align-items: center;
+    border-radius: 36px;
+  }
+  .nbuild::after {
+    background: linear-gradient(90deg, rgba(5, 12, 24, 0.92) 0%, rgba(5, 12, 24, 0.6) 40%, rgba(5, 12, 24, 0) 70%);
+  }
+  .nbuild__copy {
+    padding: 64px;
+  }
+  .nbuild__copy h2 {
+    font-size: 44px;
+  }
+}
+
+/* Nuru API page */
+.dhero {
+  position: relative;
+  overflow: hidden;
+  min-height: 560px;
+  display: flex;
+  align-items: flex-end;
+  background: #0b1930;
+  color: #fff;
+}
+.dhero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.dhero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 12, 24, 0.1) 20%, rgba(5, 12, 24, 0.92) 100%);
+}
+.dhero__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 40px 20px 36px;
+}
+.dhero__copy {
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dhero__title {
+  font-size: 36px;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+.dhero__lead {
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+.dhero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+.dhero__btn {
+  height: 48px;
+  padding: 0 24px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.dhero__btn--ghost {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.dcode {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+.dcode__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--slate);
+}
+.dcode__copy ul {
+  display: grid;
+  gap: 8px;
+}
+.dcode__copy li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.dcode__copy li svg {
+  color: var(--green-text);
+}
+.dcode__block {
+  margin: 0;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: #0b1930;
+  color: #cde8d4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-x: auto;
+  box-shadow: 0 30px 60px -30px rgba(11, 25, 48, 0.6);
+}
+@media (min-width: 1024px) {
+  .dhero {
+    min-height: 640px;
+    align-items: center;
+  }
+  .dhero::after {
+    background: linear-gradient(90deg, rgba(5, 12, 24, 0.92) 0%, rgba(5, 12, 24, 0.55) 45%, rgba(5, 12, 24, 0) 75%);
+  }
+  .dhero__img {
+    object-position: 75% 50%;
+  }
+  .dhero__inner {
+    padding: 80px 40px;
+  }
+  .dhero__title {
+    font-size: 60px;
+  }
+  .dhero__lead {
+    font-size: 18px;
+  }
+  .dcode {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 56px;
+  }
+}
+
+/* API hero + Nuru build band: image above copy on mobile, beside it on desktop */
+@media (max-width: 1023px) {
+  .dhero, .nbuild { flex-direction: column; align-items: stretch; min-height: 0; }
+  .dhero__img, .nbuild__img { position: relative; inset: auto; height: auto; aspect-ratio: 4 / 3; object-position: 50% 30%; }
+  .dhero::after, .nbuild::after { display: none; }
+  .dhero__inner { padding-top: 8px; }
+  .nbuild__copy { padding-top: 8px; }
+}
+@media (min-width: 1024px) {
+  .dhero__img { left: 30%; width: 70%; object-position: 50% 50%; }
+  .nbuild__img { left: 34%; width: 66%; object-position: 50% 50%; }
+  .dhero::after { background: linear-gradient(90deg, #081120 0%, #081120 30%, rgba(8, 17, 32, 0.6) 42%, rgba(8, 17, 32, 0) 60%); }
+  .nbuild::after { background: linear-gradient(90deg, #081120 0%, #081120 34%, rgba(8, 17, 32, 0.6) 44%, rgba(8, 17, 32, 0) 62%); }
+  .dhero, .nbuild { background: #081120; }
+}
+@media (min-width: 1024px) {
+  .dhero__copy { max-width: 470px; }
+  .nbuild__copy { max-width: 460px; }
+}

@@ -6,9 +6,10 @@ import { ease } from '../lib/motion';
 import { Logo } from './Logo';
 
 const links = [
-  { label: 'Languages', href: '/#languages' },
-  { label: 'How it works', href: '/#how' },
-  { label: 'Pricing', href: '/#pricing' },
+  { label: 'Explore', href: '/explore' },
+  { label: 'Community', href: '/community' },
+  { label: 'Nuru AI', href: '/nuru' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'API', href: '/developers' },
   { label: 'Blog', href: '/blog' },
 ];
