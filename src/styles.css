@@ -3143,3 +3143,4 @@ picture {
   #follow { margin-top: 72px; }
 }
 #destinations { margin-top: 32px; }
+.article .comments__list { padding-left: 0; } .article .comments__list > li { padding-left: 0; list-style: none; } .article .comments__list > li::before, .article .comments__list > li::marker { content: none; display: none; }
