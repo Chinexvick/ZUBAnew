@@ -96,9 +96,29 @@ def probe_media(path: Path, cpu_s: int = 20, mem_mb: int = 1024, wall_s: int = 3
     return json.loads(r.stdout)
 
 
+def upload_limits() -> tuple[int, float, set[str]]:
+    """Nuru Admin → Engine settings → Uploads. The dashboard can only tighten: never above MAX_BYTES,
+    never a format outside ALLOWED_MEDIA."""
+    try:
+        from .control import setting
+        u = setting("engine.uploads", {}) or {}
+    except Exception:
+        u = {}
+    mb = u.get("max_mb")
+    max_bytes = min(MAX_BYTES, int(mb) * 1024 * 1024) if isinstance(mb, (int, float)) and mb >= 1 else MAX_BYTES
+    hrs = u.get("max_hours")
+    max_dur = min(4.0, float(hrs)) * 3600 if isinstance(hrs, (int, float)) and hrs > 0 else 4 * 3600
+    fmts = u.get("formats")
+    allowed = (set(fmts) & ALLOWED_MEDIA) if isinstance(fmts, list) and fmts else set(ALLOWED_MEDIA)
+    return max_bytes, max_dur, allowed
+
+
 def admit(path: Path, source: str, licence: str, commercial: str, job_id: str, text: str = "",
-          max_bytes: int = MAX_BYTES, max_duration_s: float = 4 * 3600) -> QuarantineRecord:
+          max_bytes: int | None = None, max_duration_s: float | None = None) -> QuarantineRecord:
     """Check one file. Never raises on hostile input: returns a record with status and reasons."""
+    lim_bytes, lim_dur, allowed = upload_limits()
+    max_bytes = min(max_bytes or lim_bytes, lim_bytes)
+    max_duration_s = min(max_duration_s or lim_dur, lim_dur)
     path = Path(path)
     size = path.stat().st_size
     with open(path, "rb") as f:
@@ -109,7 +129,7 @@ def admit(path: Path, source: str, licence: str, commercial: str, job_id: str, t
                            text_flags=injection_flags(text))
     if size > max_bytes:
         rec.reasons.append(f"file too large ({size} bytes)")
-    if kind not in ALLOWED_MEDIA:
+    if kind not in allowed:
         rec.reasons.append(f"not an allowed media type (sniffed: {kind})")
     if not rec.reasons and kind in {"wav", "flac", "ogg", "mp3"}:
         rec.media = probe_media(path)

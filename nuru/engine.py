@@ -21,10 +21,28 @@ def models_dir() -> Path:
     return _ROOT
 
 
+def _dashboard_status() -> dict[str, str]:
+    """Model statuses from Nuru Admin → Models & releases (empty when not connected)."""
+    try:
+        from .platform.control import config, managed
+        if managed():
+            return {m["name"]: m["status"] for m in config().get("models", [])}
+    except Exception:
+        pass
+    return {}
+
+
+def _usable(name: str, st: dict[str, str]) -> bool:
+    return st.get(name) not in {"rejected", "retired"}
+
+
 @lru_cache(maxsize=1)
 def langid():
     from .models.langid import LangID
-    name = os.getenv("NURU_LANGID") or (sorted(d.name for d in _ROOT.glob("langid-v*") if d.is_dir()) or ["langid-v1"])[-1]
+    st = _dashboard_status()
+    found = sorted(d.name for d in _ROOT.glob("langid-v*") if d.is_dir() and _usable(d.name, st))
+    live = [n for n in found if st.get(n) == "live"]
+    name = os.getenv("NURU_LANGID") or (live or found or ["langid-v1"])[-1]
     p = _ROOT / name
     return LangID.load(p) if (p / "langid.npz").exists() else None
 
@@ -54,8 +72,11 @@ def _restore_candidates(code: str):
             acc = json.loads((p / "metrics.json").read_text())["nuru_restorer"]["word_acc"]
         except Exception:
             acc = 0.0
-        out.append((acc, p))
-    return [p for _, p in sorted(out, reverse=True)]
+        st = _dashboard_status()
+        if not _usable(f"{d.name}/{code}", st):            # rejected/retired in Nuru Admin
+            continue
+        out.append((st.get(f"{d.name}/{code}") == "live", acc, p))   # a released model always comes first
+    return [p for *_, p in sorted(out, key=lambda x: (x[0], x[1]), reverse=True)]
 
 
 @lru_cache(maxsize=32)
@@ -89,7 +110,13 @@ def detect(text: str, k: int = 3) -> list[dict]:
     if m is None:
         raise RuntimeError("language identifier not installed")
     letters = sum(ch.isalpha() for ch in text)
-    reliable = len(text.split()) >= 2 and letters >= 8
+    try:
+        from .platform.control import setting
+        min_words = int(setting("engine.text.detect_min_words", 2))
+        min_letters = int(setting("engine.text.detect_min_letters", 8))
+    except Exception:
+        min_words, min_letters = 2, 8
+    reliable = len(text.split()) >= max(1, min(min_words, 10)) and letters >= max(1, min(min_letters, 60))
     return [{"language": code, "name": resolve(code).name, "confidence": round(p, 4), "reliable": reliable}
             for code, p in m.predict(text, k)]
 

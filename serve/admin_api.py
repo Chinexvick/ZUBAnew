@@ -88,6 +88,9 @@ def get_switches(authorization: str | None = Header(default=None)):
 @router.put("/switches")
 def put_switches(body: SwitchIn, authorization: str | None = Header(default=None)):
     key = _admin(authorization)
+    from nuru.platform.control import managed
+    if managed():   # one source of truth: a second place to flip switches would be a way around the dashboard
+        raise HTTPException(409, "switches are managed by Nuru Admin; change them there")
     switches.update(actor=f"{body.actor} ({key})", reason=body.reason, policy=body.policy,
                     sources=body.sources, items=body.items)
     return _state()

@@ -87,10 +87,37 @@ class Router:
         self.second_opinion_below = second_opinion_below
         self.disagreement_penalty = disagreement_penalty
 
-    def candidates(self, task: str, lang: str) -> list[Engine]:
+    def candidates(self, task: str, lang: str, order: list[str] | None = None) -> list[Engine]:
         es = [e for e in self.engines if task in e.tasks and e.score(lang) > 0 and e.breaker.allow()]
+        if order:  # Nuru Admin → Routing: only the engines listed, in that order
+            rank = {name: i for i, name in enumerate(order)}
+            fam = lambda e: "nuru" if not e.external else e.name.split("-")[0]  # noqa: E731
+            es = sorted((e for e in es if fam(e) in rank), key=lambda e: (rank[fam(e)], -e.score(lang)))
+            return es
         # Nuru's own engines win ties; otherwise best measured quality first, cheaper first
         return sorted(es, key=lambda e: (-e.score(lang), e.external, e.cost))
+
+    @classmethod
+    def from_dashboard(cls, engines: list[Engine]) -> "Router":
+        """Router with Nuru Admin's routing settings (falls back to built-in defaults)."""
+        from .control import setting
+        r = setting("routing", {}) or {}
+        num = lambda k, d, lo, hi: min(hi, max(lo, float(r.get(k, d)))) if isinstance(r.get(k, d), (int, float)) else d  # noqa: E731
+        router = cls(engines, second_opinion_below=num("second_opinion_below", 0.75, 0, 1),
+                     disagreement_penalty=num("disagreement_penalty", 0.5, 0, 1), primary_share=num("primary_share", 0.6, 0.1, 0.95))
+        for e in engines:
+            e.breaker.threshold = int(num("breaker_failures", e.breaker.threshold, 1, 20))
+            e.breaker.cooldown_s = num("breaker_cooldown_s", e.breaker.cooldown_s, 5, 3600)
+        router.task_settings = {t: r[t] for t in ("detect", "restore", "tts") if isinstance(r.get(t), dict)}
+        return router
+
+    async def route_task(self, task: str, request: dict) -> "RouteResult":
+        """route() with the dashboard's mode, time limit and engine order for this task."""
+        t = getattr(self, "task_settings", {}).get(task, {})
+        mode = t.get("mode") if t.get("mode") in {"fast", "balanced", "high_accuracy"} else "balanced"
+        dl = t.get("deadline_ms") if isinstance(t.get("deadline_ms"), (int, float)) else 1500
+        return await self.route(task, request, mode=mode, deadline_ms=int(min(60000, max(100, dl))),
+                                order=t.get("order") if isinstance(t.get("order"), list) else None)
 
     async def _call(self, e: Engine, req: dict, timeout: float) -> dict:
         t0 = time.monotonic()
@@ -108,12 +135,12 @@ class Router:
             return {"engine": e.name, "ok": False, "error": type(ex).__name__,
                     "ms": int((time.monotonic() - t0) * 1000)}
 
-    async def route(self, task: str, request: dict, mode: str = "balanced", deadline_ms: int = 1500,
+    async def route(self, task: str, request: dict, mode: str = "balanced", deadline_ms: int = 1500, order: list[str] | None = None,
                     same: Callable[[Any, Any], bool] | None = None) -> RouteResult:
         lang = request.get("language")
         t0 = time.monotonic()
         left = lambda: deadline_ms / 1000 - (time.monotonic() - t0)  # noqa: E731
-        cands = self.candidates(task, lang)
+        cands = self.candidates(task, lang, order)
         warnings: list[str] = []
         if not cands:
             return RouteResult(None, 0.0, "none", lang, mode, 0, [], [f"no healthy engine supports {task} for {lang}"])

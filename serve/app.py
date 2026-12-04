@@ -7,8 +7,10 @@
 
 Request:  {"voice": "twi-kumasi-warm", "text": "Akwaaba!", "format": "wav"}
 Response: audio/wav (or JSON with base64 when "format": "json")
-Auth:     Bearer token checked against NURU_API_KEYS (comma-separated). Rate limits and
-          ZUBA-credit metering live in the API gateway, not here.
+Auth:     API clients from Nuru Admin (SHA-256 hashes) or NURU_API_KEYS (break-glass, internal).
+          serve/guard.py applies Nuru Admin's App & API switches: maintenance, voice on/off, live
+          languages, default voices, text limits, requests per minute, public access.
+Routing:  Nuru Admin → Routing → Voice: Nuru's own voice first, providers (9jaLingo) as fallback.
 """
 from __future__ import annotations
 
@@ -21,14 +23,12 @@ from pathlib import Path
 
 import soundfile as sf
 import torch
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 MODELS = Path(os.getenv("NURU_VOICES", "/models"))
-KEYS = {k.strip() for k in os.getenv("NURU_API_KEYS", "").split(",") if k.strip()}
 DEVICE = os.getenv("NURU_DEVICE", "cuda:0" if torch.cuda.is_available() else "cpu")
-MAX_CHARS = int(os.getenv("NURU_MAX_CHARS", "600"))
 
 app = FastAPI(title="Nuru Engine", version="0.2.0")
 _models: dict[str, object] = {}
@@ -66,48 +66,84 @@ def model_for(voice: str):
         return _models[voice]
 
 
-def auth(authorization: str | None = Header(default=None)):
-    if not KEYS:
-        return
-    if not authorization or authorization.removeprefix("Bearer ").strip() not in KEYS:
-        raise HTTPException(401, "invalid API key")
+from serve import guard  # noqa: E402
+
+auth = guard.client
 
 
 class SpeakIn(BaseModel):
-    voice: str
+    voice: str | None = None                      # omit to use the language's default voice
+    language: str | None = None                   # needed when voice is omitted
     text: str = Field(min_length=1)
     format: str = Field(default="wav", pattern="^(wav|json)$")
-    temperature: float = Field(default=0.8, ge=0.1, le=1.5)
+    temperature: float | None = Field(default=None, ge=0.1, le=1.5)
 
 
 @app.get("/v1/nuru/voices")
-def list_voices(_=Depends(auth)):
-    return {"voices": [{k: v[k] for k in ("voice", "language")} for v in voices().values()]}
+def list_voices(c=Depends(auth)):
+    vs = voices()
+    if c.scope != "internal":
+        vs = {k: v for k, v in vs.items() if guard.lang_settings(v["language"]).get("live") or not guard._managed()}
+    return {"voices": [{k: v[k] for k in ("voice", "language")} for v in vs.values()]}
+
+
+def _nuru_voice_engine(voice: str, temperature: float):
+    from nuru.platform.router import Engine
+
+    async def run(req):
+        import asyncio
+        def gen():
+            wavs, sr = model_for(voice).generate_custom_voice(text=req["text"], speaker=voice, temperature=temperature)
+            buf = io.BytesIO()
+            sf.write(buf, wavs[0], sr, format="WAV", subtype="PCM_16")
+            return buf.getvalue(), sr
+        audio, sr = await asyncio.to_thread(gen)
+        return {"output": {"audio": audio, "mime": "audio/wav", "voice": voice, "sample_rate": sr}, "confidence": 0.95}
+    return Engine(f"nuru-voice-{voice}", {"tts"}, {voices()[voice]["language"]: 0.95}, run)
 
 
 @app.post("/v1/nuru/speak")
-def speak(body: SpeakIn, _=Depends(auth)):
+async def speak(body: SpeakIn, c=Depends(auth)):
     vs = voices()
-    if body.voice not in vs:
+    lang = vs[body.voice]["language"] if body.voice in vs else (body.language or "")
+    if body.voice and body.voice not in vs:
         raise HTTPException(404, f"unknown voice '{body.voice}'")
-    if len(body.text) > MAX_CHARS:
-        raise HTTPException(413, f"text longer than {MAX_CHARS} characters; split it into sentences")
+    if not lang:
+        raise HTTPException(400, "give a voice, or a language to use its default voice")
+    guard.check_language(c, lang, voice=True)
+    limit = guard.max_text("speak")
+    if len(body.text) > limit:
+        raise HTTPException(413, f"text longer than {limit} characters; split it into sentences")
+    voice = body.voice or guard.default_voice(lang)
+    if voice and (voice not in vs or vs[voice]["language"] != lang):
+        voice = None
+    if not voice:
+        voice = next((k for k, v in vs.items() if v["language"] == lang), None)
     from nuru.frontend import prepare
-    text, warnings = prepare(body.text, vs[body.voice]["language"])
-    tts = model_for(body.voice)
-    wavs, sr = tts.generate_custom_voice(text=text, speaker=body.voice, temperature=body.temperature)
-    buf = io.BytesIO()
-    sf.write(buf, wavs[0], sr, format="WAV", subtype="PCM_16")
+    from nuru.platform.providers import external_engines
+    from nuru.platform.router import Router
+    text, warnings = prepare(body.text, lang)
+    temp = body.temperature or guard.voice_temperature()
+    engines = ([_nuru_voice_engine(voice, temp)] if voice else []) + [e for e in external_engines() if lang in e.quality]
+    if not engines:
+        raise HTTPException(404, f"no voice for '{lang}' yet")
+    res = await Router.from_dashboard(engines).route_task("tts", {"language": lang, "text": text, "role": "lesson"})
+    if res.output is None:
+        raise HTTPException(503, "no voice engine answered in time; try again")
+    out = res.output
+    headers = {"X-Nuru-Warnings": "; ".join(warnings + res.warnings)} if (warnings or res.warnings) else {}
+    if guard.show_engine():
+        headers["X-Nuru-Engine"] = res.engine
     if body.format == "json":
-        return {"voice": body.voice, "language": vs[body.voice]["language"], "sample_rate": sr, "warnings": warnings,
-                "audio_base64": base64.b64encode(buf.getvalue()).decode()}
-    headers = {"X-Nuru-Warnings": "; ".join(warnings)} if warnings else None
-    return Response(buf.getvalue(), media_type="audio/wav", headers=headers)
+        return {"voice": out.get("voice"), "language": lang, "warnings": warnings + res.warnings,
+                "audio_base64": base64.b64encode(out["audio"]).decode(), "mime": out["mime"],
+                **({"engine": res.engine} if guard.show_engine() else {})}
+    return Response(out["audio"], media_type=out["mime"], headers=headers or None)
 
 
 from serve.text_api import router as _text_router  # noqa: E402
 
-app.include_router(_text_router, dependencies=[Depends(auth)])
+app.include_router(_text_router)
 
 from serve.admin_api import router as _admin_router  # noqa: E402
 
@@ -116,4 +152,6 @@ app.include_router(_admin_router)
 
 @app.get("/healthz")
 def health():
-    return {"ok": True, "voices": len(voices()), "device": DEVICE}
+    f = guard.features() if guard._managed() else {}
+    return {"ok": True, "voices": len(voices()), "device": DEVICE, "managed": guard._managed(),
+            "maintenance": bool(f.get("maintenance"))}

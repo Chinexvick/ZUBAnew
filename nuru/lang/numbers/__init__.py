@@ -36,16 +36,38 @@ class _English:
         return num2words(n, lang="en")
 
 
+def mode(lang: str) -> str:
+    """Nuru Admin → Languages → Number reading: 'off', 'draft' or 'reviewed' (default: follow REVIEWED).
+    'reviewed' from the dashboard means native reviewers signed the reader off."""
+    try:
+        from ...platform.control import config, managed
+        if managed():
+            lg = resolve(lang)
+            for l in config().get("languages", []):
+                if lg and l.get("code") == lg.code and l.get("numbers") in {"off", "draft", "reviewed"}:
+                    return l["numbers"]
+    except Exception:
+        pass
+    return "auto"
+
+
+def _reviewed(r, lang: str) -> bool:
+    m = mode(lang)
+    return m == "reviewed" or (m == "auto" and bool(r.REVIEWED))
+
+
 def available(lang: str, reviewed_only: bool = True) -> bool:
     r = reader(lang)
-    return bool(r) and (r.REVIEWED or not reviewed_only)
+    if not r or mode(lang) == "off":
+        return False
+    return _reviewed(r, lang) or not reviewed_only
 
 
 def verbalise(text: str, lang: str, reviewed_only: bool = True) -> tuple[str, bool]:
     """Replace whole-number tokens with words. Returns (text, complete) where complete is
     False if digits remain (no reader, unreviewed reader, decimals, or out of range)."""
     r = reader(lang)
-    if r is None or (reviewed_only and not r.REVIEWED):
+    if r is None or mode(lang) == "off" or (reviewed_only and not _reviewed(r, lang)):
         return text, not re.search(r"\d", text)
 
     def rep(m):

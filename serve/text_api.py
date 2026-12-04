@@ -7,14 +7,21 @@ GET  /v1/nuru/languages                              -> registry + which engines
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from nuru import engine
 from nuru.lang import all_languages, numbers, resolve
+from serve import guard
 
 router = APIRouter(prefix="/v1/nuru")
-MAX_TEXT = 5000
+MAX_TEXT = guard.HARD_MAX_TEXT
+
+
+def _limit(text: str) -> None:
+    lim = guard.max_text()
+    if len(text) > lim:
+        raise HTTPException(413, f"text longer than {lim} characters")
 
 
 class DetectIn(BaseModel):
@@ -33,7 +40,8 @@ class NormalizeIn(BaseModel):
 
 
 @router.post("/detect")
-def detect(body: DetectIn):
+def detect(body: DetectIn, c=Depends(guard.client)):
+    _limit(body.text)
     try:
         return {"candidates": engine.detect(body.text, body.top)}
     except RuntimeError as e:
@@ -41,7 +49,8 @@ def detect(body: DetectIn):
 
 
 @router.post("/restore")
-def restore(body: RestoreIn):
+def restore(body: RestoreIn, c=Depends(guard.client)):
+    _limit(body.text)
     lang = body.language
     detected = None
     if not lang:
@@ -50,6 +59,7 @@ def restore(body: RestoreIn):
     lg = resolve(lang)
     if lg is None:
         raise HTTPException(400, f"unknown language '{lang}'")
+    guard.check_language(c, lg.code)
     out = engine.restore(body.text, lg.code)
     if out is None:
         raise HTTPException(404, f"no restorer for {lg.name} yet; available: {engine.restorable()}")
@@ -57,17 +67,19 @@ def restore(body: RestoreIn):
 
 
 @router.post("/normalize")
-def normalize(body: NormalizeIn):
+def normalize(body: NormalizeIn, c=Depends(guard.client)):
     from nuru.frontend import prepare
+    _limit(body.text)
     lg = resolve(body.language)
     if lg is None:
         raise HTTPException(400, f"unknown language '{body.language}'")
+    guard.check_language(c, lg.code)
     text, warnings = prepare(body.text, lg.code)
     return {"language": lg.code, "text": text, "warnings": warnings}
 
 
 @router.get("/languages")
-def languages():
+def languages(c=Depends(guard.client)):
     rest = set(engine.restorable())
     out = []
     for lg in all_languages():

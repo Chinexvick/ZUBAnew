@@ -15,8 +15,27 @@ def load(name: str) -> dict[str, Any]:
         return yaml.safe_load(f) or {}
 
 
+# Recording-quality rules the dashboard may change, with the safe range for each.
+QC_BOUNDS = {"min_sec": (0.5, 5.0), "max_sec": (5.0, 40.0), "min_snr_db": (10.0, 50.0), "min_bandwidth_hz": (3000, 12000),
+             "max_clip_ratio": (0.0, 0.01), "loudness_lufs": (-30.0, -14.0), "rate_z_max": (2.0, 6.0),
+             "max_lead_silence": (0.5, 10.0), "min_voice_minutes": (10, 300), "val_fraction": (0.01, 0.2)}
+
+
 def qc() -> dict[str, Any]:
-    return load("qc")
+    """configs/qc.yaml, overridden by Nuru Admin → Engine settings → Recording quality (clamped to QC_BOUNDS)."""
+    cfg = load("qc")
+    try:
+        from .platform.control import setting
+        over = setting("engine.qc", {}) or {}
+    except Exception:
+        over = {}
+    for k, (lo, hi) in QC_BOUNDS.items():
+        v = over.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            cfg[k] = type(cfg.get(k, v))(min(hi, max(lo, v)))
+    if cfg["min_sec"] >= cfg["max_sec"]:
+        cfg["min_sec"], cfg["max_sec"] = load("qc")["min_sec"], load("qc")["max_sec"]
+    return cfg
 
 
 def languages() -> dict[str, Any]:
