@@ -161,3 +161,22 @@ def test_speech_plan_maps_sources():
     srcs = [p["src"] for p in plan("yor", include_omni=False)]
     assert "bibletts:yoruba:yor" in srcs and "fleurs:yo_ng:yor" in srcs
     assert all(p["commercial"] == "yes" for p in plan("yor", commercial_only=True, include_omni=False))
+
+
+def test_data_policy_levels(monkeypatch):
+    from nuru import policy
+    monkeypatch.delenv("NURU_DATA_POLICY", raising=False)
+    assert policy.current() == "open"
+    assert policy.allowed("yes") and policy.allowed("review") and not policy.allowed("no")
+    assert not policy.allowed("review", "commercial")
+    assert policy.allowed("no", "all")
+    monkeypatch.setenv("NURU_DATA_POLICY", "all")
+    assert policy.allowed("no")
+
+
+def test_plan_respects_policy():
+    from nuru.speech.plan import plan
+    open_srcs = [p["src"] for p in plan("yor", include_omni=False, policy="open")]
+    all_srcs = [p["src"] for p in plan("yor", include_omni=False, policy="all")]
+    assert "slr:slr86:yor" in open_srcs and "hf:naijavoices:yor:yor" not in open_srcs
+    assert "hf:naijavoices:yor:yor" in all_srcs

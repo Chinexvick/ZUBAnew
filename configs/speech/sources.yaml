@@ -79,15 +79,42 @@ lwazi:
   commercial: "yes"
   notes: "Telephone-band; useful for ASR robustness, not for voices."
   languages: [afr, nbl, nso, sot, ssw, tsn, tso, ven, xho, zul]
+openslr_google:
+  name: Google crowdsourced high-quality speech (OpenSLR 86 Yoruba, OpenSLR 32 South Africa)
+  url: https://www.openslr.org/86
+  style: studio_read
+  access: openslr
+  licence: CC-BY-SA-4.0
+  commercial: review
+  notes: "Multi-speaker, quiet-room 48 kHz, fully tone-marked Yoruba; 19 female + male Yoruba speakers; af/st/tn/xh in SLR32."
+  languages: [yor, afr, sot, tsn, xho]
+naijavoices:
+  name: NaijaVoices (Interspeech 2025)
+  url: https://huggingface.co/datasets/naijavoices/naijavoices-dataset
+  style: read
+  access: hf_gated
+  licence: CC-BY-NC-SA-4.0
+  commercial: "no"
+  notes: "≈1,838 h, 5,455 native speakers, ≈600 h each Yoruba/Igbo/Hausa; balanced gender and ages. Policy 'all' only."
+  languages: [yor, ibo, hau]
+voiceafrica:
+  name: VoiceAfrica (Lanfrica / NaijaVoices)
+  url: https://huggingface.co/datasets/naijavoices/voiceafrica-datasets
+  style: spontaneous
+  access: hf_gated
+  licence: CC-BY-NC-SA-4.0
+  commercial: "no"
+  notes: "≈10 h per language, 118 speakers, natural prompted speech. Policy 'all' only."
+  languages: [bcz, ble, bvb, fan, igl, knc, krx, nup, pov, srr, urh]
 swivuriso:
-  name: Swivuriso — African Next Voices South Africa
-  url: https://dsfsi.co.za/za-african-next-voices/
+  name: Swivuriso — African Next Voices South Africa (HF dsfsi-anv/za-african-next-voices)
+  url: https://huggingface.co/datasets/dsfsi-anv/za-african-next-voices
   style: spontaneous
   access: hf_gated
   licence: CC-BY-4.0
   commercial: "yes"
   notes: "≈3,000 h, scripted + unscripted, agriculture/health/general, 2,353 speakers, 7 languages."
-  languages: [nso, sot, ssw, tsn, tso, ven, zul]     # verify exact set on the dataset card
+  languages: [nbl, sot, tsn, tso, ven, xho, zul]
 afrivoices_ke:
   name: AfriVoices-KE — African Next Voices Kenya
   url: https://arxiv.org/abs/2604.08448

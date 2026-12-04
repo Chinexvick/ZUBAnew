@@ -22,6 +22,10 @@ FLEURS = {"afr": "af_za", "amh": "am_et", "fuc": "ff_sn", "hau": "ha_ng", "ibo":
 BIBLETTS = {"yor": ["yoruba"], "hau": ["hausa"], "ewe": ["ewe"], "lin": ["lingala"],
             "aka": ["asante-twi", "akuapem-twi"]}
 KALLAAMA = {"wol": "wol", "fuc": "fuc", "srr": "srr"}
+SLR = {"yor": ["slr86"], "afr": ["slr32_af"], "sot": ["slr32_st"], "tsn": ["slr32_tn"], "xho": ["slr32_xh"]}
+HF = {"naijavoices": ({"yor", "ibo", "hau"}, "no", "read"),
+      "anv_za": ({"nbl", "sot", "tsn", "tso", "ven", "xho", "zul"}, "yes", "spontaneous"),
+      "voiceafrica": ({"bcz", "ble", "bvb", "fan", "igl", "knc", "krx", "nup", "pov", "srr", "urh"}, "no", "spontaneous")}
 # Nuru registry codes that differ from ISO 639-3 individual codes used by sources
 ISO_ALIASES = {"twi": "aka", "swa": "swh", "orm": "gaz", "mlg": "plt", "kau": "knc"}
 LICENCE = {"waxal_tts": None, "waxal_asr": None, "omni": "yes", "fleurs": "yes", "bibletts": "review",
@@ -41,7 +45,8 @@ def _omni_configs() -> dict[str, list[str]]:
     return out
 
 
-def plan(code: str, commercial_only: bool = False, include_omni: bool = True) -> list[dict]:
+def plan(code: str, commercial_only: bool = False, include_omni: bool = True, policy: str | None = None) -> list[dict]:
+    """Sources for a language, filtered by data policy (commercial_only forces 'commercial')."""
     lg = resolve(code)
     nuru = lg.code if lg else code
     iso = ISO_ALIASES.get(nuru, nuru)
@@ -59,6 +64,12 @@ def plan(code: str, commercial_only: bool = False, include_omni: bool = True) ->
         out.append({"src": f"bibletts:{name}:{nuru}", "commercial": "review", "style": "studio_read"})
     if iso in FLEURS:
         out.append({"src": f"fleurs:{FLEURS[iso]}:{nuru}", "commercial": "yes", "style": "read"})
+    for key in SLR.get(iso, []):
+        out.append({"src": f"slr:{key}:{nuru}", "commercial": "review", "style": "studio_read"})
+    for name, (codes, com, style) in HF.items():
+        if iso in codes:
+            out.append({"src": f"hf:{name}:{iso}:{nuru}", "commercial": com, "style": style,
+                        "note": "gated: accept the terms on the dataset page with your HF account"})
     if iso in KALLAAMA:
         out.append({"src": f"kallaama:{KALLAAMA[iso]}:{nuru}", "commercial": "yes", "style": "spontaneous"})
     if include_omni:
@@ -70,26 +81,27 @@ def plan(code: str, commercial_only: bool = False, include_omni: bool = True) ->
         if p["src"] not in seen:
             seen.add(p["src"])
             uniq.append(p)
-    if commercial_only:
-        uniq = [p for p in uniq if p["commercial"] == "yes"]
-    return uniq
+    from ..policy import allowed
+    pol = "commercial" if commercial_only else policy
+    return [p for p in uniq if allowed(p["commercial"], pol)]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("lang", nargs="?")
     ap.add_argument("--commercial-only", action="store_true")
+    ap.add_argument("--policy", default=None, help="commercial | open (default) | all")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--all", action="store_true", help="plans for every language in the coverage map")
     a = ap.parse_args(argv)
     if a.all:
         from .catalogue import build
         for iso, lg in sorted(build().items()):
-            p = plan(iso, a.commercial_only)
+            p = plan(iso, a.commercial_only, policy=a.policy)
             if p:
                 print(f"{iso}\t{lg['tier']}\t{lg['name']}\t" + " ".join(f"--src {x['src']}" for x in p))
         return
-    p = plan(a.lang, a.commercial_only)
+    p = plan(a.lang, a.commercial_only, policy=a.policy)
     print(json.dumps(p, indent=1) if a.json else " ".join(f"--src {x['src']}" for x in p))
 
 

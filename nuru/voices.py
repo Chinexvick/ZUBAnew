@@ -78,12 +78,14 @@ def write_voice(clips: list[dict], speaker: str, voice_name: str, out_dir: str, 
 
 
 def write_language_set(clips: list[dict], language: str, out_dir: str, min_minutes: float = 3.0,
-                       max_minutes: float = 90.0, commercial: tuple = ("yes", "review"), seed: int = 7) -> dict:
+                       max_minutes: float = 90.0, commercial: tuple | None = None, seed: int = 7) -> dict:
     """Multi-speaker set for *language adaptation*: every native speaker with >= min_minutes of
     clean audio, capped at max_minutes each so no single narrator dominates. Each row's
     reference is a clip of the same speaker, so the model learns the language's sounds and
     tones from all of them while the speaker identity comes from the reference.
     Train with: training/train_voice.py --multi-speaker --voice-dir <out_dir> ..."""
+    from .policy import classes
+    commercial = commercial or classes()
     rng = random.Random(seed)
     by_spk: dict[str, list[dict]] = {}
     for c in clips:
@@ -118,7 +120,8 @@ def write_language_set(clips: list[dict], language: str, out_dir: str, min_minut
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
     info = {"language": language, "speakers": len(speakers), "train_clips": len(train), "val_clips": len(val),
             "minutes": round(sum(s["minutes"] for s in speakers), 1),
-            "commercial": "yes" if all(s["commercial"] == "yes" for s in speakers) else "review",
+            "commercial": max((s["commercial"] for s in speakers), key=lambda c: {"yes": 0, "review": 1, "no": 2}.get(c, 1),
+                              default="yes"),
             "per_speaker": speakers}
     (out / "language_set.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     return info

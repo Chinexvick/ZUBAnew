@@ -1,14 +1,14 @@
 # Native African speech — coverage map
 
-Glottolog lists **2,234** languages in Africa. Open native speech exists for **213** of them across the sources in `configs/speech/sources.yaml` (Omnilingual alone: ≈1,800 h of spontaneous native speech).
+Glottolog lists **2,234** languages in Africa. Open native speech exists for **223** of them across the sources in `configs/speech/sources.yaml` (Omnilingual alone: ≈1,800 h of spontaneous native speech).
 
 | Tier | Meaning | Languages |
 |---|---|---|
 | S | Studio native recordings, commercial licence → flagship voice now | 3 |
-| S* | Studio native recordings, licence under review | 15 |
-| A | Multi-speaker read or large spontaneous native speech → voices from best speakers | 171 |
-| B | Some spontaneous native speech → record studio data with the kit | 24 |
-| C | Nothing open → recording kit first | 2021 |
+| S* | Studio native recordings, open/share-alike or non-commercial licence → voice now (policy open/all) | 19 |
+| A | Multi-speaker read or large spontaneous native speech → voices from best speakers | 167 |
+| B | Some spontaneous native speech → record studio data with the kit | 34 |
+| C | Nothing open → recording kit first | 2011 |
 
 ## Tier S — voice-ready now
 
@@ -18,25 +18,29 @@ Glottolog lists **2,234** languages in Africa. Open native speech exists for **2
 | Ewe | ewe | Atlantic-Congo | waxal_tts; bibletts (review); waxal_asr |
 | WaxalNLP 'bau' (Univ. of Ghana corpus; language identity to verify) | waxal_bau |  | waxal_tts |
 
-## Tier S* — studio data, licence review
+## Tier S* — studio data (open / share-alike / non-commercial licences)
 
 | Language | ISO | Family | Sources |
 |---|---|---|---|
 | Acoli | ach | Nilotic | waxal_tts (review); waxal_asr (review) |
+| Afrikaans | afr | Indo-European | openslr_google (review); fleurs; nchlt; lwazi |
 | Bambara | bam | Mande | waxal_tts (review); anv_nigeria (review) |
 | Fula (WaxalNLP, dialect to verify) | ful |  | waxal_tts (review); waxal_asr (review) |
 | Ganda | lug | Atlantic-Congo | waxal_tts (review); waxal_asr (review); fleurs |
-| Hausa | hau | Afro-Asiatic | waxal_tts (review); bibletts (review); fleurs; anv_nigeria (review) |
-| Igbo | ibo | Atlantic-Congo | waxal_tts (review); fleurs; anv_nigeria (review) |
+| Hausa | hau | Afro-Asiatic | waxal_tts (review); bibletts (review); fleurs; naijavoices (no); anv_nigeria (review) |
+| Igbo | ibo | Atlantic-Congo | waxal_tts (review); fleurs; naijavoices (no); anv_nigeria (review) |
 | Kikuyu | kik | Atlantic-Congo | waxal_tts (review); afrivoices_ke |
 | Kinshasa Lingala | lin | Atlantic-Congo | bibletts (review); waxal_asr (review); fleurs |
 | Luo (Kenya and Tanzania) | luo | Nilotic | waxal_tts (review); fleurs; afrivoices_ke |
 | Nigerian Pidgin | pcm | Indo-European | waxal_tts (review); anv_nigeria (review) |
 | Nyankole | nyn | Atlantic-Congo | waxal_tts (review); waxal_asr (review) |
 | Pular | fuf | Atlantic-Congo | waxal_tts (review); omnilingual 13.8 h, 2 spk ≈414 min each |
+| Southern Sotho | sot | Atlantic-Congo | openslr_google (review); nchlt; lwazi; swivuriso |
 | Swahili | swh | Atlantic-Congo | waxal_tts (review); fleurs |
+| Tswana | tsn | Atlantic-Congo | openslr_google (review); nchlt; lwazi; swivuriso |
 | Wolof | wol | Atlantic-Congo | waxal_tts (review); fleurs; kallaama |
-| Yoruba | yor | Atlantic-Congo | waxal_tts (review); bibletts (review); fleurs; anv_nigeria (review) |
+| Xhosa | xho | Atlantic-Congo | openslr_google (review); fleurs; nchlt; lwazi; swivuriso |
+| Yoruba | yor | Atlantic-Congo | waxal_tts (review); bibletts (review); openslr_google (review); fleurs; naijavoices (no); anv_nigeria (review) |
 
 ## Tier A — voices from the best native speakers after QC
 
@@ -44,7 +48,6 @@ Glottolog lists **2,234** languages in Africa. Open native speech exists for **2
 |---|---|---|---|
 | Abua | abn | Atlantic-Congo | omnilingual 10.3 h, 21 spk ≈29 min each |
 | Afade | aal | Afro-Asiatic | omnilingual 10.2 h, 15 spk ≈41 min each |
-| Afrikaans | afr | Indo-European | fleurs; nchlt; lwazi |
 | Ajiri | afo | Atlantic-Congo | omnilingual 11.2 h, 15 spk ≈45 min each |
 | Akebu | keu | Atlantic-Congo | omnilingual 10.4 h, 20 spk ≈31 min each |
 | Alago | ala | Atlantic-Congo | omnilingual 11 h, 12 spk ≈55 min each |
@@ -159,7 +162,7 @@ Glottolog lists **2,234** languages in Africa. Open native speech exists for **2
 | Nzanyi | nja | Afro-Asiatic | omnilingual 10 h, 14 spk ≈43 min each |
 | Odual | odu | Atlantic-Congo | omnilingual 10.6 h, 21 spk ≈30 min each |
 | Orma | orc | Afro-Asiatic | omnilingual 22 h, 7 spk ≈189 min each |
-| Pedi | nso | Atlantic-Congo | fleurs; nchlt; lwazi; swivuriso |
+| Pedi | nso | Atlantic-Congo | fleurs; nchlt; lwazi |
 | Pero | pip | Afro-Asiatic | omnilingual 10.3 h, 14 spk ≈44 min each |
 | Piya-Kwonci | piy | Afro-Asiatic | omnilingual 10.4 h, 12 spk ≈52 min each |
 | Plateau Malagasy | plt | Austronesian | waxal_asr (review); omnilingual 19.4 h, 20 spk ≈58 min each |
@@ -169,15 +172,14 @@ Glottolog lists **2,234** languages in Africa. Open native speech exists for **2
 | Sama Mum | ccg | Atlantic-Congo | omnilingual 10.1 h, 12 spk ≈50 min each |
 | Samba Leko | ndi | Atlantic-Congo | omnilingual 11.3 h, 13 spk ≈52 min each |
 | Saya | say | Afro-Asiatic | omnilingual 10 h, 14 spk ≈43 min each |
-| Sereer | srr | Atlantic-Congo | kallaama |
+| Sereer | srr | Atlantic-Congo | kallaama; voiceafrica (no) |
 | Shona | sna | Atlantic-Congo | waxal_asr (review); fleurs |
 | Sidamo | sid | Afro-Asiatic | waxal_asr (review) |
 | Somali | som | Afro-Asiatic | fleurs; afrivoices_ke |
 | Soninke | snk | Mande | omnilingual 10.2 h, 12 spk ≈51 min each |
 | Southern Betsimisaraka Malagasy | bzc | Austronesian | omnilingual 17.5 h, 19 spk ≈55 min each |
-| Southern Sotho | sot | Atlantic-Congo | nchlt; lwazi; swivuriso |
 | Sudanese Arabic | apd | Afro-Asiatic | omnilingual 10.1 h, 12 spk ≈50 min each |
-| Swati | ssw | Atlantic-Congo | nchlt; lwazi; swivuriso |
+| Swati | ssw | Atlantic-Congo | nchlt; lwazi |
 | Tangale | tan | Afro-Asiatic | omnilingual 10.4 h, 13 spk ≈48 min each |
 | Tanosy Malagasy | txy | Austronesian | omnilingual 12.1 h, 4 spk ≈182 min each |
 | Tarok | yer | Atlantic-Congo | omnilingual 10.1 h, 13 spk ≈47 min each |
@@ -188,7 +190,6 @@ Glottolog lists **2,234** languages in Africa. Open native speech exists for **2
 | Tsimihety Malagasy | xmw | Austronesian | omnilingual 11.6 h, 12 spk ≈58 min each |
 | Tsonga | tso | Atlantic-Congo | nchlt; lwazi; swivuriso |
 | Tsotso | lto | Atlantic-Congo | omnilingual 10 h, 11 spk ≈55 min each |
-| Tswana | tsn | Atlantic-Congo | nchlt; lwazi; swivuriso |
 | Tugen | tuy | Nilotic | omnilingual 10.1 h, 16 spk ≈38 min each |
 | Tula | tul | Atlantic-Congo | omnilingual 10 h, 14 spk ≈43 min each |
 | Turkana | tuv | Nilotic | omnilingual 10.3 h, 10 spk ≈62 min each |
@@ -206,15 +207,14 @@ Glottolog lists **2,234** languages in Africa. Open native speech exists for **2
 | Western Maninkakan | mlq | Mande | omnilingual 10.1 h, 17 spk ≈36 min each |
 | Western Niger Fulfulde | fuh | Atlantic-Congo | omnilingual 10.3 h, 8 spk ≈77 min each |
 | Wolaytta | wal | Ta-Ne-Omotic | waxal_asr (review) |
-| Xhosa | xho | Atlantic-Congo | fleurs; nchlt; lwazi |
 | Yace | ekr | Atlantic-Congo | omnilingual 10.8 h, 17 spk ≈38 min each |
 | Yekhee | ets | Atlantic-Congo | omnilingual 10.1 h, 21 spk ≈29 min each |
 | Zarma-Kaado | dje | Songhay | omnilingual 10.7 h, 7 spk ≈92 min each |
 | Zulu | zul | Atlantic-Congo | fleurs; nchlt; lwazi; swivuriso |
 | kln | kln |  | afrivoices_ke |
-| nbl | nbl |  | nchlt; lwazi |
+| nbl | nbl |  | nchlt; lwazi; swivuriso |
 
-## Tier B — 24 languages with some native speech
+## Tier B — 34 languages with some native speech
 
 Largest first. These get ASR now and studio voices once recorded with the kit.
 
@@ -244,4 +244,14 @@ Largest first. These get ASR now and studio voices once recorded with the kit.
 | Tandroy Malagasy | tdx | Austronesian | omnilingual 3.8 h, 6 spk ≈38 min each |
 | Chadian Arabic | shu | Afro-Asiatic | omnilingual 2.3 h, 1 spk ≈138 min each |
 | Algerian Saharan Arabic | aao | Afro-Asiatic | omnilingual 2 h, 1 spk ≈120 min each |
+| Bainouk-Gunyaamolo-Gutobor | bcz | Atlantic-Congo | voiceafrica (no) |
+| Balanta-Kentohe | ble | Atlantic-Congo | voiceafrica (no) |
+| Bube | bvb | Atlantic-Congo | voiceafrica (no) |
+| Fang (Equatorial Guinea) | fan | Atlantic-Congo | voiceafrica (no) |
+| Igala | igl | Atlantic-Congo | voiceafrica (no) |
+| Central Kanuri | knc | Saharan | voiceafrica (no) |
+| Karon | krx | Atlantic-Congo | voiceafrica (no) |
+| Nupe-Nupe-Tako | nup | Atlantic-Congo | voiceafrica (no) |
+| Upper Guinea Crioulo | pov | Indo-European | voiceafrica (no) |
+| Urhobo | urh | Atlantic-Congo | voiceafrica (no) |
 

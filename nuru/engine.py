@@ -35,13 +35,39 @@ def _restore_dir() -> Path:
     return _ROOT / name
 
 
+def _restore_candidates(code: str):
+    """All trained restorers for a language allowed by the data policy, best test word accuracy first.
+    Directories ending in '-wiki' contain CC-BY-SA text (licence class 'review')."""
+    import json
+    from .policy import allowed
+    out = []
+    for d in _ROOT.glob("restore-v*"):
+        p = d / code
+        if not (d.is_dir() and (p / "model.pt").exists() and (p / "meta.json").exists()):
+            continue
+        cls = "review" if d.name.endswith("-wiki") else "yes"
+        if not allowed(cls):
+            continue
+        try:
+            acc = json.loads((p / "metrics.json").read_text())["nuru_restorer"]["word_acc"]
+        except Exception:
+            acc = 0.0
+        out.append((acc, p))
+    return [p for _, p in sorted(out, reverse=True)]
+
+
 @lru_cache(maxsize=32)
 def restorer(lang: str):
     lg = resolve(lang)
     if lg is None:
         return None
-    p = _restore_dir() / lg.code
-    if not ((p / "model.pt").exists() and (p / "meta.json").exists()):
+    if os.getenv("NURU_RESTORE"):
+        p = _restore_dir() / lg.code
+        ok = (p / "model.pt").exists() and (p / "meta.json").exists()
+    else:
+        cands = _restore_candidates(lg.code)
+        p, ok = (cands[0], True) if cands else (None, False)
+    if not ok:
         return None
     with _lock:
         from .models.restore import Restorer
@@ -49,8 +75,9 @@ def restorer(lang: str):
 
 
 def restorable() -> list[str]:
-    d = _restore_dir()
-    return sorted(p.name for p in d.glob("*") if (p / "model.pt").exists() and (p / "meta.json").exists()) if d.exists() else []
+    langs = {p.name for d in _ROOT.glob("restore-v*") if d.is_dir() for p in d.iterdir()
+             if (p / "model.pt").exists() and (p / "meta.json").exists()}
+    return sorted(l for l in langs if _restore_candidates(l))
 
 
 def detect(text: str, k: int = 3) -> list[dict]:

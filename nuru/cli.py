@@ -16,7 +16,9 @@ Examples
   # any mix of native-speech sources, SOURCE:CODE[:NURU_LANG]
   python -m nuru.cli build --src bibletts:yoruba:yor --src waxal_tts:yor --src fleurs:yo_ng:yor \
       --src omni:yor_Latn:yor --out data/yor_all
-  sources: waxal_tts, waxal_asr, omni, fleurs, bibletts, kallaama
+  sources: waxal_tts, waxal_asr, omni, fleurs, bibletts, kallaama, slr (OpenSLR 32/86), hf (gated HF sets:
+  naijavoices, voiceafrica, anv_za). --policy commercial|open|all (default open = everything openly
+  released; 'all' adds non-commercial sets such as NaijaVoices).
 """
 from __future__ import annotations
 
@@ -27,7 +29,9 @@ import os
 from pathlib import Path
 
 from . import config, prepare, report, voices
-from .sources import iter_common_voice, iter_fleurs, iter_local, iter_omnilingual, iter_openslr, iter_waxal_tts
+from .sources import (iter_common_voice, iter_fleurs, iter_hf_speech, iter_local, iter_omnilingual, iter_openslr,
+                      iter_openslr_indexed, iter_waxal_tts)
+from . import policy
 
 BIBLETTS = {"akuapem-twi": "twi", "asante-twi": "twi", "ewe": "ewe", "hausa": "hau", "lingala": "lin", "yoruba": "yor"}
 KALLAAMA = {"wol": "wol", "fuc": "fuc", "srr": "srr"}
@@ -49,14 +53,32 @@ def _src(spec: str, a):
     if kind == "bibletts":
         return iter_openslr(f"https://www.openslr.org/resources/129/{code}.tgz", BIBLETTS.get(code, lang),
                             "bibletts", "CC-BY-SA-4.0", "review", speaker=f"bibletts_{code}", max_items=a.limit)
+    if kind == "hf":                       # hf:<dataset>:<code>[:lang]  (gated sets need HF_TOKEN)
+        lang = parts[3] if len(parts) > 3 else parts[2]
+        return iter_hf_speech(code, parts[2], lang, max_shards=a.max_shards, token=tok)
+    if kind == "slr":                      # slr:<key>[:lang]  Google crowdsourced OpenSLR sets
+        return iter_openslr_indexed(code, parts[2] if len(parts) > 2 else None)
     if kind == "kallaama":
         return iter_openslr(f"https://www.openslr.org/resources/151/speech_dataset_{code}.tar.gz",
                             KALLAAMA.get(code, lang), "kallaama", "CC-BY-4.0", "yes", max_items=a.limit)
     raise SystemExit(f"unknown source '{kind}' in --src {spec}")
 
 
+def _policy_filter(it, a):
+    pol = policy.current(getattr(a, "policy", None))
+    skipped = 0
+    for r in it:
+        if policy.allowed(r.get("commercial"), pol):
+            yield r
+        else:
+            skipped += 1
+            if skipped == 1:
+                print(f"[policy={pol}] skipping clips with commercial={r.get('commercial')!r} "
+                      f"(use --policy all to include them)", flush=True)
+
+
 def _rows(a):
-    its = [_src(s, a) for s in (a.src or [])]
+    its = [_policy_filter(_src(s, a), a) for s in (a.src or [])]
     for lang in [x for x in (a.waxal or "").split(",") if x]:
         its.append(iter_waxal_tts(lang, a.split, cache_dir=a.cache, max_shards=a.max_shards, token=os.getenv("HF_TOKEN")))
     if a.local:
@@ -115,6 +137,8 @@ def main(argv=None):
     b = sub.add_parser("build", help="fetch, clean, select voices, write report")
     b.add_argument("--waxal", help="comma-separated WaxalNLP TTS languages, e.g. yor,hau,twi")
     b.add_argument("--src", action="append", help="SOURCE:CODE[:NURU_LANG], repeatable (see examples)")
+    b.add_argument("--policy", choices=sorted(policy.LEVELS), default=None,
+                   help="licence classes to include (default: NURU_DATA_POLICY or 'open')")
     b.add_argument("--split", default="train")
     b.add_argument("--max-shards", type=int, default=None)
     b.add_argument("--local", help="folder of own recordings")

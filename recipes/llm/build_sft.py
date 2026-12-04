@@ -2,7 +2,7 @@
 
 python recipes/llm/build_sft.py --corpus data/text --out runs/sft-v1 --langs yor,ibo,hau,swa,twi,ewe,pcm,zul
 
-Tasks (all from commercial-clean sources, document-disjoint train/test):
+Tasks (licence classes per NURU_DATA_POLICY, default open; document-disjoint train/test):
   translate  en -> xx and xx -> en (SMOL sentences)
   vocabulary "How do you say <term> in <language>?" (GATITOS)
   restore    keyboard text -> correct orthography (tonal languages)
@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from nuru.lang import clusters, fold_char, resolve  # noqa: E402
+from nuru.policy import allowed  # noqa: E402
 
 SYSTEM = ("You are Nuru, Zualingo's guide to African languages and cultures. You write every "
           "language in its correct orthography, with tone marks and special letters where the "
@@ -53,7 +54,7 @@ def build(corpus: Path, langs, split, rng):
             continue
         for line in p.open(encoding="utf-8"):
             r = json.loads(line)
-            if r["split"] != split or r["commercial"] != "yes":
+            if r["split"] != split or not allowed(r["commercial"]):
                 continue
             L, t, en = lg.name, r["text"], r.get("en")
             if r.get("kind") == "term" and en:

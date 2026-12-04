@@ -54,3 +54,17 @@ Until there is a written answer:
 | NLLB-200 | Translation model | CC-BY-NC-4.0 | **No** | Not used |
 
 Attribution line for the API docs and app: *"Nuru's text models are trained in part on SMOL and GATITOS (Google, CC-BY-4.0)."*
+
+## Data policy switch (`NURU_DATA_POLICY` / `--policy`)
+
+| Policy | Includes | Use |
+|---|---|---|
+| `commercial` | CC0, CC-BY, owned recordings | Voices cleared for sale today |
+| `open` (**default**) | + CC-BY-SA and unclear-licence open datasets (BibleTTS, OpenSLR 32/86, WaxalNLP SA providers, Wikipedia, African Next Voices Nigeria) | Main builds |
+| `all` | + non-commercial datasets (NaijaVoices ~1,800 h Yoruba/Igbo/Hausa, VoiceAfrica) | Separate research builds |
+
+Every clip and sentence keeps its licence tag under every policy, and model cards list the
+licences that went in. Non-commercial sets are kept in separate builds so the main voices never
+need retraining whatever the legal review decides. Never included under any policy:
+recordings made or collected without the speakers' consent (scraped video/audio, private
+recordings).

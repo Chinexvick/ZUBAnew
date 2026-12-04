@@ -6,6 +6,7 @@ import random
 from pathlib import Path
 
 from nuru.lang import resolve
+from nuru.policy import allowed
 
 
 def load_pairs(corpus: Path, langs: list[str], split: str, include_terms: bool = True) -> list[dict]:
@@ -21,7 +22,7 @@ def load_pairs(corpus: Path, langs: list[str], split: str, include_terms: bool =
                 continue
             if r.get("kind") == "term" and not include_terms:
                 continue
-            if r["commercial"] not in ("yes",):
+            if not allowed(r["commercial"]):
                 continue
             out.append({"lang": lg.code, "en": r["en"], "xx": r["text"], "kind": r.get("kind", "sentence")})
     return out

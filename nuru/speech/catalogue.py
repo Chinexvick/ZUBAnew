@@ -4,7 +4,7 @@ python -m nuru.speech.catalogue --out ../data/speech [--omni-scan ../data/speech
 
 Tiers (what we can build for a language today):
   S   studio single-speaker native recordings with a commercial licence -> flagship voice now
-  S*  studio recordings but licence under review (CC-BY-SA)            -> voice for testing now
+  S*  studio recordings under an open share-alike or NC licence        -> voice now (policy open/all)
   A   multi-speaker read or >= 10 h spontaneous native speech           -> voices from best speakers
                                                                            after QC; ASR
   B   some native speech (< 10 h spontaneous)                           -> ASR / prompts; record
@@ -136,7 +136,7 @@ def report(langs: dict[str, dict], out_md: Path) -> str:
          f"(Omnilingual alone: ≈{omni_total:,.0f} h of spontaneous native speech).", "",
          "| Tier | Meaning | Languages |", "|---|---|---|",
          f"| S | Studio native recordings, commercial licence → flagship voice now | {len(tiers['S'])} |",
-         f"| S* | Studio native recordings, licence under review | {len(tiers['S*'])} |",
+         f"| S* | Studio native recordings, open/share-alike or non-commercial licence → voice now (policy open/all) | {len(tiers['S*'])} |",
          f"| A | Multi-speaker read or large spontaneous native speech → voices from best speakers | {len(tiers['A'])} |",
          f"| B | Some spontaneous native speech → record studio data with the kit | {len(tiers['B'])} |",
          f"| C | Nothing open → recording kit first | {total_africa - len(with_audio)} |", ""]
@@ -152,7 +152,7 @@ def report(langs: dict[str, dict], out_md: Path) -> str:
             parts.append(f"{sid}{extra}{lic}")
         return "; ".join(parts)
 
-    for t, title in [("S", "Tier S — voice-ready now"), ("S*", "Tier S* — studio data, licence review"),
+    for t, title in [("S", "Tier S — voice-ready now"), ("S*", "Tier S* — studio data (open / share-alike / non-commercial licences)"),
                      ("A", "Tier A — voices from the best native speakers after QC")]:
         if not tiers[t]:
             continue

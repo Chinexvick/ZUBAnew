@@ -21,6 +21,7 @@ from collections import Counter
 from pathlib import Path
 
 from ..lang import clusters, resolve
+from ..policy import allowed
 from ..text import has_digits, normalise
 
 
@@ -66,7 +67,7 @@ def candidates(corpus: Path, lang: str, min_words: int = 4, max_words: int = 22)
     seen, out = set(), []
     for line in open(Path(corpus) / f"{lg.code}.jsonl", encoding="utf-8"):
         r = json.loads(line)
-        if r.get("kind") != "sentence" or r.get("commercial") != "yes":
+        if r.get("kind") != "sentence" or not allowed(r.get("commercial")):
             continue
         t = normalise(r["text"])
         n = len(t.split())
