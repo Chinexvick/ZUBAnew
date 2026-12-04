@@ -31,7 +31,7 @@ const useCases = [
 ] as const;
 
 const faqs = [
-  { q: 'When will the Nuru API be available?', a: 'The API is coming soon. Join the API waitlist and we will email you as soon as access opens, before the public launch.' },
+  { q: 'When will the Nuru API be available?', a: 'The Nuru API is not available to the public yet. Join the API waitlist and we will email you as soon as access opens.' },
   { q: 'Which languages does Nuru support?', a: 'Nuru understands and speaks over 500 African languages, from widely spoken languages like Swahili, Hausa, Yoruba, Amharic and Zulu to many smaller languages.' },
   { q: 'Can I get a custom voice or higher limits?', a: 'Yes. We work with teams on custom voices, fine-tuning and higher volumes. Contact our team to tell us what you need.' },
   { q: 'How do I get access?', a: 'Join the API waitlist. Early access opens to waitlist members first, and our team will be in touch with everything you need to get started.' },
@@ -46,13 +46,13 @@ export default function Developers() {
         <div className="dhero__inner">
           <motion.div className="dhero__copy" variants={stagger(0.08, 0.1)} initial="hidden" animate="show">
             <motion.p className="eyebrow eyebrow--light" variants={fadeUp}>
-              NURU API · COMING SOON
+              NURU API · NOT AVAILABLE TO THE PUBLIC YET
             </motion.p>
             <motion.h1 className="dhero__title" variants={fadeUp}>
               Give your product an African voice.
             </motion.h1>
             <motion.p className="dhero__lead" variants={fadeUp}>
-              Integrate Nuru, the AI that understands and speaks over 500 African languages, into your app, website or
+              The Nuru API is not available to the public yet. When it opens, you will be able to integrate Nuru, the AI that understands and speaks over 500 African languages, into your app, website or
               service. Natural voices that sound like real Africans, speech recognition that understands our accents, and
               translation that keeps the meaning.
             </motion.p>

@@ -35,7 +35,7 @@ function Nuru({ pose = 'wave', className = '', sizes = '(min-width: 1024px) 320p
 const moods: { pose: Pose; title: string; text: string }[] = [
   { pose: 'jump', title: 'Celebrates with you', text: 'Every new word and every streak.' },
   { pose: 'sit', title: 'Here any time', text: 'Morning, midnight, on the bus.' },
-  { pose: 'call', title: 'Picks up the phone', text: 'Voice calls in your language.' },
+  { pose: 'think', title: 'Patient every time', text: 'Explains again until it clicks.' },
   { pose: 'thumbs', title: 'Always encouraging', text: 'Mistakes are how we learn.' },
 ];
 
@@ -232,11 +232,15 @@ export default function NuruPage() {
         <div className="nbuild">
           <img className="nbuild__img" src="/assets/nuru/studio.webp" srcSet="/assets/nuru/studio-900.webp 900w, /assets/nuru/studio.webp 1600w" sizes="(min-width: 1024px) 1100px, 100vw" alt="Nuru in a studio surrounded by glowing sound waves" loading="lazy" />
           <div className="nbuild__copy">
-            <p className="eyebrow eyebrow--light">FOR DEVELOPERS · COMING SOON</p>
+            <p className="eyebrow eyebrow--light">FOR DEVELOPERS · NOT AVAILABLE TO THE PUBLIC YET</p>
             <h2>Bring Nuru into your app</h2>
             <p>
-              The Nuru API lets you add natural African voices, speech recognition, translation and cultural knowledge to
-              your own products.
+              The Nuru API is not available to the public yet. When it opens, developers will be able to add natural African
+              voices, speech recognition, translation and cultural knowledge to their own products.
+            </p>
+            <p>
+              Build voice agents that answer customer calls, tutors that teach in a child’s mother tongue, support desks,
+              dubbing and voice-overs, or farming and health information read aloud in local languages.
             </p>
             <div className="nbuild__actions">
               <Link to="/developers" className="btn btn--white nbuild__btn">
