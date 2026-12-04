@@ -1,7 +1,17 @@
 # Nuru Admin
 
-Control room for the Nuru engine: data policy, per-source and per-voice switches, encrypted provider
-API keys, engine tokens, models, languages and a hash-chained activity log.
+Control room for the Nuru engine.
+
+Pages: Overview (alerts, pipeline, engine status) · Languages (live switch, voice, default voice, pass mark,
+training per language) · Data sources (policy + switches) · Voices (library, samples, train, default) ·
+Native review (reviewer workspace: tone/spelling, recordings, voice naturalness, translation; results &
+corrections) · Reviewers & team (invite links, roles, native languages, coverage) · Models & releases
+(5 gates, safety check, two-admin approval, release, rollback) · Training jobs (queue for the GPU engine) ·
+Routing (mode, time limit, engine order per task) · API keys (encrypted vault + provider switches) ·
+Engine connection (tokens, heartbeat) · App & API switches (public API, maintenance, privacy, limits,
+quality bars) · Activity log (hash-chained) · Account & security (password, 2-step sign-in, devices).
+
+Roles: admin (everything), reviewer (only Native review for their languages), viewer (read-only).
 
 - UI: Vite + React (`src/`). API: Vercel functions (`api/`). Database: Neon (`nuru_admin`).
 - No secrets in this repository. Server-side Vercel environment variables:

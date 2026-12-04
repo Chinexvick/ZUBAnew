@@ -113,7 +113,8 @@ export function clearSessionCookie(res: VercelResponse) {
   res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
 }
 
-export type Admin = { id: number; email: string; sid: string };
+export type Role = 'admin' | 'reviewer' | 'viewer';
+export type Admin = { id: number; email: string; name: string; role: Role; languages: string[]; native_of: string[]; sid: string };
 
 /** Returns the signed-in admin or sends 401/403 and returns null. Mutations also need sameOrigin. */
 export async function requireAdmin(req: VercelRequest, res: VercelResponse): Promise<Admin | null> {
@@ -133,13 +134,67 @@ export async function requireAdmin(req: VercelRequest, res: VercelResponse): Pro
     from admin_users u
     where s.id_hash = ${sid} and u.id = s.user_id and s.expires_at > now()
       and s.last_seen > now() - make_interval(mins => ${IDLE_MINUTES})
-    returning u.id, u.email`;
+      and u.active
+    returning u.id, u.email, u.name, u.role, u.languages, u.native_of`;
   if (!rows.length) {
     clearSessionCookie(res);
     send(res, 401, { error: 'Your session has ended. Please sign in again.' });
     return null;
   }
-  return { id: rows[0].id as number, email: rows[0].email as string, sid };
+  const r = rows[0];
+  return { id: r.id as number, email: r.email as string, name: r.name as string, role: r.role as Role,
+           languages: (r.languages as string[]) || [], native_of: (r.native_of as string[]) || [], sid };
+}
+
+/** requireAdmin + role check. Viewers may read (GET) what admins read, never change it. */
+export async function requireRole(req: VercelRequest, res: VercelResponse, roles: Role[]): Promise<Admin | null> {
+  const me = await requireAdmin(req, res);
+  if (!me) return null;
+  if (!roles.includes(me.role)) {
+    send(res, 403, { error: 'Your role does not allow this.' });
+    return null;
+  }
+  return me;
+}
+
+// ---- TOTP (RFC 6238, SHA-1, 30 s, 6 digits) -------------------------------------------------------
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export function newTotpSecret(): string {
+  const b = crypto.randomBytes(20);
+  let bits = '', out = '';
+  for (const x of b) bits += x.toString(2).padStart(8, '0');
+  for (let i = 0; i + 5 <= bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5), 2)];
+  return out;
+}
+function b32decode(s: string): Buffer {
+  let bits = '';
+  for (const c of s.replace(/=+$/, '').toUpperCase()) {
+    const v = B32.indexOf(c);
+    if (v < 0) continue;
+    bits += v.toString(2).padStart(5, '0');
+  }
+  const out = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(out);
+}
+export function totpCode(secret: string, step: number): string {
+  const msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(step));
+  const h = crypto.createHmac('sha1', b32decode(secret)).update(msg).digest();
+  const o = h[h.length - 1] & 0xf;
+  const n = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1_000_000).padStart(6, '0');
+}
+export function verifyTotp(secret: string, code: string): boolean {
+  const c = String(code || '').replace(/\s/g, '');
+  if (!/^\d{6}$/.test(c)) return false;
+  const now = Math.floor(Date.now() / 30000);
+  let ok = false;
+  for (const d of [-1, 0, 1]) {
+    const want = Buffer.from(totpCode(secret, now + d));
+    if (crypto.timingSafeEqual(want, Buffer.from(c))) ok = true;
+  }
+  return ok;
 }
 
 export async function audit(actor: string, action: string, target: string | null, detail: Record<string, unknown> = {}) {
@@ -172,4 +227,9 @@ export function handle(fn: (req: VercelRequest, res: VercelResponse) => Promise<
       send(res, setup ? 503 : 500, { error: setup ? 'Server security keys are not set up yet (VAULT_KEY / TOKEN_PEPPER).' : 'Something went wrong. Please try again.' });
     }
   };
+}
+
+export async function voiceSample(name: string) {
+  const [v] = await sql`select sample_b64, sample_mime from voices where name = ${name}`;
+  return v?.sample_b64 ? { buf: Buffer.from(v.sample_b64 as string, 'base64'), mime: (v.sample_mime as string) || 'audio/mpeg' } : null;
 }
