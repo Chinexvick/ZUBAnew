@@ -15,9 +15,16 @@ function env(name: string): string {
 
 export const sql = neon(env('DATABASE_URL'));
 
+/** 32-byte keys only: a missing or placeholder value stops the server instead of weakening it. */
+function key32(name: string): Buffer {
+  const b = Buffer.from(env(name), 'base64');
+  if (b.length !== 32) throw new Error(`${name} must be 32 random bytes, base64`);
+  return b;
+}
+
 // ---- hashing -------------------------------------------------------------------------------------
 export function tokenHash(token: string): string {
-  return crypto.createHmac('sha256', Buffer.from(env('TOKEN_PEPPER'), 'base64')).update(token).digest('hex');
+  return crypto.createHmac('sha256', key32('TOKEN_PEPPER')).update(token).digest('hex');
 }
 export function newToken(bytes = 32): string {
   return crypto.randomBytes(bytes).toString('base64url');
@@ -48,7 +55,7 @@ export const DUMMY_HASH =
 // ---- vault (provider API keys) -------------------------------------------------------------------
 export function seal(provider: string, plaintext: string): string {
   const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', Buffer.from(env('VAULT_KEY'), 'base64'), iv);
+  const c = crypto.createCipheriv('aes-256-gcm', key32('VAULT_KEY'), iv);
   c.setAAD(Buffer.from(`nuru-vault:${provider}`));
   const ct = Buffer.concat([c.update(plaintext, 'utf8'), c.final()]);
   return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), ct.toString('base64')].join(':');
@@ -56,7 +63,7 @@ export function seal(provider: string, plaintext: string): string {
 export function unseal(provider: string, sealed: string): string {
   const [v, iv, tag, ct] = sealed.split(':');
   if (v !== 'v1') throw new Error('unknown vault format');
-  const d = crypto.createDecipheriv('aes-256-gcm', Buffer.from(env('VAULT_KEY'), 'base64'), Buffer.from(iv, 'base64'));
+  const d = crypto.createDecipheriv('aes-256-gcm', key32('VAULT_KEY'), Buffer.from(iv, 'base64'));
   d.setAAD(Buffer.from(`nuru-vault:${provider}`));
   d.setAuthTag(Buffer.from(tag, 'base64'));
   return Buffer.concat([d.update(Buffer.from(ct, 'base64')), d.final()]).toString('utf8');
@@ -159,8 +166,10 @@ export function handle(fn: (req: VercelRequest, res: VercelResponse) => Promise<
     try {
       await fn(req, res);
     } catch (e) {
-      console.error('admin api error', (e as Error).name, (e as Error).message?.slice(0, 200));
-      send(res, 500, { error: 'Something went wrong. Please try again.' });
+      const m = (e as Error).message || '';
+      console.error('admin api error', (e as Error).name, m.slice(0, 200));
+      const setup = /must be 32 random bytes|missing env/.test(m);
+      send(res, setup ? 503 : 500, { error: setup ? 'Server security keys are not set up yet (VAULT_KEY / TOKEN_PEPPER).' : 'Something went wrong. Please try again.' });
     }
   };
 }
