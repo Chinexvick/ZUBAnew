@@ -387,3 +387,24 @@ def test_naijalingo_engine_routes_and_rests_on_plan_limit(monkeypatch):
     assert not e.breaker.allow(), "plan limit rests the provider at once"
     assert providers.naijalingo_engine is not None
     assert "swa" not in e.quality, "only languages 9jaLingo actually speaks"
+
+
+# ---- dashboard control client ----------------------------------------------------------------
+def test_control_refuses_insecure_or_missing_settings(monkeypatch):
+    import pytest
+    from nuru.platform import control
+    monkeypatch.delenv("NURU_ADMIN_URL", raising=False)
+    monkeypatch.delenv("NURU_ENGINE_TOKEN", raising=False)
+    with pytest.raises(control.DashboardError):
+        control._settings()
+    monkeypatch.setenv("NURU_ADMIN_URL", "http://evil.example")      # plain http only for localhost
+    monkeypatch.setenv("NURU_ENGINE_TOKEN", "nuru_eng_" + "x" * 43)
+    with pytest.raises(control.DashboardError):
+        control._settings()
+    monkeypatch.setenv("NURU_ADMIN_URL", "https://admin.example/")
+    monkeypatch.setenv("NURU_ENGINE_TOKEN", "not-a-token")
+    with pytest.raises(control.DashboardError):
+        control._settings()
+    monkeypatch.setenv("NURU_ENGINE_TOKEN", "nuru_eng_" + "x" * 43)
+    assert control._settings()[0] == "https://admin.example"
+    assert set(control.HANDLERS) == {"voice", "restore", "eval", "langid", "asr", "translate", "data"}
