@@ -29,7 +29,7 @@ export default function Team() {
         <div className="spread wrap-sm">
           <div>
             <h2>Reviewers & team</h2>
-            <p>Invite native speakers to check Nuru's work in their language. Each model needs {d.features.min_reviewers} native reviewers before it can go live.</p>
+            <p>Invite native speakers to check Nuru's work in their language. Text models need {d.release.text_min_reviewers} native reviewers and voices {d.release.tts_min_reviewers} native listeners before they can go live.</p>
           </div>
           {admin && <button className="btn btn--mint" onClick={() => setInvite(true)}>Invite someone</button>}
         </div>
@@ -47,7 +47,7 @@ export default function Team() {
         <div className="chips">
           {need.map((c: string) => {
             const n = coverage.get(c) || 0;
-            return <span key={c} className={`chip ${n >= d.features.min_reviewers ? 'chip--ok' : n ? 'chip--half' : 'chip--none'}`}>{names[c] || c} · {n}/{d.features.min_reviewers}</span>;
+            return <span key={c} className={`chip ${n >= d.release.text_min_reviewers ? 'chip--ok' : n ? 'chip--half' : 'chip--none'}`}>{names[c] || c} · {n}/{d.release.text_min_reviewers}</span>;
           })}
         </div>
       </Card>

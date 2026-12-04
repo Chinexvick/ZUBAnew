@@ -5,32 +5,22 @@ import { Card, Slider, Switch, useToast } from '../ui';
 
 type Spec = { k: string; t: string; s: string; type: 'bool' } | { k: string; t: string; s: string; type: 'num'; min: number; max: number; step: number; fmt?: (v: number) => string };
 const P = (v: number) => `${Math.round(v * 100)}%`;
+// Only switches the engine applies (serve/guard.py). Hard limits in the engine always win.
 const GROUPS: { title: string; sub: string; items: Spec[] }[] = [
-  { title: 'Public access', sub: 'Who outside the team can use Nuru.', items: [
-    { k: 'api_public', t: 'Nuru API open to developers', s: 'Off = "not available to the public yet". Turn on only when billing and limits are ready.', type: 'bool' },
-    { k: 'waitlist_open', t: 'Waitlist sign-ups', s: 'People can join the waitlist on zualingo.app.', type: 'bool' },
+  { title: 'Who can use Nuru', sub: 'Applied to every request the engine receives.', items: [
+    { k: 'api_public', t: 'Nuru API open to developers', s: 'Off = developer keys are refused with "not available to the public yet". Your app and team keys keep working.', type: 'bool' },
+    { k: 'maintenance', t: 'Maintenance mode', s: 'The engine answers "under maintenance" to the app and developers. Internal keys still work so you can test.', type: 'bool' },
   ] },
-  { title: 'Zualingo app', sub: 'What learners get inside the app.', items: [
-    { k: 'app_voice', t: 'Nuru voice in the app', s: 'Learners hear native voices. Off = text only, everywhere.', type: 'bool' },
-    { k: 'app_text_ai', t: 'Nuru chat & lessons', s: 'AI answers, explanations and generated lessons.', type: 'bool' },
-    { k: 'maintenance', t: 'Maintenance mode', s: 'The app shows a "back soon" message instead of Nuru.', type: 'bool' },
-  ] },
-  { title: 'Privacy & safety', sub: 'How Nuru treats people and their data.', items: [
-    { k: 'safety_filter', t: 'Safety filter', s: 'Blocks harmful, hateful and sexual content in every language.', type: 'bool' },
-    { k: 'store_user_audio', t: 'Keep learners’ recordings', s: 'Off = recordings are deleted right after use. On only with clear consent.', type: 'bool' },
-    { k: 'show_engine_names', t: 'Show which engine answered', s: 'Shows "9jaLingo", "Nuru" etc. to developers. Usually off.', type: 'bool' },
-    { k: 'log_retention_days', t: 'Keep request logs for', s: 'Older logs are deleted automatically.', type: 'num', min: 1, max: 365, step: 1, fmt: (v) => `${v} days` },
+  { title: 'Voice', sub: 'What learners hear.', items: [
+    { k: 'app_voice', t: 'Nuru voice on', s: 'Off = the engine refuses to speak (text features keep working). Each language also has its own voice switch.', type: 'bool' },
+    { k: 'voice_temperature', t: 'Expressiveness', s: 'Lower = steadier and more predictable. Higher = livelier but can slip.', type: 'num', min: 0.1, max: 1.5, step: 0.05, fmt: (v) => v.toFixed(2) },
   ] },
   { title: 'Limits', sub: 'Protects cost and stops abuse.', items: [
-    { k: 'rate_limit_per_min', t: 'Requests per minute, per user', s: 'Extra requests wait.', type: 'num', min: 5, max: 1000, step: 5 },
-    { k: 'max_text_chars', t: 'Longest text per request', s: 'Characters.', type: 'num', min: 100, max: 10000, step: 100 },
+    { k: 'rate_limit_per_min', t: 'Requests per minute, per key', s: 'Extra requests get "slow down". A key can have its own limit in API clients.', type: 'num', min: 5, max: 1000, step: 5 },
+    { k: 'max_text_chars', t: 'Longest text per request', s: 'Characters. The engine never accepts more than 600 for speech or 5000 for text, whatever this says.', type: 'num', min: 50, max: 5000, step: 50 },
   ] },
-  { title: 'Quality bars', sub: 'What a model must reach before it can be released.', items: [
-    { k: 'min_reviewers', t: 'Native reviewers needed', s: 'Different native speakers who must check a model.', type: 'num', min: 1, max: 5, step: 1 },
-    { k: 'review_pass_rate', t: 'Reviewer pass mark', s: 'Share of answers that must be "correct".', type: 'num', min: 0.5, max: 1, step: 0.01, fmt: P },
-    { k: 'voice_min_mos', t: 'Voice naturalness needed', s: 'Average star rating from native listeners.', type: 'num', min: 1, max: 5, step: 0.1, fmt: (v) => `${v.toFixed(1)} ★` },
-    { k: 'eval_min_restore', t: 'Tone restoration test score', s: 'Word accuracy on held-out text.', type: 'num', min: 0.5, max: 1, step: 0.01, fmt: P },
-    { k: 'eval_min_detect', t: 'Language detection test score', s: 'Sentence accuracy.', type: 'num', min: 0.5, max: 1, step: 0.01, fmt: P },
+  { title: 'Transparency', sub: 'For developers and debugging.', items: [
+    { k: 'show_engine_names', t: 'Show which engine answered', s: 'Adds the engine name (e.g. Nuru voice or 9jaLingo) to each answer.', type: 'bool' },
   ] },
 ];
 

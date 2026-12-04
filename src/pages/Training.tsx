@@ -9,9 +9,11 @@ const KINDS: [string, string, string][] = [
   ['langid', 'Language detection', 'Retrain detection across all languages'],
   ['asr', 'Speech recognition', 'Fine-tune speech-to-text for a language'],
   ['translate', 'Translation', 'Fine-tune translation for a language pair'],
-  ['eval', 'Evaluation', 'Re-test a language and upload review checks'],
+  ['eval', 'Evaluation', 'Re-test a language and send new checks to native review'],
   ['data', 'Data build', 'Download and clean data for a language'],
 ];
+// settings each job kind accepts (same list as the engine worker)
+const PARAMS: Record<string, string[]> = { voice: ['epochs', 'speaker'], restore: ['epochs'], langid: ['epochs'], translate: ['epochs'], asr: ['limit'], eval: ['review_samples'], data: [] };
 const TONE: Record<string, 'mint' | 'amber' | 'red' | 'off' | 'deep'> = { queued: 'deep', running: 'amber', done: 'mint', failed: 'red', cancelled: 'off' };
 
 export default function Training() {
@@ -79,7 +81,9 @@ function NewJob({ onClose }: { onClose: () => void }) {
   const [kind, setKind] = useState('voice');
   const [lang, setLang] = useState('twi');
   const [prio, setPrio] = useState(5);
-  const [epochs, setEpochs] = useState(10);
+  const [epochs, setEpochs] = useState<number>(d.engine?.training?.epochs ?? 8);
+  const [limit, setLimit] = useState(300);
+  const [samples, setSamples] = useState(30);
   const [speaker, setSpeaker] = useState('');
   const [err, setErr] = useState('');
   const langs = (d.languages as any[]).filter((l) => kind === 'voice' || kind === 'asr' ? l.tier && l.tier !== 'text' : kind === 'restore' || kind === 'translate' ? l.core : true)
@@ -100,13 +104,20 @@ function NewJob({ onClose }: { onClose: () => void }) {
         <Field label="Language"><select className="input" value={lang} onChange={(e) => setLang(e.target.value)}>{langs.map((l) => <option key={l.code} value={l.code}>{l.name} ({l.code}){l.tier ? ` · tier ${l.tier}` : ''}</option>)}</select></Field>
       )}
       {kind === 'voice' && <Field label="Speaker (optional)" hint="Leave empty to let the engine pick the best-recorded native speaker."><input className="input" value={speaker} onChange={(e) => setSpeaker(e.target.value)} placeholder="e.g. waxal_twi_2" /></Field>}
-      {['voice', 'restore', 'asr', 'translate', 'langid'].includes(kind) && <Field label="Training rounds (epochs)"><Slider value={epochs} min={1} max={60} step={1} onChange={setEpochs} /></Field>}
+      {PARAMS[kind].includes('epochs') && <Field label="Training rounds (epochs)" hint={kind === 'voice' ? 'Default comes from Engine settings → Voice training.' : undefined}><Slider value={epochs} min={1} max={kind === 'translate' ? 20 : 60} step={1} onChange={setEpochs} /></Field>}
+      {PARAMS[kind].includes('limit') && <Field label="Clips to test"><Slider value={limit} min={10} max={2000} step={10} onChange={setLimit} /></Field>}
+      {PARAMS[kind].includes('review_samples') && <Field label="Checks to send to native review"><Slider value={samples} min={1} max={100} step={1} onChange={setSamples} /></Field>}
       <Field label="Priority" hint="1 runs first."><Slider value={prio} min={1} max={9} step={1} onChange={setPrio} /></Field>
       <div className="row row--end">
         <button className="btn" onClick={onClose}>Cancel</button>
         <button className="btn btn--deep" onClick={async () => {
           try {
-            await api('/api/admin?action=job.create', { body: { kind, language: kind === 'langid' ? null : lang, title, priority: prio, params: { epochs, ...(speaker ? { speaker } : {}) } } });
+            const params: Record<string, unknown> = {};
+            if (PARAMS[kind].includes('epochs')) params.epochs = epochs;
+            if (PARAMS[kind].includes('limit')) params.limit = limit;
+            if (PARAMS[kind].includes('review_samples')) params.review_samples = samples;
+            if (kind === 'voice' && speaker) params.speaker = speaker;
+            await api('/api/admin?action=job.create', { body: { kind, language: kind === 'langid' ? null : lang, title, priority: prio, params } });
             await reload(); toast('Job queued'); onClose();
           } catch (x) { setErr((x as Error).message); }
         }}>Queue “{title}”</button>

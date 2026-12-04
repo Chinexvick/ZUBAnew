@@ -26,8 +26,10 @@ export default function Keys() {
                 <div className="li__title">
                   {p.label}
                   {p.configured ? <Pill tone="mint">Key ···{p.last4}</Pill> : <Pill tone="off">No key</Pill>}
+                  {p.adapter ? <Pill tone="deep" dot={false}>Used by engine</Pill> : <Pill dot={false}>Stored only</Pill>}
                 </div>
                 <div className="li__meta">{p.does} · {p.languages}</div>
+                <div className="li__why">{p.note}</div>
                 <div className="li__why"><span className="mono">{p.env}</span>{p.configured && ` · set ${ago(p.set_at)} by ${p.set_by}`} · <a href={p.url} target="_blank" rel="noreferrer noopener">Get a key ↗</a></div>
                 {admin && (
                   <div className="row" style={{ marginTop: 8 }}>
@@ -36,7 +38,7 @@ export default function Keys() {
                   </div>
                 )}
               </div>
-              {admin ? <OverrideSwitch on={p.enabled} manual={p.manual} label={`Use ${p.label}`} onSet={(v) => flip(p, v)} /> : <Pill tone={p.enabled ? 'mint' : 'off'}>{p.enabled ? 'On' : 'Off'}</Pill>}
+              {!p.adapter ? null : admin ? <OverrideSwitch on={p.enabled} manual={p.manual} label={`Use ${p.label}`} onSet={(v) => flip(p, v)} /> : <Pill tone={p.enabled ? 'mint' : 'off'}>{p.enabled ? 'On' : 'Off'}</Pill>}
             </div>
           ))}
         </div>

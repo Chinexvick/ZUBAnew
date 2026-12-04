@@ -15,8 +15,10 @@ import Features from './pages/Features';
 import Engine from './pages/Engine';
 import Activity from './pages/Activity';
 import Account from './pages/Account';
+import EngineSettings from './pages/EngineSettings';
+import Clients from './pages/Clients';
 
-export type Page = 'overview' | 'languages' | 'sources' | 'voices' | 'review' | 'team' | 'models' | 'training' | 'routing' | 'keys' | 'features' | 'engine' | 'activity' | 'account';
+export type Page = 'overview' | 'languages' | 'sources' | 'voices' | 'review' | 'team' | 'models' | 'training' | 'routing' | 'keys' | 'features' | 'engine' | 'activity' | 'account' | 'settings' | 'clients';
 type Me = { email: string; name: string; role: 'admin' | 'reviewer' | 'viewer'; languages: string[]; native_of: string[]; totp: boolean };
 
 const NAV: { group: string; items: { id: Page; label: string; icon: string; roles?: Me['role'][] }[] }[] = [
@@ -33,12 +35,14 @@ const NAV: { group: string; items: { id: Page; label: string; icon: string; role
   ] },
   { group: 'Engine', items: [
     { id: 'training', label: 'Training jobs', icon: 'cpu' },
+    { id: 'settings', label: 'Engine settings', icon: 'sliders' },
     { id: 'routing', label: 'Routing', icon: 'route' },
     { id: 'keys', label: 'API keys', icon: 'key' },
     { id: 'engine', label: 'Engine connection', icon: 'plug' },
   ] },
   { group: 'Platform', items: [
-    { id: 'features', label: 'App & API switches', icon: 'sliders' },
+    { id: 'features', label: 'App & API switches', icon: 'plug' },
+    { id: 'clients', label: 'API clients', icon: 'key' },
     { id: 'activity', label: 'Activity log', icon: 'clock' },
     { id: 'account', label: 'Account & security', icon: 'shield', roles: ['admin', 'reviewer', 'viewer'] },
   ] },
@@ -251,6 +255,8 @@ function Shell({ me, onOut }: { me: Me; onOut: () => void }) {
                 {page === 'engine' && <Engine />}
                 {page === 'activity' && <Activity />}
                 {page === 'account' && <Account onOut={onOut} />}
+                {page === 'settings' && <EngineSettings />}
+                {page === 'clients' && <Clients />}
               </>
             )}
           </div>

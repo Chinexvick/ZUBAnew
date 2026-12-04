@@ -85,7 +85,7 @@ export default function Languages() {
 function LangDrawer({ l, s, voices, review, onClose, goReview }: { l: any; s: any; voices: any[]; review?: { open: number; done: number }; onClose: () => void; goReview: () => void }) {
   const { d, reload, admin, go } = useData();
   const toast = useToast();
-  const [acc, setAcc] = useState<number>(s?.min_review_accuracy ?? 0.9);
+  const [acc, setAcc] = useState<number>(s?.benchmark_min ?? d.release.bench_min_restore ?? 0.9);
   const [notes, setNotes] = useState<string>(s?.notes ?? '');
   const models = d.models.filter((m: any) => m.language === l.code);
   const save = async (patch: Record<string, unknown>, msg: string) => {
@@ -114,10 +114,20 @@ function LangDrawer({ l, s, voices, review, onClose, goReview }: { l: any; s: an
             </select>
           ) : <p className="sub">No voice yet. {l.tier && l.tier !== 'text' ? 'Queue a voice training job below.' : 'This language needs speech data first.'}</p>}
         </div>
+        {d.numbers[l.code] && (
+          <div className="ctl__row ctl__row--col">
+            <div><b>Reading numbers aloud</b><span>The engine has a number reader for {l.name} ({d.numbers[l.code]}). “Reviewed” = native speakers checked it; only then does it read numbers in training data and speech.</span></div>
+            <Seg value={s?.numbers ?? 'auto'} onChange={(v) => admin && save({ numbers: v === 'auto' ? null : v }, 'Number reading saved')}
+              options={[['auto', 'Engine default'], ['off', 'Off'], ['draft', 'Draft'], ['reviewed', 'Reviewed']]} />
+          </div>
+        )}
         <div className="ctl__row ctl__row--col">
-          <div><b>Review pass mark</b><span>Share of reviewer answers that must be "correct" before this language's models pass.</span></div>
+          <div><b>Benchmark threshold</b><span>Gate 4: the score a model for {l.name} must reach. Empty = the default from Release rules.</span></div>
           <Slider value={acc} min={0.5} max={1} step={0.01} onChange={setAcc} fmt={(v) => pct(v, 0)} />
-          {admin && acc !== (s?.min_review_accuracy ?? 0.9) && <button className="btn btn--sm btn--deep" onClick={() => save({ min_review_accuracy: acc }, 'Pass mark saved')}>Save pass mark</button>}
+          {admin && acc !== (s?.benchmark_min ?? d.release.bench_min_restore) && <div className="row">
+            <button className="btn btn--sm btn--deep" onClick={() => save({ benchmark_min: acc }, 'Threshold saved')}>Save threshold</button>
+            {s?.benchmark_min != null && <button className="btn btn--sm" onClick={() => save({ benchmark_min: null }, 'Using the default threshold')}>Use default</button>}
+          </div>}
         </div>
       </div>
 

@@ -11,6 +11,7 @@ import { catalogue } from './_lib/state.js';
 
 const NAMES = Object.fromEntries(catalogue.languages.map((l) => [l.code, l.name]));
 const VERDICTS = ['correct', 'wrong', 'fixed', 'skip', 'bad_audio', 'wrong_text'];
+// GET ?action=disputes  (admin/viewer) items where native reviewers disagree and nobody has adjudicated
 
 export default handle(async (req: VercelRequest, res: VercelResponse) => {
   const me = await requireRole(req, res, ['admin', 'reviewer', 'viewer']);
@@ -81,6 +82,19 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
                                   (i.language = any(u.native_of)) as native, i.kind, i.prompt, i.output, i.model
                            from review_answers a join review_items i on i.id = a.item_id join admin_users u on u.id = a.user_id
                            where (${language} = '' or i.language = ${language}) order by a.at desc limit 100`;
+    return send(res, 200, { rows });
+  }
+
+  if (req.method === 'GET' && action === 'disputes') {
+    if (!all) return send(res, 403, { error: 'Admins only.' });
+    const rows = await sql`
+      select i.id, i.kind, i.language, i.model, i.prompt, i.output, i.reference,
+             json_agg(json_build_object('name', coalesce(nullif(u.name, ''), u.email), 'verdict', a.verdict, 'correction', a.correction, 'comment', a.comment)) as answers
+      from review_items i join review_answers a on a.item_id = i.id join admin_users u on u.id = a.user_id
+      where i.adjudicated is null and a.verdict <> 'skip' and i.language = any(u.native_of)
+      group by i.id
+      having count(*) filter (where a.verdict = 'correct') > 0 and count(*) filter (where a.verdict <> 'correct') > 0
+      order by i.id limit 50`;
     return send(res, 200, { rows });
   }
 

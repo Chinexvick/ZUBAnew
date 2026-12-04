@@ -3,10 +3,9 @@ import { useData } from '../App';
 import { api } from '../api';
 import { Card, Field, Icon, Pill, Seg, Slider, Switch, useToast } from '../ui';
 
+// Only what the engine serves today (serve/app.py, serve/text_api.py)
 const TASKS: [string, string, string][] = [
   ['tts', 'Voice (text to speech)', 'Who speaks when a learner presses play.'],
-  ['asr', 'Speech recognition', 'Who listens when a learner speaks.'],
-  ['translate', 'Translation', 'Who translates between languages.'],
   ['restore', 'Tone restoration', 'Who adds missing tone marks.'],
   ['detect', 'Language detection', 'Who works out which language was typed.'],
 ];
@@ -24,7 +23,7 @@ export default function Routing() {
   const dirty = useMemo(() => JSON.stringify(r) !== JSON.stringify(d.routing), [r, d.routing]);
   const prov = Object.fromEntries(d.providers.map((p: any) => [p.id, p]));
   const label = (e: string) => (e === 'nuru' ? 'Nuru (our own models)' : prov[e]?.label || e);
-  const engines = ['nuru', ...d.providers.map((p: any) => p.id)];
+  const enginesFor = (t: string) => ['nuru', ...d.providers.filter((p: any) => p.adapter && (p.tasks || []).includes(t)).map((p: any) => p.id)];
   const set = (task: string, patch: any) => setR((x: any) => ({ ...x, [task]: { ...x[task], ...patch } }));
   const move = (task: string, i: number, dir: -1 | 1) => {
     const o = [...r[task].order];
@@ -39,7 +38,7 @@ export default function Routing() {
   };
   return (
     <>
-      <Card title="How Nuru picks an engine" sub="For each job, Nuru tries engines in your order. Our own models come first; providers are fallbacks. Engines without a key are skipped.">
+      <Card title="How Nuru picks an engine" sub="For each request, the engine tries engines in your order. Our own models come first; providers are fallbacks. Engines without a key are skipped.">
         <p className="sub">An engine that fails {r.breaker_failures} times in a row is rested for {r.breaker_cooldown_s} seconds, so an outage never stops learners.</p>
       </Card>
       {TASKS.map(([t, title, sub]) => (
@@ -66,7 +65,7 @@ export default function Routing() {
                 </div>
               );
             })}
-            {admin && engines.filter((e) => !r[t].order.includes(e)).map((e) => (
+            {admin && enginesFor(t).filter((e) => !r[t].order.includes(e)).map((e) => (
               <div className="order__row order__row--off" key={e}>
                 <em>–</em>
                 <div className="li__main">{label(e)}{e !== 'nuru' && !prov[e]?.configured && <span className="warn"> · no key</span>}</div>
@@ -83,7 +82,7 @@ export default function Routing() {
         <Field label="Failures before resting an engine"><Slider value={r.breaker_failures} min={1} max={10} step={1} onChange={(v) => admin && setR({ ...r, breaker_failures: v })} /></Field>
         <Field label="Rest time"><Slider value={r.breaker_cooldown_s} min={5} max={900} step={5} onChange={(v) => admin && setR({ ...r, breaker_cooldown_s: v })} fmt={(v) => `${v} s`} /></Field>
       </Card>
-      <p className="sub">Missing keys? <button className="link" onClick={() => go('keys')}>Add API keys</button> · {d.providers.filter((p: any) => p.configured).length} of {d.providers.length} set. <Pill dot={false}>Changes reach the engine within a minute</Pill></p>
+      <p className="sub">Speech recognition and translation are not served by the engine yet, so they have no routing. Providers appear here once the engine has an adapter for them. Missing keys? <button className="link" onClick={() => go('keys')}>Add API keys</button> · {d.providers.filter((p: any) => p.configured).length} of {d.providers.length} set. <Pill dot={false}>Changes reach the engine within a minute</Pill></p>
       {admin && dirty && (
         <div className="savebar"><span>You have unsaved routing changes.</span><div className="row"><button className="btn btn--sm" onClick={() => setR(JSON.parse(JSON.stringify(d.routing)))}>Undo</button><button className="btn btn--sm btn--mint" onClick={save}>Save routing</button></div></div>
       )}

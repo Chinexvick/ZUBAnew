@@ -6,6 +6,7 @@
 //   POST ?action=review-items  {items:[{kind, language, model?, voice?, prompt, output, reference?, audio_b64?, audio_mime?, needed?}]}
 //   POST ?action=model         {name, task, language, metric, value, sources, version?}
 //   POST ?action=voice         {name, language, speaker, source, licence, minutes, status, sample_b64?, sample_mime?, metrics?}
+//   POST ?action=gates         {model, results:[{gate 1|3|5, passed, reasons, evidence}]}  engine-computed gates
 // /api/engine/config is rewritten here (older engine clients).
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql, send, handle, tokenHash, unseal, audit, clientIp, body, str } from './_lib/server.js';
@@ -18,7 +19,8 @@ const MAX_AUDIO_B64 = 1_400_000; // ~1 MB of audio per item
 export default handle(async (req: VercelRequest, res: VercelResponse) => {
   const m = /^Bearer (nuru_eng_[A-Za-z0-9_-]{43})$/.exec(String(req.headers.authorization || ''));
   if (!m) return send(res, 401, { error: 'Engine token required.' });
-  const [t] = await sql`update engine_tokens set last_used = now() where token_hash = ${tokenHash(m[1])} and revoked_at is null returning id, label, scope`;
+  const [t] = await sql`update engine_tokens set last_used = now() where token_hash = ${tokenHash(m[1])} and revoked_at is null
+                        and (expires_at is null or expires_at > now()) returning id, label, scope`;
   if (!t) return send(res, 401, { error: 'Engine token not valid.' });
   const actor = `engine:${t.label}`;
   const action = String(req.query.action || 'config');
@@ -28,9 +30,12 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
     const st = await loadState();
     const cfg: Record<string, unknown> = engineConfig(st);
     const [routing] = await sql`select value from settings where key = 'routing'`;
-    const langs = await sql`select code, live, voice_enabled, default_voice from lang_settings`;
-    const models = await sql`select name, task, language, status from models where status in ('live','candidate')`;
-    Object.assign(cfg, { features: await features(), routing: routing?.value ?? {}, languages: langs, models });
+    const langs = await sql`select code, live, voice_enabled, default_voice, numbers from lang_settings`;
+    const models = await sql`select name, task, language, status from models`;
+    const [eng] = await sql`select value from settings where key = 'engine'`;
+    const clients = await sql`select id::text as id, hash, scope, rate_limit from api_clients where revoked_at is null`;
+    Object.assign(cfg, { features: await features(), routing: routing?.value ?? {}, languages: langs, models,
+                         engine: eng?.value ?? {}, api_clients: clients });
     if (t.scope === 'switches+keys') {
       const rows = await sql`select provider, ciphertext from provider_keys`;
       const env: Record<string, string> = {};
@@ -48,7 +53,9 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
 
   switch (action) {
     case 'heartbeat': {
-      const info = { version: str(b.version, 40), gpu: str(b.gpu, 80), host: str(b.host, 80), note: str(b.note, 200), ip: clientIp(req) };
+      const rawSec = b.security && typeof b.security === 'object' ? JSON.stringify(b.security) : '';
+      const sec = rawSec && rawSec.length <= 4000 ? b.security : rawSec ? { note: 'security report too large' } : null;
+      const info = { version: str(b.version, 40), gpu: str(b.gpu, 80), host: str(b.host, 80), note: str(b.note, 200), ip: clientIp(req), security: sec };
       await sql`insert into engine_heartbeat (token_id, info) values (${t.id}, ${JSON.stringify(info)}::jsonb)
                 on conflict (token_id) do update set at = now(), info = excluded.info`;
       return send(res, 200, { ok: true });
@@ -84,7 +91,7 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
       let n = 0;
       for (const it of items) {
         const kind = str(it.kind, 20), language = str(it.language, 20);
-        if (!['restore', 'voice', 'clip', 'translation'].includes(kind) || !LANGS.has(language)) continue;
+        if (!['restore', 'voice', 'clip', 'translation', 'numbers'].includes(kind) || !LANGS.has(language)) continue;
         const audio = typeof it.audio_b64 === 'string' && it.audio_b64.length <= MAX_AUDIO_B64 && /^[A-Za-z0-9+/=]+$/.test(it.audio_b64) ? it.audio_b64 : null;
         const mime = ['audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/webm', 'audio/mp4'].includes(str(it.audio_mime, 30)) ? str(it.audio_mime, 30) : null;
         if ((kind === 'voice' || kind === 'clip') && !audio) continue;
@@ -107,6 +114,25 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
                 on conflict (name) do update set metric = excluded.metric, value = excluded.value, metrics = excluded.metrics, version = excluded.version`;
       await audit(actor, 'model.registered', `model:${name}`, { task, language, value });
       return send(res, 200, { ok: true });
+    }
+    case 'gates': {
+      const model = str(b.model, 120);
+      const results = Array.isArray(b.results) ? (b.results as Record<string, any>[]).slice(0, 5) : [];
+      if (!(await sql`select 1 from models where name = ${model}`).length) return send(res, 404, { error: 'Unknown model; register it first.' });
+      let n = 0;
+      for (const r of results) {
+        const g = Number(r.gate);
+        if (![1, 3, 5].includes(g)) continue;            // 2 and 4 are decided by people in the dashboard
+        const reasons = Array.isArray(r.reasons) ? r.reasons.map((x: unknown) => String(x).slice(0, 300)).slice(0, 20) : [];
+        const evidence = JSON.stringify(r.evidence && typeof r.evidence === 'object' ? r.evidence : {}).slice(0, 8000);
+        await sql`insert into engine_gates (model, gate, passed, reasons, evidence, reported_by)
+                  values (${model}, ${g}, ${r.passed === true && reasons.length === 0}, ${JSON.stringify(reasons)}::jsonb, ${evidence}::jsonb, ${actor})
+                  on conflict (model, gate) do update set passed = excluded.passed, reasons = excluded.reasons, evidence = excluded.evidence,
+                    reported_by = excluded.reported_by, at = now()`;
+        n++;
+      }
+      await audit(actor, 'gates.reported', `model:${model}`, { gates: results.map((r) => [r.gate, r.passed]) });
+      return send(res, 200, { saved: n });
     }
     case 'voice': {
       const name = str(b.name, 120), language = str(b.language, 20);

@@ -1,5 +1,6 @@
 // POST /api/admin?action=...   Admin-only changes. Each one is checked, applied and written to the audit log.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import crypto from 'node:crypto';
 import { sql, send, handle, requireRole, body, str, audit, seal, newToken, tokenHash } from './_lib/server.js';
 import { catalogue, LEVELS } from './_lib/state.js';
 import { computeGates } from './_lib/gates.js';
@@ -7,19 +8,44 @@ import { computeGates } from './_lib/gates.js';
 const SOURCES = new Set<string>(catalogue.sources.map((s) => s.name));
 const PROVIDERS = new Set<string>(catalogue.providers.map((p) => p.id));
 const LANGS = new Set<string>(catalogue.languages.map((l) => l.code));
-const TASKS = ['detect', 'restore', 'tts', 'asr', 'translate'] as const;
+// Only what the engine actually serves and can route (serve/app.py, serve/text_api.py, nuru/platform/router.py)
+const TASKS = ['tts', 'restore', 'detect'] as const;
 const MODES = ['fast', 'balanced', 'high_accuracy'];
-const ROUTE_ENGINES = new Set(['nuru', ...catalogue.providers.map((p) => p.id)]);
-const JOB_KINDS = ['voice', 'restore', 'langid', 'asr', 'translate', 'eval', 'data'];
-
-// feature switches: name -> [type, min, max]
-const FEATURES: Record<string, ['bool'] | ['num', number, number]> = {
-  api_public: ['bool'], waitlist_open: ['bool'], app_voice: ['bool'], app_text_ai: ['bool'], maintenance: ['bool'],
-  store_user_audio: ['bool'], safety_filter: ['bool'], show_engine_names: ['bool'],
-  rate_limit_per_min: ['num', 1, 10000], max_text_chars: ['num', 50, 20000], log_retention_days: ['num', 1, 365],
-  min_reviewers: ['num', 1, 10], review_pass_rate: ['num', 0.5, 1], voice_min_mos: ['num', 1, 5],
-  eval_min_restore: ['num', 0.5, 1], eval_min_detect: ['num', 0.5, 1], eval_min_asr_wer: ['num', 0.01, 1],
+const ROUTE_ENGINES: Record<string, Set<string>> = Object.fromEntries(TASKS.map((t) => [t, new Set(['nuru',
+  ...catalogue.providers.filter((p) => p.adapter && (p.tasks as readonly string[]).includes(t)).map((p) => p.id)])]));
+// Job kinds and settings the engine worker accepts (nuru/platform/control.py: _PARAMS, HANDLERS)
+const JOB_PARAMS: Record<string, Record<string, ['int', number, number] | ['bool'] | ['name'] | ['choice', string[]]>> = {
+  voice: { voice: ['name'], speaker: ['name'], epochs: ['int', 1, 60], adapt: ['bool'], adapt_epochs: ['int', 1, 10], batch: ['int', 1, 32],
+           accum: ['int', 1, 64], review_samples: ['int', 0, 50], optim: ['choice', ['adamw', 'adamw8bit']], precision: ['choice', ['bf16', 'fp16', 'fp32']] },
+  restore: { epochs: ['int', 1, 100], review_samples: ['int', 0, 100] },
+  eval: { review_samples: ['int', 1, 100] },
+  langid: { epochs: ['int', 1, 50] },
+  asr: { limit: ['int', 10, 5000] },
+  translate: { epochs: ['int', 1, 20] },
+  data: {},
 };
+
+// App & API switches the engine applies (serve/guard.py): name -> [type, min, max]
+const FEATURES: Record<string, ['bool'] | ['num', number, number]> = {
+  api_public: ['bool'], app_voice: ['bool'], maintenance: ['bool'], show_engine_names: ['bool'],
+  rate_limit_per_min: ['num', 1, 10000], max_text_chars: ['num', 50, 5000], voice_temperature: ['num', 0.1, 1.5],
+};
+// Release rules (nuru/platform/gates.py parameters)
+const RELEASE: Record<string, [number, number]> = {
+  text_min_reviewers: [1, 20], tts_min_reviewers: [1, 50], min_mean: [1, 5], max_spread: [0.1, 4], gold_min: [0, 1],
+  max_gap_to_best: [0, 0.2], regression_tolerance: [0, 0.05], bench_min_restore: [0.5, 1], bench_min_detect: [0.5, 1],
+};
+// Engine settings, same safe ranges as the engine (nuru/config.py QC_BOUNDS, control.training_defaults, quarantine)
+const ENGINE: Record<string, Record<string, [number, number] | 'bool' | string[]>> = {
+  qc: { min_sec: [0.5, 5], max_sec: [5, 40], min_snr_db: [10, 50], min_bandwidth_hz: [3000, 12000], max_clip_ratio: [0, 0.01],
+        loudness_lufs: [-30, -14], rate_z_max: [2, 6], max_lead_silence: [0.5, 10], min_voice_minutes: [10, 300], val_fraction: [0.01, 0.2] },
+  training: { batch_size: [1, 32], grad_accum: [1, 64], lr: [1e-6, 1e-3], warmup_steps: [0, 2000], epochs: [1, 60], eval_every_steps: [20, 5000],
+              max_audio_sec: [5, 40], adapt: 'bool', adapt_epochs: [1, 10], base_model: ['Qwen/Qwen3-TTS-12Hz-1.7B-Base', 'Qwen/Qwen3-TTS-12Hz-0.6B-Base'] },
+  uploads: { max_mb: [1, 512], max_hours: [0.1, 4] },
+  text: { detect_min_words: [1, 10], detect_min_letters: [1, 60] },
+};
+const UPLOAD_FORMATS = ['wav', 'flac', 'ogg', 'mp3', 'mp4', 'webm'];
+const NUMBERS = catalogue.numbers as Record<string, string>;
 
 async function itemKnown(name: string): Promise<boolean> {
   if (name.startsWith('provider:')) return PROVIDERS.has(name.slice(9));
@@ -98,7 +124,7 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
         if (!MODES.includes(x.mode)) return bad(`Bad mode for ${t}.`);
         const dl = Number(x.deadline_ms);
         if (!(dl >= 100 && dl <= 60000)) return bad(`Deadline for ${t} must be 100–60000 ms.`);
-        const order = Array.isArray(x.order) ? x.order.filter((e: unknown) => typeof e === 'string' && ROUTE_ENGINES.has(e)) : [];
+        const order = Array.isArray(x.order) ? x.order.filter((e: unknown) => typeof e === 'string' && ROUTE_ENGINES[t].has(e)) : [];
         if (!order.length) return bad(`${t} needs at least one engine.`);
         out[t] = { mode: x.mode, deadline_ms: dl, order: [...new Set(order)] };
       }
@@ -130,14 +156,21 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
         default_voice: p.default_voice === null ? null : typeof p.default_voice === 'string' ? p.default_voice : cur?.default_voice ?? null,
         min_review_accuracy: p.min_review_accuracy !== undefined ? Number(p.min_review_accuracy) : cur?.min_review_accuracy ?? 0.9,
         notes: typeof p.notes === 'string' ? p.notes.slice(0, 1000) : cur?.notes ?? '',
+        numbers: p.numbers === null ? null : typeof p.numbers === 'string' ? p.numbers : cur?.numbers ?? null,
+        benchmark_min: p.benchmark_min === null ? null : p.benchmark_min !== undefined ? Number(p.benchmark_min) : cur?.benchmark_min ?? null,
       };
+      if (next.numbers !== null && (!NUMBERS[code] || !['off', 'draft', 'reviewed'].includes(next.numbers as string)))
+        return bad('This language has no number reader, or the mode is not off / draft / reviewed.');
+      if (next.benchmark_min !== null && !(next.benchmark_min >= 0.5 && next.benchmark_min <= 1)) return bad('Benchmark threshold must be 50–100%.');
       if (!(next.min_review_accuracy >= 0.5 && next.min_review_accuracy <= 1)) return bad('Review accuracy must be 50–100%.');
       if (next.default_voice && !(await sql`select 1 from voices where name = ${next.default_voice} and language = ${code}`).length)
         return bad('That voice is not a voice for this language.');
-      await sql`insert into lang_settings (code, live, voice_enabled, default_voice, min_review_accuracy, notes, updated_by)
-                values (${code}, ${next.live}, ${next.voice_enabled}, ${next.default_voice}, ${next.min_review_accuracy}, ${next.notes}, ${me.email})
+      await sql`insert into lang_settings (code, live, voice_enabled, default_voice, min_review_accuracy, notes, numbers, benchmark_min, updated_by)
+                values (${code}, ${next.live}, ${next.voice_enabled}, ${next.default_voice}, ${next.min_review_accuracy}, ${next.notes},
+                        ${next.numbers}, ${next.benchmark_min}, ${me.email})
                 on conflict (code) do update set live = excluded.live, voice_enabled = excluded.voice_enabled, default_voice = excluded.default_voice,
-                  min_review_accuracy = excluded.min_review_accuracy, notes = excluded.notes, updated_by = excluded.updated_by, updated_at = now()`;
+                  min_review_accuracy = excluded.min_review_accuracy, notes = excluded.notes, numbers = excluded.numbers,
+                  benchmark_min = excluded.benchmark_min, updated_by = excluded.updated_by, updated_at = now()`;
       await audit(me.email, 'language.changed', `lang:${code}`, p);
       return ok();
     }
@@ -209,11 +242,21 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
       const kind = str(b.kind, 20);
       const language = str(b.language, 20) || null;
       const title = str(b.title, 200);
-      if (!JOB_KINDS.includes(kind)) return bad('Unknown job type.');
+      if (!(kind in JOB_PARAMS)) return bad('Unknown job type.');
       if (language && !LANGS.has(language)) return bad('Unknown language.');
+      if (kind !== 'langid' && !language) return bad('Pick a language.');
       if (!title) return bad('Give the job a short title.');
-      const params = typeof b.params === 'object' && b.params ? b.params : {};
-      if (JSON.stringify(params).length > 4000) return bad('Settings are too long.');
+      const raw = (typeof b.params === 'object' && b.params ? b.params : {}) as Record<string, unknown>;
+      const params: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(raw)) {
+        const spec = JOB_PARAMS[kind][k];
+        if (!spec) return bad(`Setting “${k}” is not used by ${kind} jobs.`);
+        if (spec[0] === 'int' && !(Number.isInteger(v) && (v as number) >= spec[1] && (v as number) <= spec[2])) return bad(`${k} must be a whole number ${spec[1]}–${spec[2]}.`);
+        if (spec[0] === 'bool' && typeof v !== 'boolean') return bad(`${k} must be on or off.`);
+        if (spec[0] === 'name' && !(typeof v === 'string' && /^[A-Za-z0-9_.-]{1,80}$/.test(v))) return bad(`${k} must be a plain name.`);
+        if (spec[0] === 'choice' && !spec[1].includes(v as string)) return bad(`${k} must be one of ${spec[1].join(', ')}.`);
+        params[k] = v;
+      }
       const pr = Math.min(9, Math.max(1, Number(b.priority) || 5));
       const [j] = await sql`insert into jobs (kind, language, title, params, priority, created_by)
                             values (${kind}, ${language}, ${title}, ${JSON.stringify(params)}::jsonb, ${pr}, ${me.email}) returning id`;
@@ -289,7 +332,7 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
     case 'review.create': {
       const kind = str(b.kind, 20);
       const language = str(b.language, 20);
-      if (!['restore', 'translation'].includes(kind)) return bad('From the dashboard you can add text checks; audio comes from the engine.');
+      if (!['restore', 'translation', 'numbers'].includes(kind)) return bad('From the dashboard you can add text checks; audio comes from the engine.');
       if (!LANGS.has(language)) return bad('Unknown language.');
       const prompt = str(b.prompt, 2000), output = str(b.output, 2000);
       if (!prompt || !output) return bad('Fill in both the source text and the AI output.');
@@ -303,6 +346,94 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
       const r = await sql`update review_items set status = 'archived' where language = ${lang} and status = 'open' returning 1`;
       await audit(me.email, 'review.archived', `lang:${lang}`, { count: r.length, reason });
       return ok({ archived: r.length });
+    }
+
+    /* ---------------- engine settings & release rules ---------------- */
+    case 'engine': {
+      const section = str(b.section, 20);
+      const spec = ENGINE[section];
+      if (!spec) return bad('Unknown settings section.');
+      const patch = (b.patch || {}) as Record<string, unknown>;
+      const clean: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(patch)) {
+        const sp = spec[k];
+        if (section === 'uploads' && k === 'formats') {
+          if (!Array.isArray(v) || !v.length || v.some((f) => !UPLOAD_FORMATS.includes(f as string))) return bad('Pick at least one allowed format.');
+          clean[k] = [...new Set(v)];
+          continue;
+        }
+        if (!sp) return bad(`Unknown setting ${k}.`);
+        if (sp === 'bool') { if (typeof v !== 'boolean') return bad(`${k} must be on or off.`); clean[k] = v; }
+        else if (Array.isArray(sp) && typeof sp[0] === 'string') { if (!(sp as string[]).includes(v as string)) return bad(`${k} is not allowed.`); clean[k] = v; }
+        else {
+          const [lo, hi] = sp as [number, number];
+          const n = Number(v);
+          if (!Number.isFinite(n) || n < lo || n > hi) return bad(`${k} must be between ${lo} and ${hi}.`);
+          clean[k] = n;
+        }
+      }
+      if (!Object.keys(clean).length) return bad('Nothing to change.');
+      await sql`update settings set value = jsonb_set(value, ${[section]}, coalesce(value->${section}, '{}'::jsonb) || ${JSON.stringify(clean)}::jsonb), updated_at = now() where key = 'engine'`;
+      const [e] = await sql`select value->'qc' as qc from settings where key = 'engine'`;
+      if (e?.qc && Number(e.qc.min_sec) >= Number(e.qc.max_sec)) return bad('Shortest clip must be shorter than the longest clip.');
+      await audit(me.email, 'engine.settings', `engine:${section}`, clean);
+      return ok();
+    }
+    case 'release': {
+      const patch = (b.patch || {}) as Record<string, unknown>;
+      const clean: Record<string, number> = {};
+      for (const [k, v] of Object.entries(patch)) {
+        const r = RELEASE[k];
+        const n = Number(v);
+        if (!r) return bad(`Unknown rule ${k}.`);
+        if (!Number.isFinite(n) || n < r[0] || n > r[1]) return bad(`${k} must be between ${r[0]} and ${r[1]}.`);
+        clean[k] = n;
+      }
+      if (!Object.keys(clean).length) return bad('Nothing to change.');
+      await sql`update settings set value = value || ${JSON.stringify(clean)}::jsonb, updated_at = now() where key = 'release'`;
+      await audit(me.email, 'release.rules', 'release', clean);
+      return ok();
+    }
+    case 'analysis': {
+      const model = str(b.model, 120);
+      const text = str(b.text, 4000);
+      if (text.length < 30) return bad('Write at least a few sentences: what goes wrong, for which words, and why.');
+      const r = await sql`update models set error_analysis = ${text}, analysis_by = ${me.email} where name = ${model} returning 1`;
+      if (!r.length) return bad('Unknown model.');
+      await audit(me.email, 'model.analysis', `model:${model}`, { chars: text.length });
+      return ok();
+    }
+    case 'adjudicate': {
+      const id = Number(b.item_id);
+      const verdict = str(b.verdict, 10);
+      if (!['correct', 'wrong'].includes(verdict)) return bad('Pick correct or wrong.');
+      const r = await sql`update review_items set adjudicated = ${verdict}, adjudicated_by = ${me.email} where id = ${id} returning 1`;
+      if (!r.length) return bad('Unknown item.');
+      await audit(me.email, 'review.adjudicated', `review:${id}`, { verdict });
+      return ok();
+    }
+
+    /* ---------------- API clients (who may call the engine's API) ---------------- */
+    case 'client.create': {
+      const label = str(b.label, 80);
+      const scope = str(b.scope, 20);
+      if (!label) return bad('Give the client a name, e.g. "Zualingo app".');
+      if (!['internal', 'app', 'public'].includes(scope)) return bad('Pick a scope.');
+      const rl = b.rate_limit === undefined || b.rate_limit === null || b.rate_limit === '' ? null : Number(b.rate_limit);
+      if (rl !== null && !(Number.isInteger(rl) && rl >= 1 && rl <= 10000)) return bad('Requests per minute must be 1–10000.');
+      const key = `nuru_live_${newToken(32)}`;
+      const hash = crypto.createHash('sha256').update(key).digest('hex');
+      const [r] = await sql`insert into api_clients (label, hash, prefix, scope, rate_limit, created_by)
+                            values (${label}, ${hash}, ${key.slice(0, 14)}, ${scope}, ${rl}, ${me.email}) returning id`;
+      await audit(me.email, 'client.created', `client:${r.id}`, { label, scope, rate_limit: rl });
+      return ok({ key, id: r.id });
+    }
+    case 'client.revoke': {
+      const id = Number(b.id);
+      const r = await sql`update api_clients set revoked_at = now() where id = ${id} and revoked_at is null returning 1`;
+      if (!r.length) return bad('Unknown or already revoked client.');
+      await audit(me.email, 'client.revoked', `client:${id}`, {});
+      return ok();
     }
 
     /* ---------------- API keys & engine tokens ---------------- */
@@ -327,10 +458,11 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
       const label = str(b.label, 80);
       const scope = str(b.scope, 20) === 'switches+keys' ? 'switches+keys' : 'switches';
       if (!label) return bad('Give the token a name, e.g. "Colab GPU".');
+      const days = [7, 30, 90, 365].includes(Number(b.days)) ? Number(b.days) : 90;
       const token = `nuru_eng_${newToken(32)}`;
-      const [row] = await sql`insert into engine_tokens (label, token_hash, prefix, scope, created_by)
-                              values (${label}, ${tokenHash(token)}, ${token.slice(0, 13)}, ${scope}, ${me.email}) returning id`;
-      await audit(me.email, 'token.created', `token:${row.id}`, { label, scope });
+      const [row] = await sql`insert into engine_tokens (label, token_hash, prefix, scope, created_by, expires_at)
+                              values (${label}, ${tokenHash(token)}, ${token.slice(0, 13)}, ${scope}, ${me.email}, now() + make_interval(days => ${days})) returning id`;
+      await audit(me.email, 'token.created', `token:${row.id}`, { label, scope, days });
       return ok({ token, id: row.id });
     }
     case 'token.revoke': {

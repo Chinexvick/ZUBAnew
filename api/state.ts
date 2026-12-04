@@ -2,7 +2,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql, send, handle, requireRole } from './_lib/server.js';
 import { loadState, decide, catalogue, LEVELS } from './_lib/state.js';
-import { computeGates, features } from './_lib/gates.js';
+import { computeGates, features, releaseRules } from './_lib/gates.js';
 
 export default handle(async (req: VercelRequest, res: VercelResponse) => {
   if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
@@ -49,7 +49,10 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
   const jobs = await sql`select id, kind, language, title, params, status, progress, metrics, priority, created_by, created_at,
                                 started_at, finished_at, worker, right(log, 1500) as log
                          from jobs order by (status in ('queued','running')) desc, created_at desc limit 60`;
-  const tokens = await sql`select t.id, t.label, t.prefix, t.scope, t.created_at, t.created_by, t.last_used, t.revoked_at,
+  const [engine] = await sql`select value from settings where key = 'engine'`;
+  const clients = await sql`select id, label, prefix, scope, rate_limit, created_by, created_at, revoked_at from api_clients
+                            order by revoked_at nulls first, created_at desc`;
+  const tokens = await sql`select t.id, t.label, t.prefix, t.scope, t.created_at, t.created_by, t.last_used, t.revoked_at, t.expires_at,
                                   h.at as heartbeat_at, h.info as heartbeat
                            from engine_tokens t left join engine_heartbeat h on h.token_id = t.id
                            order by t.revoked_at nulls first, t.created_at desc`;
@@ -61,6 +64,7 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
   send(res, 200, {
     me: { email: me.email, name: me.name, role: me.role, totp: !!u?.totp_enabled },
     policy: st.policy, levels: LEVELS, features: await features(), routing: routing?.value ?? {},
+    release: await releaseRules(), engine: engine?.value ?? {}, clients, numbers: catalogue.numbers, routing_tasks: catalogue.routing_tasks,
     sources, voices, providers, models, team, jobs, tokens, sessions, recent,
     languages: catalogue.languages, lang_settings: langSet, review: reviewByLang, generated: catalogue.generated,
   });

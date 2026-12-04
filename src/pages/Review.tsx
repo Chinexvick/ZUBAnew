@@ -8,6 +8,7 @@ const KIND: Record<string, [string, string]> = {
   clip: ['Recording check', 'Does the recording match the words, and is the audio clean?'],
   voice: ['Voice check', 'Does Nuru sound like a real native speaker?'],
   translation: ['Translation check', 'Does the translation keep the meaning and respect?'],
+  numbers: ['Number reading check', 'Is this how a native speaker says this number?'],
 };
 
 export default function Review() {
@@ -118,6 +119,9 @@ function Task({ lang, name, kind, kinds, setKind, back }: { lang: string; name: 
           )}
           {it.kind === 'clip' && (<><div className="task__label">Words in the recording</div><div className="task__out">{it.output || it.prompt}</div></>)}
           {it.kind === 'voice' && (<><div className="task__label">Nuru is saying</div><div className="task__out">{it.output || it.prompt}</div></>)}
+          {it.kind === 'numbers' && (
+            <><div className="task__label">Number</div><div className="task__plain task__num">{it.prompt}</div><div className="task__label">Nuru reads it as</div><div className="task__out">{it.output}</div></>
+          )}
           {it.kind === 'translation' && (
             <><div className="task__label">Original</div><div className="task__plain">{it.prompt}</div><div className="task__label">Nuru's translation</div><div className="task__out">{it.output}</div></>
           )}
@@ -163,6 +167,33 @@ function Task({ lang, name, kind, kinds, setKind, back }: { lang: string; name: 
   );
 }
 
+function Disputes() {
+  const { reload } = useData();
+  const toast = useToast();
+  const [rows, setRows] = useState<any[] | null>(null);
+  const load = () => api('/api/review?action=disputes').then((r) => setRows(r.rows));
+  useEffect(() => { load(); }, []);
+  if (!rows || !rows.length) return null;
+  return (
+    <Card title={`Disputes (${rows.length})`} sub="Native reviewers disagree on these. Gate 2 stays closed until an admin decides.">
+      <div className="list">
+        {rows.map((r) => (
+          <div className="li li--col" key={r.id}>
+            <div className="li__meta">{r.kind} · {r.language}{r.model ? ` · ${r.model}` : ''}</div>
+            <div className="task__out" style={{ fontSize: 16 }}>{r.output}</div>
+            {r.reference && <div className="li__why">Known correct text: {r.reference}</div>}
+            {r.answers.map((a: any, i: number) => <div key={i} className="li__why">{a.name}: <b>{a.verdict}</b>{a.correction ? ` → ${a.correction}` : ''}{a.comment ? ` (“${a.comment}”)` : ''}</div>)}
+            <div className="row">
+              <button className="btn btn--sm btn--yes" onClick={async () => { await api('/api/admin?action=adjudicate', { body: { item_id: r.id, verdict: 'correct' } }); toast('Decided: correct'); load(); reload(); }}>It is correct</button>
+              <button className="btn btn--sm btn--no" onClick={async () => { await api('/api/admin?action=adjudicate', { body: { item_id: r.id, verdict: 'wrong' } }); toast('Decided: wrong'); load(); reload(); }}>It is wrong</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 function Results() {
   const { d } = useData();
   const [lang, setLang] = useState('');
@@ -173,6 +204,7 @@ function Results() {
   const VERDICT: Record<string, ['mint' | 'red' | 'amber' | 'off', string]> = { correct: ['mint', 'Correct'], wrong: ['red', 'Wrong'], fixed: ['amber', 'Fixed'], skip: ['off', 'Skipped'], bad_audio: ['red', 'Bad audio'], wrong_text: ['amber', 'Text fixed'] };
   return (
     <>
+      <Disputes />
       <div className="grid grid--stats">
         {(d.review as any[]).slice(0, 4).map((r) => (
           <div className="stat" key={r.language + r.kind}><span>{names[r.language] || r.language} · {KIND[r.kind]?.[0]}</span><b>{r.done}/{Number(r.done) + Number(r.open)}</b><small>{r.answers} answers · {r.reviewers} reviewers</small></div>
@@ -212,7 +244,7 @@ function AddCheck() {
         try { await api('/api/admin?action=review.create', { body: f }); await reload(); toast('Added to the review queue'); setF((x) => ({ ...x, prompt: '', output: '', reference: '' })); } catch (x) { toast((x as Error).message, 'err'); }
       }}>
         <div className="grid grid--2">
-          <Field label="Type"><select className="input" value={f.kind} onChange={(e) => set('kind', e.target.value)}><option value="restore">Tone & spelling</option><option value="translation">Translation</option></select></Field>
+          <Field label="Type"><select className="input" value={f.kind} onChange={(e) => set('kind', e.target.value)}><option value="restore">Tone & spelling</option><option value="numbers">Number reading</option><option value="translation">Translation</option></select></Field>
           <Field label="Language"><select className="input" value={f.language} onChange={(e) => set('language', e.target.value)}>{d.languages.filter((l: any) => l.core).map((l: any) => <option key={l.code} value={l.code}>{l.name}</option>)}</select></Field>
         </div>
         <Field label={f.kind === 'restore' ? 'Text as a user types it (no tone marks)' : 'Original text'}><textarea className="input" rows={2} value={f.prompt} onChange={(e) => set('prompt', e.target.value)} required /></Field>
