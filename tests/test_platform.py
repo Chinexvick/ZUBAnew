@@ -356,3 +356,34 @@ def test_admin_switch_api(switch_env, monkeypatch):
     assert next(s for s in r["sources"] if s["name"] == "naijavoices")["enabled"] is True
     log = c.get("/v1/admin/switches/log", headers=h).json()
     assert log["intact"] and log["entries"][-1]["reason"] == "Yoruba test"
+
+
+# ---- external providers: 9jaLingo ------------------------------------------------------------
+def test_naijalingo_engine_routes_and_rests_on_plan_limit(monkeypatch):
+    import asyncio
+    from nuru.platform import providers, router
+
+    monkeypatch.delenv("NAIJALINGO_API_KEY", raising=False)
+    assert providers.naijalingo_engine() is None, "no key, no engine"
+
+    monkeypatch.setenv("NAIJALINGO_API_KEY", "nl-test")
+    calls = []
+
+    def fake_post(url, headers, body, timeout):
+        calls.append(body)
+        assert headers == {"X-API-Key": "nl-test"} and "9jalingo" in url
+        if body["input"] == "busy":
+            raise providers.ProviderBusy("limit")
+        return b"ID3audio"
+
+    e = providers.naijalingo_engine(post=fake_post)
+    r = router.Router([e])
+    out = asyncio.run(r.route("tts", {"language": "yor", "text": "Ẹ kú àárọ̀", "role": "guide"}, mode="fast",
+                              deadline_ms=2000))
+    assert out.output["audio"] == b"ID3audio" and out.output["voice"] == "babatunde_yo"
+    assert calls[-1]["language"] == "yo" and calls[-1]["response_format"] == "mp3"
+
+    asyncio.run(r.route("tts", {"language": "hau", "text": "busy"}, mode="fast", deadline_ms=2000))
+    assert not e.breaker.allow(), "plan limit rests the provider at once"
+    assert providers.naijalingo_engine is not None
+    assert "swa" not in e.quality, "only languages 9jaLingo actually speaks"

@@ -28,6 +28,7 @@ DATASETS = {
     "bibletts": ("speech", "review"), "openslr_86": ("speech", "review"), "openslr_32": ("speech", "review"),
     "naijavoices": ("speech", "no"), "voiceafrica": ("speech", "no"), "anv_za": ("speech", "yes"),
     "anv_nigeria": ("speech", "review"), "common_voice": ("speech", "yes"),
+    "9jalingo": ("provider", "yes"),   # external TTS API (Yoruba, Igbo, Hausa, Pidgin); needs NAIJALINGO_API_KEY
 }
 
 
