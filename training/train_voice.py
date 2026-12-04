@@ -68,7 +68,19 @@ def step_loss(model, batch, fixed_spk=None):
     return out.loss + 0.3 * sub_loss, spk
 
 
-def save_checkpoint(accelerator, model, base_path, out_dir, speaker, spk_vec, language, multi=False):
+def lineage_of(voice_dir) -> dict:
+    """Licence lineage of the training data, carried into every checkpoint so serving can apply
+    the data policy (commercial / open / all) and the dashboard's per-voice switches."""
+    for name in ("voice.json", "language_set.json"):
+        p = Path(voice_dir) / name
+        if p.exists():
+            j = json.loads(p.read_text(encoding="utf-8"))
+            return {"commercial": j.get("commercial", "review"), "licence": j.get("licence"),
+                    "source": j.get("source"), "speakers": j.get("speakers")}
+    return {"commercial": "review"}
+
+
+def save_checkpoint(accelerator, model, base_path, out_dir, speaker, spk_vec, language, multi=False, lineage=None):
     out_dir = Path(out_dir)
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -77,7 +89,7 @@ def save_checkpoint(accelerator, model, base_path, out_dir, speaker, spk_vec, la
     if multi:
         # language-adapted *base* model: keeps the speaker encoder so it can clone any native
         # speaker from a reference clip, and serves as --init-model for single-voice fine-tunes
-        cfg["nuru"] = {"language_adapted": language, "saved": time.strftime("%Y-%m-%d %H:%M")}
+        cfg["nuru"] = {"language_adapted": language, "saved": time.strftime("%Y-%m-%d %H:%M"), **(lineage or {})}
         (out_dir / "config.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
         sd = {k: v.detach().to("cpu") for k, v in accelerator.unwrap_model(model).state_dict().items()}
         save_file(sd, str(out_dir / "model.safetensors"))
@@ -87,7 +99,7 @@ def save_checkpoint(accelerator, model, base_path, out_dir, speaker, spk_vec, la
     tc["spk_id"] = {speaker: SPEAKER_SLOT}
     tc["spk_is_dialect"] = {speaker: False}
     cfg["talker_config"] = tc
-    cfg["nuru"] = {"voice": speaker, "language": language, "saved": time.strftime("%Y-%m-%d %H:%M")}
+    cfg["nuru"] = {"voice": speaker, "language": language, "saved": time.strftime("%Y-%m-%d %H:%M"), **(lineage or {})}
     (out_dir / "config.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
     sd = {k: v.detach().to("cpu") for k, v in accelerator.unwrap_model(model).state_dict().items()
           if not k.startswith("speaker_encoder")}
@@ -211,17 +223,17 @@ def main():
                     acc.print(json.dumps(rec))
                     if rec["val_loss"] < best and acc.is_main_process:
                         best = rec["val_loss"]
-                        save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language, a.multi_speaker)
+                        save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language, a.multi_speaker, lineage_of(a.voice_dir))
                 if acc.is_main_process:
                     log.write(json.dumps(rec) + "\n")
                     log.flush()
         if acc.is_main_process:
             vl = evaluate()
             acc.print(json.dumps({"epoch_end": epoch, "val_loss": vl}))
-            save_checkpoint(acc, model, base_path, out / f"epoch-{epoch}", a.speaker_name, spk_vec, language, a.multi_speaker)
+            save_checkpoint(acc, model, base_path, out / f"epoch-{epoch}", a.speaker_name, spk_vec, language, a.multi_speaker, lineage_of(a.voice_dir))
             if vl < best:
                 best = vl
-                save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language, a.multi_speaker)
+                save_checkpoint(acc, model, base_path, out / "best", a.speaker_name, spk_vec, language, a.multi_speaker, lineage_of(a.voice_dir))
 
 
 if __name__ == "__main__":

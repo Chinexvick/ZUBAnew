@@ -35,13 +35,25 @@ _models: dict[str, object] = {}
 _lock = threading.Lock()
 
 
-def voices() -> dict[str, dict]:
+def all_voices() -> dict[str, dict]:
+    """Every installed voice with its licence lineage and whether the switches allow it right now."""
+    from nuru.platform.switches import is_enabled
     out = {}
     for d in sorted(MODELS.glob("*/config.json")):
         cfg = json.loads(d.read_text(encoding="utf-8"))
         meta = cfg.get("nuru", {})
-        out[d.parent.name] = {"voice": d.parent.name, "language": meta.get("language", "unknown")}
+        name = d.parent.name
+        com = meta.get("commercial", "review")
+        srcs = [s for s in [meta.get("source")] if s]
+        on, why = is_enabled(f"voice:{name}", com, srcs)
+        out[name] = {"voice": name, "language": meta.get("language", "unknown"), "commercial": com,
+                     "licence": meta.get("licence"), "source": meta.get("source"), "enabled": on, "why": why}
     return out
+
+
+def voices() -> dict[str, dict]:
+    """Voices the API may use now (switched-off voices are invisible to clients)."""
+    return {k: v for k, v in all_voices().items() if v["enabled"]}
 
 
 def model_for(voice: str):
@@ -70,7 +82,7 @@ class SpeakIn(BaseModel):
 
 @app.get("/v1/nuru/voices")
 def list_voices(_=Depends(auth)):
-    return {"voices": list(voices().values())}
+    return {"voices": [{k: v[k] for k in ("voice", "language")} for v in voices().values()]}
 
 
 @app.post("/v1/nuru/speak")
@@ -96,6 +108,10 @@ def speak(body: SpeakIn, _=Depends(auth)):
 from serve.text_api import router as _text_router  # noqa: E402
 
 app.include_router(_text_router, dependencies=[Depends(auth)])
+
+from serve.admin_api import router as _admin_router  # noqa: E402
+
+app.include_router(_admin_router)
 
 
 @app.get("/healthz")

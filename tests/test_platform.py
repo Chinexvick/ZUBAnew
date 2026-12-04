@@ -289,3 +289,70 @@ def test_reward_ledger_is_immutable(db):
     with pytest.raises(psycopg.Error):
         db.execute("UPDATE trainer.reward_ledger SET amount = 1000000")
     assert db.execute("SELECT balance FROM trainer.balance WHERE trainer_id=%s", (tid,)).fetchone()[0] == 120
+
+
+# ----------------------------------------------------------------------------- dashboard switches
+
+@pytest.fixture
+def switch_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("NURU_SETTINGS", str(tmp_path / "switches.json"))
+    monkeypatch.delenv("NURU_DATA_POLICY", raising=False)
+    return tmp_path
+
+
+def test_switches_turn_restricted_data_back_on(switch_env):
+    from nuru.platform import switches
+    assert switches.is_enabled("hf:naijavoices:yor:yor", "no", ["naijavoices"])[0] is False   # default 'open'
+    switches.update("victory", "testing NaijaVoices for Yoruba adaptation", sources={"naijavoices": True})
+    on, why = switches.is_enabled("hf:naijavoices:yor:yor", "no", ["naijavoices"])
+    assert on and "naijavoices" in why
+    switches.update("victory", "client needs commercial-only", policy="commercial")
+    assert switches.is_enabled("x", "review", ["bibletts"])[0] is False
+    switches.update("victory", "this voice is fine for the demo", items={"voice:yor-bible-1": True})
+    assert switches.is_enabled("voice:yor-bible-1", "review", ["bibletts"])[0] is True      # most specific wins
+    switches.update("victory", "back to policy", items={"voice:yor-bible-1": None})
+    assert switches.is_enabled("voice:yor-bible-1", "review", ["bibletts"])[0] is False
+    assert switches.verify_log() is None
+    with pytest.raises(ValueError):
+        switches.update("victory", "", policy="all")                                          # reason required
+
+
+def test_switch_log_detects_tampering(switch_env):
+    from nuru.platform import switches
+    switches.update("a", "one", policy="all")
+    switches.update("b", "two", policy="open")
+    lp = switches._log_path()
+    lines = lp.read_text().splitlines()
+    lines[0] = lines[0].replace('"one"', '"edited"')
+    lp.write_text("\n".join(lines) + "\n")
+    assert switches.verify_log() == 0
+
+
+def test_plan_follows_dashboard_switches(switch_env):
+    from nuru.platform import switches
+    from nuru.speech.plan import plan
+    assert "hf:naijavoices:yor:yor" not in [p["src"] for p in plan("yor", include_omni=False)]
+    switches.update("victory", "include NaijaVoices", sources={"naijavoices": True})
+    assert "hf:naijavoices:yor:yor" in [p["src"] for p in plan("yor", include_omni=False)]
+    switches.update("victory", "drop BibleTTS for now", sources={"bibletts": False})
+    assert "bibletts:yoruba:yor" not in [p["src"] for p in plan("yor", include_omni=False)]
+
+
+def test_admin_switch_api(switch_env, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from serve.admin_api import router
+    monkeypatch.setenv("NURU_ADMIN_KEYS", "admin-secret-123")
+    app = FastAPI()
+    app.include_router(router)
+    c = TestClient(app)
+    assert c.get("/v1/admin/switches").status_code == 401
+    h = {"Authorization": "Bearer admin-secret-123"}
+    st = c.get("/v1/admin/switches", headers=h).json()
+    nv = next(s for s in st["sources"] if s["name"] == "naijavoices")
+    assert nv["enabled"] is False and nv["licence_class"] == "no"
+    r = c.put("/v1/admin/switches", headers=h, json={"sources": {"naijavoices": True}, "reason": "Yoruba test",
+                                                      "actor": "victory"}).json()
+    assert next(s for s in r["sources"] if s["name"] == "naijavoices")["enabled"] is True
+    log = c.get("/v1/admin/switches/log", headers=h).json()
+    assert log["intact"] and log["entries"][-1]["reason"] == "Yoruba test"

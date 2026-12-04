@@ -16,8 +16,17 @@ LEVELS = {"commercial": {"yes"}, "open": {"yes", "review"}, "all": {"yes", "revi
 DEFAULT = "open"
 
 
+def _dashboard_policy() -> str | None:
+    try:
+        from .platform.switches import load
+        return load().get("policy")
+    except Exception:
+        return None
+
+
 def current(policy: str | None = None) -> str:
-    p = (policy or os.getenv("NURU_DATA_POLICY") or DEFAULT).lower()
+    """Explicit argument > dashboard switch > NURU_DATA_POLICY > default ('open')."""
+    p = (policy or _dashboard_policy() or os.getenv("NURU_DATA_POLICY") or DEFAULT).lower()
     if p not in LEVELS:
         raise ValueError(f"unknown data policy {p!r}; use one of {sorted(LEVELS)}")
     return p

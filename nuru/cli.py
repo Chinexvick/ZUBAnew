@@ -65,10 +65,11 @@ def _src(spec: str, a):
 
 
 def _policy_filter(it, a):
+    from .platform.switches import is_enabled
     pol = policy.current(getattr(a, "policy", None))
     skipped = 0
     for r in it:
-        if policy.allowed(r.get("commercial"), pol):
+        if is_enabled(r.get("id", ""), r.get("commercial"), [r.get("source", "")], policy=getattr(a, "policy", None))[0]:
             yield r
         else:
             skipped += 1

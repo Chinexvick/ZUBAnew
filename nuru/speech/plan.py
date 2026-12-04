@@ -81,9 +81,16 @@ def plan(code: str, commercial_only: bool = False, include_omni: bool = True, po
         if p["src"] not in seen:
             seen.add(p["src"])
             uniq.append(p)
-    from ..policy import allowed
+    from ..platform.switches import is_enabled
     pol = "commercial" if commercial_only else policy
-    return [p for p in uniq if allowed(p["commercial"], pol)]
+    out = []
+    for p in uniq:
+        src_name = p["src"].split(":")[1] if p["src"].startswith("hf:") else p["src"].split(":")[0]
+        on, why = is_enabled(p["src"], p["commercial"], [src_name], policy=pol) if not commercial_only \
+            else (p["commercial"] == "yes", "commercial only")
+        if on:
+            out.append(dict(p, why=why))
+    return out
 
 
 def main(argv=None):

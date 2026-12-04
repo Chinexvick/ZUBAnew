@@ -46,7 +46,9 @@ def _restore_candidates(code: str):
         if not (d.is_dir() and (p / "model.pt").exists() and (p / "meta.json").exists()):
             continue
         cls = "review" if d.name.endswith("-wiki") else "yes"
-        if not allowed(cls):
+        from .platform.switches import is_enabled
+        srcs = ["google/smol"] + (["wikimedia/wikipedia"] if d.name.endswith("-wiki") else [])
+        if not is_enabled(f"{d.name}/{code}", cls, srcs)[0]:
             continue
         try:
             acc = json.loads((p / "metrics.json").read_text())["nuru_restorer"]["word_acc"]
@@ -95,3 +97,16 @@ def detect(text: str, k: int = 3) -> list[dict]:
 def restore(text: str, lang: str) -> str | None:
     r = restorer(lang)
     return r.restore(text) if r else None
+
+
+def reload():
+    """Drop cached models so the next request applies the current switches."""
+    restorer.cache_clear()
+    langid.cache_clear()
+
+
+try:
+    from .platform.switches import on_change as _on_change
+    _on_change(lambda _s: reload())
+except Exception:  # switches are optional in minimal installs
+    pass
