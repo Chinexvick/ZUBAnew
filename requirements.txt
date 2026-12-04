@@ -20,3 +20,6 @@ scikit-learn>=1.4
 httpx
 # GPU recipes (translation / LLM LoRA): pip install peft
 # ASR baseline: pip install omnilingual-asr
+cryptography>=46   # ML-KEM / ML-DSA / HPKE (needs OpenSSL 3.5+)
+argon2-cffi>=23
+psycopg[binary]>=3.2

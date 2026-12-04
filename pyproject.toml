@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 nuru-data = "nuru.cli:main"
 
 [tool.setuptools]
-packages = ["nuru", "nuru.sources", "nuru.lang", "nuru.lang.numbers", "nuru.corpus", "nuru.models"]
+packages = ["nuru", "nuru.sources", "nuru.lang", "nuru.lang.numbers", "nuru.corpus", "nuru.models", "nuru.speech", "nuru.platform"]
 
 [tool.setuptools.package-data]
 "*" = ["*.yaml"]

@@ -1,5 +1,7 @@
 # Nuru Engine — Architecture
 
+> Platform layer (data lineage, five gates, signed releases, router, trust zones, post-quantum crypto): see [platform/ADRs.md](platform/ADRs.md), [platform/THREAT_MODEL.md](platform/THREAT_MODEL.md), [platform/SECURITY_PQ.md](platform/SECURITY_PQ.md) and the brief tracker [platform/BRIEF_COVERAGE.md](platform/BRIEF_COVERAGE.md).
+
 Nuru is Zualingo's AI for real African languages. It is not one model but a set of
 engines that share one **language core**, one **data factory**, one **evaluation lab**
 and one **model registry**, exposed through one API.
