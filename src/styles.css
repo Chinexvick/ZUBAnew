@@ -3338,3 +3338,15 @@ body { font-size: 16px; }
   .dhero__copy { max-width: 450px !important; }
 }
 @media (max-width: 1023px) { #how { margin-top: 24px; } }
+
+/* ===== Nuru poses ===== */
+.nuru-fig--card { height: 64%; width: auto; max-width: 70%; margin-bottom: 15%; object-fit: contain; }
+.nx-sec--tint { background: #f7f8f8; }
+.nx-moods { list-style: none; margin: 0 auto; padding: 0; max-width: 1120px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.nx-mood { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.nx-mood__stage { position: relative; width: 100%; aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 10px; border-radius: 22px; background: #fff; overflow: hidden; isolation: isolate; }
+.nx-mood__stage::before { content: ''; position: absolute; left: 50%; top: 58%; width: 80%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(34, 197, 94, .3) 0%, rgba(34, 197, 94, .1) 45%, transparent 70%); z-index: -1; }
+.nuru-fig--mood { height: 82%; width: auto; max-width: 88%; object-fit: contain; margin-bottom: 6%; transition: transform .4s ease; }
+.nx-mood:hover .nuru-fig--mood { transform: translateY(-6px) rotate(-2deg); }
+.nx-mood .nx-p { font-size: 14px; }
+@media (min-width: 900px) { .nx-moods { grid-template-columns: repeat(4, 1fr); gap: 24px; } }

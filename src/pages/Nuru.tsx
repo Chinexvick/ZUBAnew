@@ -5,11 +5,39 @@ import { useWaitlist } from '../waitlist';
 import { fadeUp, stagger, viewport } from '../lib/motion';
 import { usePageMeta } from '../lib/usePageMeta';
 
-const NURU = { src: '/assets/nuru/nuru-cut.webp', srcSet: '/assets/nuru/nuru-cut-270.webp 270w, /assets/nuru/nuru-cut.webp 540w' };
+type Pose = 'wave' | 'teach' | 'thumbs' | 'think' | 'jump' | 'call' | 'guide' | 'phone' | 'sit';
 
-function Nuru({ className = '', sizes = '(min-width: 1024px) 320px, 60vw' }: { className?: string; sizes?: string }) {
-  return <img className={`nuru-fig ${className}`} {...NURU} sizes={sizes} width={528} height={621} alt="Nuru, the Zualingo AI robot, waving" />;
+const POSES: Record<Pose, { w: number; h: number; alt: string }> = {
+  wave: { w: 528, h: 621, alt: 'Nuru, the Zualingo AI robot, waving' },
+  teach: { w: 494, h: 620, alt: 'Nuru holding a book and teaching' },
+  thumbs: { w: 471, h: 620, alt: 'Nuru giving a thumbs-up' },
+  think: { w: 390, h: 620, alt: 'Nuru thinking with a hand on its chin' },
+  jump: { w: 572, h: 620, alt: 'Nuru jumping for joy' },
+  call: { w: 479, h: 620, alt: 'Nuru wearing a headset and answering a call' },
+  guide: { w: 378, h: 620, alt: 'Nuru reading a travel map like a guide' },
+  phone: { w: 474, h: 620, alt: 'Nuru showing a phone screen' },
+  sit: { w: 500, h: 620, alt: 'Nuru sitting cross-legged and waving' },
+};
+
+function src(pose: Pose) {
+  if (pose === 'wave') return { src: '/assets/nuru/nuru-cut.webp', srcSet: '/assets/nuru/nuru-cut-270.webp 270w, /assets/nuru/nuru-cut.webp 540w' };
+  return { src: `/assets/nuru/pose-${pose}.webp`, srcSet: `/assets/nuru/pose-${pose}-300.webp 240w, /assets/nuru/pose-${pose}.webp 480w` };
 }
+
+function Nuru({ pose = 'wave', className = '', sizes = '(min-width: 1024px) 320px, 60vw', lazy = true }: { pose?: Pose; className?: string; sizes?: string; lazy?: boolean }) {
+  const p = POSES[pose];
+  return (
+    <img className={`nuru-fig ${className}`} {...src(pose)} sizes={sizes} width={p.w} height={p.h} alt={p.alt}
+      loading={lazy ? 'lazy' : undefined} decoding="async" />
+  );
+}
+
+const moods: { pose: Pose; title: string; text: string }[] = [
+  { pose: 'jump', title: 'Celebrates with you', text: 'Every new word and every streak.' },
+  { pose: 'sit', title: 'Here any time', text: 'Morning, midnight, on the bus.' },
+  { pose: 'call', title: 'Picks up the phone', text: 'Voice calls in your language.' },
+  { pose: 'thumbs', title: 'Always encouraging', text: 'Mistakes are how we learn.' },
+];
 
 function Chip({ children, className = '' }: { children: string; className?: string }) {
   return (
@@ -32,10 +60,10 @@ function Prompt({ text }: { text: string }) {
   );
 }
 
-const jobs = [
-  { title: 'I teach', text: 'Any African language, out loud. I listen to you speak, correct you kindly and build every lesson around you.', chip: 'Yoruba lesson ready', prompt: 'Teach me to greet my grandma in Yoruba', fig: 'full' },
-  { title: 'I translate', text: 'Meaning, not just words. Proverbs, respect forms and humour arrive the way they were meant.', chip: 'Swahili proverb translated', prompt: 'What does “Haraka haraka haina baraka” mean?', fig: 'mid' },
-  { title: 'I guide', text: 'Where to eat, what to wear and how to greet your host. I know the places behind every language.', chip: 'Lagos trip planned', prompt: 'Plan 3 days in Lagos for me', fig: 'full' },
+const jobs: { title: string; text: string; chip: string; prompt: string; pose: Pose }[] = [
+  { title: 'I teach', text: 'Any African language, out loud. I listen to you speak, correct you kindly and build every lesson around you.', chip: 'Yoruba lesson ready', prompt: 'Teach me to greet my grandma in Yoruba', pose: 'teach' },
+  { title: 'I translate', text: 'Meaning, not just words. Proverbs, respect forms and humour arrive the way they were meant.', chip: 'Swahili proverb translated', prompt: 'What does “Haraka haraka haina baraka” mean?', pose: 'phone' },
+  { title: 'I guide', text: 'Where to eat, what to wear and how to greet your host. I know the places behind every language.', chip: 'Lagos trip planned', prompt: 'Plan 3 days in Lagos for me', pose: 'guide' },
 ];
 
 const prompts = [
@@ -83,7 +111,7 @@ export default function NuruPage() {
 
           <motion.div className="nx-stage nx-stage--hero" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15 }}>
             <span className="nx-bubble">“How do I greet my grandma in Igbo?”</span>
-            <Nuru className="nuru-fig--hero" sizes="(min-width: 1024px) 340px, 62vw" />
+            <Nuru className="nuru-fig--hero" sizes="(min-width: 1024px) 340px, 62vw" lazy={false} />
             <Chip className="nchip--a">Igbo lesson ready</Chip>
             <Chip className="nchip--b">Spoken out loud</Chip>
             <Chip className="nchip--c">Kedu, nne m!</Chip>
@@ -112,7 +140,7 @@ export default function NuruPage() {
           {jobs.map((j) => (
             <motion.li key={j.title} className="nx-job" variants={fadeUp}>
               <div className="nx-stage nx-stage--card">
-                <Nuru className={`nuru-fig--${j.fig}`} sizes="(min-width: 1024px) 220px, 50vw" />
+                <Nuru pose={j.pose} className="nuru-fig--card" sizes="(min-width: 1024px) 220px, 50vw" />
                 <Chip className="nchip--top">{j.chip}</Chip>
                 <Prompt text={j.prompt} />
               </div>
@@ -141,7 +169,7 @@ export default function NuruPage() {
           <span className="nx-tag nx-tag--1">Learn</span>
           <span className="nx-tag nx-tag--2">Explore</span>
           <span className="nx-tag nx-tag--3">Connect</span>
-          <Nuru className="nuru-fig--app" sizes="(min-width: 1024px) 260px, 40vw" />
+          <Nuru pose="thumbs" className="nuru-fig--app" sizes="(min-width: 1024px) 260px, 40vw" />
           <Chip className="nchip--app">Helping across the app</Chip>
         </motion.div>
         <div className="nx-center">
@@ -157,7 +185,7 @@ export default function NuruPage() {
           <h2 className="nx-h2">Things you can tell me.</h2>
         </div>
         <div className="nx-tell">
-          <Nuru className="nuru-fig--tell" sizes="(min-width: 1024px) 200px, 40vw" />
+          <Nuru pose="think" className="nuru-fig--tell" sizes="(min-width: 1024px) 200px, 40vw" />
           <div className="nx-tell__box" aria-label="Example requests for Nuru">
             <ul className="nx-tell__list">
               {[...prompts, ...prompts].map((p, i) => (
@@ -170,12 +198,31 @@ export default function NuruPage() {
         </div>
       </section>
 
+      {/* Moods */}
+      <section className="nx-sec nx-sec--tint">
+        <div className="nx-head">
+          <h2 className="nx-h2">A friend in every mood.</h2>
+          <p className="nx-sub">Patient, cheerful and always on your side.</p>
+        </div>
+        <motion.ul className="nx-moods" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={viewport}>
+          {moods.map((m) => (
+            <motion.li key={m.pose} className="nx-mood" variants={fadeUp}>
+              <div className="nx-mood__stage">
+                <Nuru pose={m.pose} className="nuru-fig--mood" sizes="(min-width: 1024px) 200px, 40vw" />
+              </div>
+              <h3 className="nx-h3">{m.title}</h3>
+              <p className="nx-p">{m.text}</p>
+            </motion.li>
+          ))}
+        </motion.ul>
+      </section>
+
       {/* Quote */}
       <section className="nx-quote">
         <blockquote>
           <p>“Ẹ káàbọ̀. Karibu. Sannu da zuwa. Wherever you’re from, welcome home.”</p>
           <footer>
-            <img src="/assets/nuru/nuru-cut-270.webp" alt="" width={36} height={36} /> <strong>Nuru</strong> · speaks 500+ African languages
+            <img src="/assets/nuru/pose-jump-300.webp" alt="" width={36} height={36} /> <strong>Nuru</strong> · speaks 500+ African languages
           </footer>
         </blockquote>
       </section>

@@ -30,119 +30,12 @@ const useCases = [
   { icon: 'store', title: 'E-commerce & delivery', text: 'Product search, order updates and delivery calls that work in the languages people shop in.' },
 ] as const;
 
-export const apiPlans = [
-  {
-    name: 'Monthly',
-    price: '$35',
-    per: '/month',
-    credits: '40K ZUBA credits / month',
-    features: ['Nuru chat in 500+ African languages', 'Natural African voices and speech recognition', 'Translation and learning content', 'Email support'],
-    cta: 'join' as const,
-  },
-  {
-    name: 'Yearly',
-    price: '$199',
-    per: '/year',
-    credits: '600K ZUBA credits / year',
-    features: ['Everything in Monthly', '50K credits a month, used any time in the year', 'Early access to new voices and languages', 'Priority support'],
-    cta: 'join' as const,
-    featured: true,
-  },
-  {
-    name: 'Enterprise',
-    price: 'Custom',
-    per: '',
-    credits: 'Custom credit allowance',
-    features: ['Custom access, volumes and limits', 'Custom voices and fine-tuning', 'Dedicated support and onboarding', 'Contracts and invoicing'],
-    cta: 'contact' as const,
-  },
-];
-
-const creditCosts = [
-  ['Chat message (text in, text out)', '1 credit'],
-  ['Translation, per 100 words', '2 credits'],
-  ['Speech to text, per minute', '10 credits'],
-  ['Text to speech, per minute of audio', '20 credits'],
-  ['Live voice agent call, per minute', '40 credits'],
-];
-
-function CreditTable() {
-  return (
-    <div className="credits">
-      <div className="credits__head">
-        <h3>How ZUBA credits work</h3>
-        <p>
-          Every plan comes with ZUBA credits. Each request uses a few credits depending on what it does. Credits refresh with
-          your plan, and you can top up any time with credit packs from 10K credits. Plans have no unlimited usage, so your
-          costs always stay predictable.
-        </p>
-      </div>
-      <table className="credits__table">
-        <thead>
-          <tr>
-            <th scope="col">Request</th>
-            <th scope="col">Credits</th>
-          </tr>
-        </thead>
-        <tbody>
-          {creditCosts.map(([k, v]) => (
-            <tr key={k}>
-              <td>{k}</td>
-              <td>{v}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 const faqs = [
-  { q: 'What are ZUBA credits?', a: 'ZUBA credits are how usage of the Nuru API is measured. Each plan includes a set number of credits, each request uses a few of them, and you can buy top-up packs whenever you need more.' },
-  { q: 'What happens if I run out of credits?', a: 'Requests pause until your credits refresh or you add a top-up pack. We email you when you have used 80% of your credits, so you are never surprised.' },
   { q: 'When will the Nuru API be available?', a: 'The API is coming soon. Join the API waitlist and we will email you as soon as access opens, before the public launch.' },
   { q: 'Which languages does Nuru support?', a: 'Nuru understands and speaks over 500 African languages, from widely spoken languages like Swahili, Hausa, Yoruba, Amharic and Zulu to many smaller languages.' },
-  { q: 'Can I get a custom voice or higher limits?', a: 'Yes. Enterprise plans include custom voices, fine-tuning, higher volumes and dedicated support. Contact our team to discuss what you need.' },
-  { q: 'How do I pay?', a: 'Monthly and yearly plans will be billed by card. Enterprise customers can pay by invoice.' },
+  { q: 'Can I get a custom voice or higher limits?', a: 'Yes. We work with teams on custom voices, fine-tuning and higher volumes. Contact our team to tell us what you need.' },
+  { q: 'How do I get access?', a: 'Join the API waitlist. Early access opens to waitlist members first, and our team will be in touch with everything you need to get started.' },
 ];
-
-export function ApiPlans() {
-  return (
-    <motion.div className="apiplans" variants={stagger(0.12)} initial="hidden" whileInView="show" viewport={viewport}>
-      {apiPlans.map((p) => (
-        <motion.article key={p.name} className={`apiplan ${p.featured ? 'apiplan--featured' : ''}`} variants={fadeUp}>
-          <div className="apiplan__top">
-            <h3>{p.name}</h3>
-            {p.featured && <span className="apiplan__tag">Best value</span>}
-          </div>
-          <p className="apiplan__price">
-            {p.price}
-            {p.per && <span>{p.per}</span>}
-          </p>
-          <p className="apiplan__credits">
-            <Icon name="spark" size={16} /> {p.credits}
-          </p>
-          <ul>
-            {p.features.map((f) => (
-              <li key={f}>
-                <Icon name="check" size={16} /> {f}
-              </li>
-            ))}
-          </ul>
-          {p.cta === 'contact' ? (
-            <Link to="/contact?topic=api" className="btn btn--outline apiplan__btn">
-              Contact our team
-            </Link>
-          ) : (
-            <JoinButton source={`api-${p.name.toLowerCase()}`} className="btn btn--green apiplan__btn">
-              Join the API waitlist
-            </JoinButton>
-          )}
-        </motion.article>
-      ))}
-    </motion.div>
-  );
-}
 
 export default function Developers() {
   usePageMeta();
@@ -225,11 +118,6 @@ export default function Developers() {
 
       <Section eyebrow="USE CASES" title="What you can build with Nuru">
         <FeatureGrid items={[...useCases]} cols={3} />
-      </Section>
-
-      <Section eyebrow="PRICING" title="Simple plans for every team">
-        <ApiPlans />
-        <CreditTable />
       </Section>
 
       <Section eyebrow="QUESTIONS" title="Nuru API FAQ">
