@@ -14,9 +14,15 @@ import * as gc from '../lib/groupchat.js';
 import * as zl from '../lib/zua.js';
 import * as tv from '../lib/travel.js';
 import * as ex from '../lib/explore.js';
+import * as bl from '../lib/bills.js';
 
 const routes = {
   'GET /zl/home': zl.home,
+  'GET /zl/bills': bl.list,
+  'GET /zl/bills/billers': bl.billers,
+  'GET /zl/bills/items': bl.items,
+  'POST /zl/bills/validate': bl.validate,
+  'POST /zl/bills/quote': bl.quote,
   'GET /zl/explore': ex.exploreHome,
   'GET /zl/list': ex.exploreList,
   'GET /zl/item': ex.exploreItem,
