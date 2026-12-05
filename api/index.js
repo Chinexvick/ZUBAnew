@@ -15,6 +15,7 @@ import * as zl from '../lib/zua.js';
 import * as tv from '../lib/travel.js';
 import * as ex from '../lib/explore.js';
 import * as bl from '../lib/bills.js';
+import * as lc from '../lib/locals.js';
 
 const routes = {
   'GET /zl/home': zl.home,
@@ -23,6 +24,13 @@ const routes = {
   'GET /zl/bills/items': bl.items,
   'POST /zl/bills/validate': bl.validate,
   'POST /zl/bills/quote': bl.quote,
+  'POST /zl/locals/opt': lc.opt,
+  'GET /zl/locals/me': lc.me,
+  'POST /zl/wish': lc.wish,
+  'GET /zl/locals/people': lc.people,
+  'POST /zl/locals/ask': lc.ask,
+  'POST /zl/locals/answer': lc.answer,
+  'GET /zl/locals/inbox': lc.inbox,
   'GET /zl/explore': ex.exploreHome,
   'GET /zl/list': ex.exploreList,
   'GET /zl/item': ex.exploreItem,
