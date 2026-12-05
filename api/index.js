@@ -58,6 +58,7 @@ const routes = {
   'GET /zl/nuru/voices': zl.nuruVoices,
   'POST /zl/nuru': zl.nuru,
   'POST /zl/nuru/preview': zl.nuruPreview,
+  'POST /zl/nuru/say': zl.nuruSay,
   'POST /zl/travel/flights': tv.flights,
   'POST /zl/travel/hotels': tv.hotels,
   'POST /zl/travel/hold': tv.hold,
