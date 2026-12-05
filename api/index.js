@@ -31,6 +31,7 @@ const routes = {
   'POST /zl/locals/ask': lc.ask,
   'POST /zl/locals/answer': lc.answer,
   'GET /zl/locals/inbox': lc.inbox,
+  'POST /zl/waitlist': lc.waitlist,
   'GET /zl/explore': ex.exploreHome,
   'GET /zl/list': ex.exploreList,
   'GET /zl/item': ex.exploreItem,
