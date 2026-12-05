@@ -7,6 +7,7 @@ import pg from 'pg';
 import { useDb } from '../lib/db.js';
 import { useMailer } from '../lib/mail.js';
 import { useZuaFetch } from '../lib/zua.js';
+import { useTravelProvider } from '../lib/travel.js';
 import handler from '../api/index.js';
 
 process.env.JWT_SECRET = 'j'.repeat(48);
@@ -55,21 +56,23 @@ const fake = async (url, opt = {}) => {
     assert.equal(dec(c.encrypted_card_number, c.nonce), '5531886652142950', 'card is encrypted the Flutterwave way');
     assert.equal(dec(c.encrypted_cvv, c.nonce), '564');
     assert.ok(!opt.body.includes('5531886652142950'), 'raw card number never sent');
-    charges.c1 = { id: 'chg_1', status: 'pending', amount: b.amount, currency: b.currency, reference: b.reference, next_action: { type: 'requires_pin' } };
+    charges.n = (charges.n || 0) + 1;
+    charges.c1 = { id: `chg_${charges.n}`, status: 'pending', amount: b.amount, currency: b.currency, reference: b.reference, next_action: { type: 'requires_pin' } };
     return json({ status: 'success', data: charges.c1 });
   }
-  if (u.includes('/charges/chg_1') && opt.method === 'PUT') {
+  if (/\/charges\/chg_/.test(u) && opt.method === 'PUT') {
     const b = JSON.parse(opt.body);
     assert.equal(dec(b.authorization.pin.encrypted_pin, b.authorization.pin.nonce), '3310');
     charges.c1 = { ...charges.c1, status: 'pending', next_action: { type: 'requires_otp' } };
     return json({ data: charges.c1 });
   }
-  if (u.includes('/charges/chg_1')) return json({ data: charges.c1 });
+  if (/\/charges\/chg_/.test(u)) return json({ data: charges.c1 });
   if (u.includes('generativelanguage')) {
     const body = JSON.parse(opt.body);
     if (body.generationConfig?.responseModalities) return json({}, 503);
     const sys = body.systemInstruction?.parts?.[0]?.text || '';
     if (sys.includes('captions')) return geminiJson({ items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => ({ n, title: 'Market day', caption: 'A busy market.', history: 'Markets are old.', country: 'Nigeria' })) });
+    if (sys.includes('TRAVEL MODE')) return geminiJson({ reply: 'Lagos to Nairobi on 2027-01-15, just you? 😍', emotion: 'excited', suggestions: ['Yes!'], trip: { kind: 'flight', from: 'Lagos', fromCode: 'LOS', to: 'Nairobi', toCode: 'NBO', depart: '2027-01-15', adults: 1, junk: 'x' }, ready: true });
     if (sys.includes('You are Nuru')) {
       assert.match(sys, /Victoria Falls/, 'Nuru gets real place notes');
       return geminiJson({ reply: 'Victoria Falls is called Mosi-oa-Tunya, the smoke that thunders!', emotion: 'excited', suggestions: ['How do I get there?'] });
@@ -210,4 +213,45 @@ test('Nuru answers with real place notes, an emotion and suggestions', async () 
   assert.equal(r.suggestions.length, 1);
   const s = await call('POST', '/zl/nuru', { text: 'Tell me about Victoria Falls', voice: 'wanjiru', speak: true }, A);
   assert.equal(s.audio, null, 'text still arrives when voices are busy');
+});
+
+test('travel: Nuru gathers the trip, search waits for the provider, then book, pay, email, track', async () => {
+  const t = await call('POST', '/zl/nuru', { text: 'I want to fly to Nairobi', voice: 'amara', travel: true, trip: {} }, A);
+  assert.equal(t.ready, true);
+  assert.equal(t.trip.toCode, 'NBO');
+  assert.equal(t.trip.junk, undefined);
+  const trip = { ...t.trip, depart: new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10) };
+  const nr = await call('POST', '/zl/travel/flights', { trip }, A);
+  assert.equal(nr.ready, false, 'no provider yet: no fake flights');
+  assert.equal((await call('GET', '/zl/trips', null, A)).saved.length, 1);
+  assert.equal((await call('POST', '/zl/travel/flights', { trip: { ...trip, depart: '2001-01-01' } }, A)).http, 400);
+  process.env.TRAVEL_API_KEY = 'x';
+  let booked = 0;
+  useTravelProvider({
+    searchFlights: async () => [{ id: 'o1', airline: 'Kenya Airways', flightNo: 'KQ533', depart: trip.depart + 'T08:10', arrive: trip.depart + 'T14:20', price: 412, currency: 'USD' }],
+    quote: async () => ({ price: 412, currency: 'USD' }),
+    book: async () => { booked++; return { pnr: 'ABC123' }; },
+    status: async () => ({ status: 'delayed', departEst: '09:30' }),
+  });
+  const r = await call('POST', '/zl/travel/flights', { trip }, A);
+  assert.equal(r.offers[0].flightNo, 'KQ533');
+  assert.equal((await call('POST', '/zl/travel/hold', { set: r.set, offer: 'o1', travellers: [], phone: '+2348012345678' }, A)).http, 400);
+  const h = await call('POST', '/zl/travel/hold', { set: r.set, offer: 'o1', travellers: [{ first: 'Ama', last: 'Tester', dob: '1995-04-02', gender: 'f' }], phone: '+2348012345678' }, A);
+  assert.equal(h.amount, 412);
+  assert.equal((await call('POST', '/zl/travel/hold', { set: r.set, offer: 'o1', travellers: [{ first: 'X', last: 'Y', dob: '1995-04-02' }], phone: '+2348012345678' }, B)).http, 410, "others can't use your results");
+  const c = await call('POST', '/zl/pay/card', { booking: h.ref, number: '5531886652142950', month: '09', year: '32', cvv: '564' }, A);
+  charges.c1 = { ...charges.c1, status: 'succeeded', amount: 412 };
+  const v = await call('POST', '/zl/pay/verify', { charge: c.charge }, A);
+  assert.equal(v.booking, h.ref);
+  await call('POST', '/zl/pay/verify', { charge: c.charge }, A);
+  assert.equal(booked, 1, 'booked exactly once');
+  const mail = mails.at(-1);
+  assert.match(mail.subject, /ABC123/);
+  assert.match(mail.html, /Kenya Airways/);
+  const tr = await call('GET', `/zl/trip?ref=${h.ref}`, null, A);
+  assert.equal(tr.booking.status, 'confirmed');
+  assert.equal(tr.booking.live.status, 'delayed');
+  const notes = await call('GET', '/notifications', null, A);
+  assert.ok(notes.notifications.some((n) => /delayed/.test(n.text)), 'Nuru tells them about the delay');
+  delete process.env.TRAVEL_API_KEY;
 });

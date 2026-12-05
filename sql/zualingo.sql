@@ -14,3 +14,9 @@ create table if not exists zl_gifts (id bigserial primary key, post_id bigint no
 create index if not exists zl_gifts_p on zl_gifts (post_id);
 create table if not exists zl_kyc (user_id bigint primary key references users(id) on delete cascade, ref text not null unique, status text not null, updated_at timestamptz not null default now());
 create table if not exists zl_payments (reference text primary key, charge_id text unique, user_id bigint not null references users(id) on delete cascade, for_user_id bigint not null references users(id) on delete cascade, plan text not null, usd numeric not null, status text not null, created_at timestamptz not null default now(), paid_at timestamptz);
+alter table zl_payments add column if not exists currency text not null default 'USD';
+alter table zl_payments add column if not exists booking_ref text;
+create table if not exists zl_trip_requests (id bigserial primary key, user_id bigint not null references users(id) on delete cascade, trip jsonb not null, done boolean not null default false, created_at timestamptz not null default now());
+create table if not exists zl_offer_sets (id uuid primary key, user_id bigint not null references users(id) on delete cascade, kind text not null, trip jsonb not null, offers jsonb not null, created_at timestamptz not null default now());
+create table if not exists zl_bookings (ref text primary key, user_id bigint not null references users(id) on delete cascade, kind text not null, trip jsonb not null, offer jsonb not null, travellers jsonb not null, phone text not null, amount numeric not null, currency text not null, status text not null, pnr text, details jsonb, live jsonb, created_at timestamptz not null default now());
+create index if not exists zl_bookings_u on zl_bookings (user_id, created_at desc);

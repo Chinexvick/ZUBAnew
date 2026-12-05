@@ -12,6 +12,7 @@ import * as gifs from '../lib/gifs.js';
 import * as food from '../lib/food.js';
 import * as gc from '../lib/groupchat.js';
 import * as zl from '../lib/zua.js';
+import * as tv from '../lib/travel.js';
 
 const routes = {
   'GET /zl/home': zl.home,
@@ -36,6 +37,11 @@ const routes = {
   'GET /zl/nuru/voices': zl.nuruVoices,
   'POST /zl/nuru': zl.nuru,
   'POST /zl/nuru/preview': zl.nuruPreview,
+  'POST /zl/travel/flights': tv.flights,
+  'POST /zl/travel/hotels': tv.hotels,
+  'POST /zl/travel/hold': tv.hold,
+  'GET /zl/trips': tv.trips,
+  'GET /zl/trip': tv.trip,
   'POST /auth/signup': h.signup,
   'POST /auth/verify': h.verifyEmail,
   'POST /auth/resend': h.resendCode,
