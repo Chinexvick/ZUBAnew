@@ -1,0 +1,562 @@
+[
+{
+"id": "jollof-rice",
+"name": "Jollof rice",
+"country": "Nigeria",
+"people": "Yoruba and Wolof roots",
+"kind": "Rice"
+},
+{
+"id": "egusi-soup",
+"name": "Egusi soup",
+"country": "Nigeria",
+"people": "Igbo and Yoruba",
+"kind": "Soup"
+},
+{
+"id": "pounded-yam",
+"name": "Pounded yam",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Swallow"
+},
+{
+"id": "suya",
+"name": "Suya",
+"country": "Nigeria",
+"people": "Hausa",
+"kind": "Grill"
+},
+{
+"id": "moi-moi",
+"name": "Moi moi",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Steamed"
+},
+{
+"id": "akara",
+"name": "Akara",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Snack"
+},
+{
+"id": "ofada-rice",
+"name": "Ofada rice and stew",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Rice"
+},
+{
+"id": "efo-riro",
+"name": "Efo riro",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Soup"
+},
+{
+"id": "ogbono-soup",
+"name": "Ogbono soup",
+"country": "Nigeria",
+"people": "Igbo",
+"kind": "Soup"
+},
+{
+"id": "edikang-ikong",
+"name": "Edikang ikong",
+"country": "Nigeria",
+"people": "Efik and Ibibio",
+"kind": "Soup"
+},
+{
+"id": "afang-soup",
+"name": "Afang soup",
+"country": "Nigeria",
+"people": "Efik and Ibibio",
+"kind": "Soup"
+},
+{
+"id": "banga-soup",
+"name": "Banga soup",
+"country": "Nigeria",
+"people": "Urhobo and Itsekiri",
+"kind": "Soup"
+},
+{
+"id": "amala-ewedu",
+"name": "Amala and ewedu",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Swallow"
+},
+{
+"id": "nigerian-pepper-soup",
+"name": "Pepper soup",
+"country": "Nigeria",
+"people": "Niger Delta peoples",
+"kind": "Soup"
+},
+{
+"id": "jollof-ghana",
+"name": "Ghana jollof",
+"country": "Ghana",
+"people": "Akan and Ga",
+"kind": "Rice"
+},
+{
+"id": "fufu-light-soup",
+"name": "Fufu and light soup",
+"country": "Ghana",
+"people": "Akan",
+"kind": "Swallow"
+},
+{
+"id": "banku-tilapia",
+"name": "Banku and tilapia",
+"country": "Ghana",
+"people": "Ewe and Ga",
+"kind": "Swallow"
+},
+{
+"id": "waakye",
+"name": "Waakye",
+"country": "Ghana",
+"people": "Hausa and Dagomba",
+"kind": "Rice"
+},
+{
+"id": "kelewele",
+"name": "Kelewele",
+"country": "Ghana",
+"people": "Akan",
+"kind": "Snack"
+},
+{
+"id": "red-red",
+"name": "Red red",
+"country": "Ghana",
+"people": "Ewe and Akan",
+"kind": "Stew"
+},
+{
+"id": "kenkey",
+"name": "Kenkey",
+"country": "Ghana",
+"people": "Ga",
+"kind": "Swallow"
+},
+{
+"id": "thieboudienne",
+"name": "Thieboudienne",
+"country": "Senegal",
+"people": "Wolof",
+"kind": "Rice"
+},
+{
+"id": "yassa",
+"name": "Chicken yassa",
+"country": "Senegal",
+"people": "Wolof and Diola",
+"kind": "Stew"
+},
+{
+"id": "mafe",
+"name": "Mafé",
+"country": "Mali",
+"people": "Bambara and Wolof",
+"kind": "Stew"
+},
+{
+"id": "attieke",
+"name": "Attiéké with fish",
+"country": "Ivory Coast",
+"people": "Ebrié and Ahizi",
+"kind": "Staple"
+},
+{
+"id": "kedjenou",
+"name": "Kedjenou",
+"country": "Ivory Coast",
+"people": "Baoulé",
+"kind": "Stew"
+},
+{
+"id": "to-burkina",
+"name": "Tô with sauce",
+"country": "Burkina Faso",
+"people": "Mossi",
+"kind": "Swallow"
+},
+{
+"id": "ndole",
+"name": "Ndolé",
+"country": "Cameroon",
+"people": "Duala",
+"kind": "Stew"
+},
+{
+"id": "poulet-dg",
+"name": "Poulet DG",
+"country": "Cameroon",
+"people": "Bamileke",
+"kind": "Stew"
+},
+{
+"id": "achu-soup",
+"name": "Achu soup",
+"country": "Cameroon",
+"people": "Bamenda grassfields",
+"kind": "Soup"
+},
+{
+"id": "eru",
+"name": "Eru and waterleaf",
+"country": "Cameroon",
+"people": "Bayangi and Bakweri",
+"kind": "Soup"
+},
+{
+"id": "moambe",
+"name": "Poulet moambe",
+"country": "DR Congo",
+"people": "Kongo",
+"kind": "Stew"
+},
+{
+"id": "saka-saka",
+"name": "Saka saka",
+"country": "DR Congo",
+"people": "Kongo",
+"kind": "Greens"
+},
+{
+"id": "ugali-sukuma",
+"name": "Ugali and sukuma wiki",
+"country": "Kenya",
+"people": "Kikuyu and Luhya",
+"kind": "Staple"
+},
+{
+"id": "nyama-choma",
+"name": "Nyama choma",
+"country": "Kenya",
+"people": "Kikuyu and Maasai",
+"kind": "Grill"
+},
+{
+"id": "pilau",
+"name": "Swahili pilau",
+"country": "Kenya",
+"people": "Swahili",
+"kind": "Rice"
+},
+{
+"id": "githeri",
+"name": "Githeri",
+"country": "Kenya",
+"people": "Kikuyu",
+"kind": "Stew"
+},
+{
+"id": "mandazi",
+"name": "Mandazi",
+"country": "Kenya",
+"people": "Swahili",
+"kind": "Snack"
+},
+{
+"id": "chapati",
+"name": "Chapati",
+"country": "Kenya",
+"people": "Swahili",
+"kind": "Bread"
+},
+{
+"id": "injera-doro-wat",
+"name": "Injera and doro wat",
+"country": "Ethiopia",
+"people": "Amhara",
+"kind": "Stew"
+},
+{
+"id": "kitfo",
+"name": "Kitfo",
+"country": "Ethiopia",
+"people": "Gurage",
+"kind": "Meat"
+},
+{
+"id": "shiro",
+"name": "Shiro wat",
+"country": "Ethiopia",
+"people": "Tigray and Amhara",
+"kind": "Stew"
+},
+{
+"id": "tibs",
+"name": "Tibs",
+"country": "Ethiopia",
+"people": "Amhara and Oromo",
+"kind": "Grill"
+},
+{
+"id": "rolex-uganda",
+"name": "Uganda rolex",
+"country": "Uganda",
+"people": "Ugandan street food",
+"kind": "Street food"
+},
+{
+"id": "matoke",
+"name": "Matoke",
+"country": "Uganda",
+"people": "Baganda",
+"kind": "Staple"
+},
+{
+"id": "luwombo",
+"name": "Luwombo",
+"country": "Uganda",
+"people": "Baganda",
+"kind": "Steamed"
+},
+{
+"id": "urojo",
+"name": "Zanzibar urojo",
+"country": "Tanzania",
+"people": "Swahili",
+"kind": "Soup"
+},
+{
+"id": "isombe",
+"name": "Isombe",
+"country": "Rwanda",
+"people": "Banyarwanda",
+"kind": "Greens"
+},
+{
+"id": "bobotie",
+"name": "Bobotie",
+"country": "South Africa",
+"people": "Cape Malay",
+"kind": "Baked"
+},
+{
+"id": "braai",
+"name": "South African braai",
+"country": "South Africa",
+"people": "Khoikhoi and Afrikaner",
+"kind": "Grill"
+},
+{
+"id": "bunny-chow",
+"name": "Bunny chow",
+"country": "South Africa",
+"people": "Durban Indian community",
+"kind": "Street food"
+},
+{
+"id": "pap-chakalaka",
+"name": "Pap and chakalaka",
+"country": "South Africa",
+"people": "Zulu and Sotho",
+"kind": "Staple"
+},
+{
+"id": "umngqusho",
+"name": "Umngqusho",
+"country": "South Africa",
+"people": "Xhosa",
+"kind": "Stew"
+},
+{
+"id": "potjiekos",
+"name": "Potjiekos",
+"country": "South Africa",
+"people": "Afrikaner",
+"kind": "Stew"
+},
+{
+"id": "malva-pudding",
+"name": "Malva pudding",
+"country": "South Africa",
+"people": "Cape Dutch",
+"kind": "Dessert"
+},
+{
+"id": "sadza-nyama",
+"name": "Sadza and nyama",
+"country": "Zimbabwe",
+"people": "Shona",
+"kind": "Staple"
+},
+{
+"id": "nshima",
+"name": "Nshima with kapenta",
+"country": "Zambia",
+"people": "Bemba",
+"kind": "Staple"
+},
+{
+"id": "seswaa",
+"name": "Seswaa",
+"country": "Botswana",
+"people": "Tswana",
+"kind": "Meat"
+},
+{
+"id": "piri-piri-chicken",
+"name": "Piri-piri chicken",
+"country": "Mozambique",
+"people": "Makua and Portuguese",
+"kind": "Grill"
+},
+{
+"id": "matapa",
+"name": "Matapa",
+"country": "Mozambique",
+"people": "Makua",
+"kind": "Greens"
+},
+{
+"id": "muamba-galinha",
+"name": "Muamba de galinha",
+"country": "Angola",
+"people": "Mbundu",
+"kind": "Stew"
+},
+{
+"id": "funge",
+"name": "Funge",
+"country": "Angola",
+"people": "Mbundu and Kongo",
+"kind": "Staple"
+},
+{
+"id": "tagine",
+"name": "Moroccan tagine",
+"country": "Morocco",
+"people": "Amazigh",
+"kind": "Stew"
+},
+{
+"id": "couscous",
+"name": "Couscous",
+"country": "Morocco",
+"people": "Amazigh",
+"kind": "Staple"
+},
+{
+"id": "pastilla",
+"name": "Pastilla",
+"country": "Morocco",
+"people": "Andalusi Moroccan",
+"kind": "Baked"
+},
+{
+"id": "harira",
+"name": "Harira",
+"country": "Morocco",
+"people": "Moroccan",
+"kind": "Soup"
+},
+{
+"id": "koshari",
+"name": "Koshari",
+"country": "Egypt",
+"people": "Egyptian",
+"kind": "Street food"
+},
+{
+"id": "ful-medames",
+"name": "Ful medames",
+"country": "Egypt",
+"people": "Egyptian",
+"kind": "Breakfast"
+},
+{
+"id": "molokhia",
+"name": "Molokhia",
+"country": "Egypt",
+"people": "Egyptian",
+"kind": "Soup"
+},
+{
+"id": "shakshuka",
+"name": "Shakshuka",
+"country": "Tunisia",
+"people": "Maghreb",
+"kind": "Breakfast"
+},
+{
+"id": "brik",
+"name": "Brik",
+"country": "Tunisia",
+"people": "Tunisian",
+"kind": "Snack"
+},
+{
+"id": "lablabi",
+"name": "Lablabi",
+"country": "Tunisia",
+"people": "Tunisian",
+"kind": "Soup"
+},
+{
+"id": "canjeero",
+"name": "Canjeero",
+"country": "Somalia",
+"people": "Somali",
+"kind": "Bread"
+},
+{
+"id": "bariis-iyo-hilib",
+"name": "Bariis iyo hilib",
+"country": "Somalia",
+"people": "Somali",
+"kind": "Rice"
+},
+{
+"id": "chin-chin",
+"name": "Chin chin",
+"country": "Nigeria",
+"people": "Yoruba and Hausa",
+"kind": "Snack"
+},
+{
+"id": "puff-puff",
+"name": "Puff puff",
+"country": "Nigeria",
+"people": "Yoruba and Igbo",
+"kind": "Snack"
+},
+{
+"id": "fried-plantain",
+"name": "Dodo",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Snack"
+},
+{
+"id": "gizdodo",
+"name": "Gizdodo",
+"country": "Nigeria",
+"people": "Yoruba",
+"kind": "Snack"
+},
+{
+"id": "zobo",
+"name": "Zobo",
+"country": "Nigeria",
+"people": "Hausa",
+"kind": "Drink"
+},
+{
+"id": "bissap",
+"name": "Bissap",
+"country": "Senegal",
+"people": "Wolof",
+"kind": "Drink"
+}
+]

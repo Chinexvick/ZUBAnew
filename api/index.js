@@ -13,9 +13,15 @@ import * as food from '../lib/food.js';
 import * as gc from '../lib/groupchat.js';
 import * as zl from '../lib/zua.js';
 import * as tv from '../lib/travel.js';
+import * as ex from '../lib/explore.js';
 
 const routes = {
   'GET /zl/home': zl.home,
+  'GET /zl/explore': ex.exploreHome,
+  'GET /zl/list': ex.exploreList,
+  'GET /zl/item': ex.exploreItem,
+  'GET /zl/video': ex.exploreVideo,
+  'POST /zl/admin/seed': ex.seed,
   'GET /zl/discover': zl.discover,
   'POST /zl/photo/like': zl.photoLike,
   'POST /zl/photo/use': zl.photoUse,
