@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import '../core/api.dart';
@@ -44,9 +45,9 @@ class VisitMini extends StatelessWidget {
                 if (place != null) Text(place['name'], maxLines: 2, style: display(20, italic: true, color: Colors.white)),
                 const SizedBox(height: 6),
                 Row(children: [
-                  const Icon(Icons.favorite_rounded, color: Colors.white, size: 15),
+                  const Icon(ZI.heart_fill, color: Colors.white, size: 15),
                   Text(' ${v['likes']}   ', style: const TextStyle(color: Colors.white, fontSize: 12.5)),
-                  const Icon(Icons.flag_rounded, color: Zc.lime, size: 15),
+                  const Icon(ZI.flag, color: Zc.lime, size: 15),
                   Text(' ${v['been']} been here', style: const TextStyle(color: Colors.white, fontSize: 12.5)),
                 ]),
               ]),
@@ -135,13 +136,13 @@ class _PostCardState extends State<PostCard> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Flexible(child: Text(a['n'] ?? a['u'] ?? '', style: TextStyle(fontWeight: FontWeight.w700, color: p.text), overflow: TextOverflow.ellipsis)),
-                  if (a['pr'] == true) const Padding(padding: EdgeInsets.only(left: 4), child: Text('👑', style: TextStyle(fontSize: 12))),
+                  if (a['pr'] == true) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(ZI.crown, size: 14, color: Zc.gold)),
                 ]),
                 if (place != null)
                   Press(
                     onTap: () => openPlace(context, place),
                     child: Row(children: [
-                      Icon(Icons.place_rounded, size: 13, color: p.dark ? Zc.lime : Zc.greenText),
+                      Icon(ZI.pin, size: 13, color: p.dark ? Zc.lime : Zc.greenText),
                       const SizedBox(width: 2),
                       Flexible(child: Text('${place.name}, ${place.country}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.dark ? Zc.lime : Zc.greenText, fontSize: 12.5, fontWeight: FontWeight.w600))),
                     ]),
@@ -173,9 +174,9 @@ class _PostCardState extends State<PostCard> {
         Padding(
           padding: const EdgeInsets.fromLTRB(6, 6, 10, 8),
           child: Row(children: [
-            _act(_liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, '$_likes', _like, color: _liked ? Zc.danger : null),
-            _act(Icons.mode_comment_outlined, '${(post['c'] as List?)?.length ?? 0}', () => showComments(context, post['id'])),
-            _act(Icons.ios_share_rounded, '', () => SharePlus.instance.share(ShareParams(text: "${a['n'] ?? a['u']}'s visit${place != null ? ' to ${place.name}' : ''} on ZuaLingo 🌍"))),
+            _act(_liked ? ZI.heart_fill : ZI.heart, '$_likes', _like, color: _liked ? Zc.danger : null),
+            _act(ZI.comment, '${(post['c'] as List?)?.length ?? 0}', () => showComments(context, post['id'])),
+            _act(ZI.share, '', () => SharePlus.instance.share(ShareParams(text: "${a['n'] ?? a['u']}'s visit${place != null ? ' to ${place.name}' : ''} on ZuaLingo 🌍"))),
             const Spacer(),
             if (place != null && !mine) ...[
               Press(
@@ -184,7 +185,7 @@ class _PostCardState extends State<PostCard> {
                   duration: const Duration(milliseconds: 220),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(color: extra['beenMe'] == true ? Zc.leaf.withValues(alpha: .15) : p.card2, borderRadius: BorderRadius.circular(18)),
-                  child: Text('${extra['beenMe'] == true ? '✓ ' : '🚩 '}Been here${(extra['been'] ?? 0) > 0 ? ' · ${extra['been']}' : ''}', style: TextStyle(color: p.text, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                  child: Text('${extra['beenMe'] == true ? 'You\'ve been here' : 'Been here'}${(extra['been'] ?? 0) > 0 ? ' · ${extra['been']}' : ''}', style: TextStyle(color: p.text, fontWeight: FontWeight.w600, fontSize: 12.5)),
                 ),
               ),
               const SizedBox(width: 6),
@@ -203,7 +204,7 @@ class _PostCardState extends State<PostCard> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFF5B301), Color(0xFFFF8A3D)]), borderRadius: BorderRadius.circular(18)),
-                  child: const Text('🎁 Gift', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                  child: const Text('Gift', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
                 ),
               ),
             ],
@@ -385,7 +386,7 @@ class _CommentsState extends State<_Comments> {
             child: _loading
                 ? const Loading()
                 : _c.isEmpty
-                    ? Center(child: Text('Be the first to say something nice 💬', style: TextStyle(color: p.sub)))
+                    ? Center(child: Text('Be the first to say something nice', style: TextStyle(color: p.sub)))
                     : ListView(padding: const EdgeInsets.all(16), children: [
                         for (final c in _c)
                           Padding(
@@ -397,7 +398,7 @@ class _CommentsState extends State<_Comments> {
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text('${_who[c['a']]?['n'] ?? c['a']}  · ${ago(c['at'])}', style: TextStyle(color: p.sub, fontSize: 12.5, fontWeight: FontWeight.w600)),
                                   const SizedBox(height: 2),
-                                  Text(c['t'] ?? (c['g'] != null ? '🎞️ GIF' : '🎙️ Voice note'), style: TextStyle(color: p.text, height: 1.4)),
+                                  Text(c['t'] ?? (c['g'] != null ? 'GIF' : 'Voice note'), style: TextStyle(color: p.text, height: 1.4)),
                                 ]),
                               ),
                             ]),
@@ -410,7 +411,7 @@ class _CommentsState extends State<_Comments> {
               padding: const EdgeInsets.fromLTRB(16, 4, 10, 10),
               child: Row(children: [
                 Expanded(child: TextField(controller: _t, minLines: 1, maxLines: 4, decoration: const InputDecoration(hintText: 'Add a comment…'))),
-                IconButton(onPressed: _send, icon: Icon(Icons.send_rounded, color: p.dark ? Colors.white : Zc.green)),
+                IconButton(onPressed: _send, icon: Icon(ZI.arrow_up, color: p.dark ? Colors.white : Zc.green)),
               ]),
             ),
           ),
@@ -539,7 +540,7 @@ class _NewPostScreenState extends State<NewPostScreen> {
       }
       if (mounted) {
         Navigator.pop(context, true);
-        toast(context, 'Shared! 🎉 Travellers can now send you gifts.');
+        toast(context, 'Shared. People can now send you gifts.');
       }
     } catch (e) {
       if (mounted) toast(context, e);
@@ -567,7 +568,7 @@ class _NewPostScreenState extends State<NewPostScreen> {
               child: Container(
                 width: 110,
                 decoration: BoxDecoration(color: p.card2, borderRadius: BorderRadius.circular(20), border: Border.all(color: p.line)),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_photo_alternate_rounded, size: 30, color: p.text), const SizedBox(height: 6), Text('Add photos', style: TextStyle(color: p.sub, fontSize: 12.5))]),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(ZI.photo_add, size: 30, color: p.text), const SizedBox(height: 6), Text('Add photos', style: TextStyle(color: p.sub, fontSize: 12.5))]),
               ),
             ),
             for (final f in _imgs)
@@ -575,7 +576,7 @@ class _NewPostScreenState extends State<NewPostScreen> {
                 padding: const EdgeInsets.only(left: 10),
                 child: Stack(children: [
                   ClipRRect(borderRadius: BorderRadius.circular(20), child: FutureBuilder(future: f.readAsBytes(), builder: (_, s) => s.hasData ? Image.memory(s.data!, width: 110, height: 120, fit: BoxFit.cover) : const SizedBox(width: 110))),
-                  Positioned(right: 4, top: 4, child: RoundBtn(Icons.close_rounded, size: 28, onImage: true, onTap: () => setState(() => _imgs.remove(f)))),
+                  Positioned(right: 4, top: 4, child: RoundBtn(ZI.close, size: 28, onImage: true, onTap: () => setState(() => _imgs.remove(f)))),
                 ]),
               ),
           ]),
@@ -587,10 +588,10 @@ class _NewPostScreenState extends State<NewPostScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line)),
             child: Row(children: [
-              Icon(Icons.place_rounded, color: p.dark ? Zc.lime : Zc.green),
+              Icon(ZI.pin, color: p.dark ? Zc.lime : Zc.green),
               const SizedBox(width: 10),
               Expanded(child: Text(_place == null ? 'Where was this? (adds Gift & Been here)' : '${_place!.name}, ${_place!.country}', style: TextStyle(color: _place == null ? p.sub : p.text, fontWeight: FontWeight.w600))),
-              Icon(Icons.chevron_right_rounded, color: p.sub),
+              Icon(ZI.chev_right, color: p.sub),
             ]),
           ),
         ),
@@ -618,12 +619,12 @@ class _PlacePickerState extends State<PlacePicker> {
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * .8,
       child: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: TextField(autofocus: true, decoration: const InputDecoration(hintText: 'Search a place or country', prefixIcon: Icon(Icons.search)), onChanged: (v) => setState(() => _q = v.toLowerCase().trim()))),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: TextField(autofocus: true, decoration: const InputDecoration(hintText: 'Search a place or country', prefixIcon: Icon(ZI.search)), onChanged: (v) => setState(() => _q = v.toLowerCase().trim()))),
         Expanded(
           child: ListView(children: [
             for (final x in list)
               ListTile(
-                leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: NetImg(x.image, width: 46, height: 46)),
+                leading: Container(width: 46, height: 46, decoration: BoxDecoration(color: p.card2, borderRadius: BorderRadius.circular(14)), child: Icon(ZI.pin, color: p.dark ? Zc.lime : Zc.green)),
                 title: Text(x.name, style: TextStyle(color: p.text, fontWeight: FontWeight.w600)),
                 subtitle: Text(x.country, style: TextStyle(color: p.sub)),
                 onTap: () => Navigator.pop(context, x),

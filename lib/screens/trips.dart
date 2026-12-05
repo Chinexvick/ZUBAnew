@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import '../core/api.dart';
 import '../core/theme.dart';
 import '../ui/kit.dart';
@@ -55,7 +56,7 @@ class _TripsScreenState extends State<TripsScreen> {
                       const SizedBox(height: 6),
                       Text('Tell Nuru where you dream of going. It finds the flight and the hotel with you.', textAlign: TextAlign.center, style: TextStyle(color: p.sub)),
                       const SizedBox(height: 18),
-                      Pill('Plan a trip with Nuru', icon: Icons.flight_takeoff_rounded, onTap: () => Navigator.of(context).push(fade(const NuruScreen(standalone: true, travel: 'flight', opening: 'Help me plan a trip!')))),
+                      Pill('Plan a trip with Nuru', icon: ZI.flight, onTap: () => Navigator.of(context).push(fade(const NuruScreen(standalone: true, travel: 'flight', opening: 'Help me plan a trip!')))),
                     ],
                     for (final b in bookings) _ticket(context, b),
                     if (saved.isNotEmpty) ...[
@@ -70,7 +71,7 @@ class _TripsScreenState extends State<TripsScreen> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: p.line)),
                           child: Row(children: [
-                            Icon(s['trip']['kind'] == 'hotel' ? Icons.hotel_rounded : Icons.flight_rounded, color: p.dark ? Zc.lime : Zc.green),
+                            Icon(s['trip']['kind'] == 'hotel' ? ZI.hotel : ZI.flight, color: p.dark ? Zc.lime : Zc.green),
                             const SizedBox(width: 12),
                             Expanded(child: Text(tripLine(s['trip']), style: TextStyle(color: p.text, fontWeight: FontWeight.w600))),
                           ]),
@@ -108,7 +109,7 @@ class _TripsScreenState extends State<TripsScreen> {
                   Text(b['kind'] == 'hotel' ? '${t['checkin']} → ${t['checkout']}' : '${o['airline'] ?? ''} ${o['flightNo'] ?? ''} · ${t['depart']}', style: const TextStyle(color: Colors.white70)),
                 ]),
               ),
-              Icon(b['kind'] == 'hotel' ? Icons.hotel_rounded : Icons.flight_takeoff_rounded, color: Colors.white, size: 30),
+              Icon(b['kind'] == 'hotel' ? ZI.hotel : ZI.flight, color: Colors.white, size: 30),
             ]),
           ),
           Padding(
@@ -193,7 +194,7 @@ class _TripScreenState extends State<TripScreen> {
           for (var i = 0; i < steps.length; i++)
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Column(children: [
-                Container(width: 22, height: 22, decoration: BoxDecoration(shape: BoxShape.circle, color: i <= at ? Zc.leaf : p.card2, border: Border.all(color: i <= at ? Zc.leaf : p.line)), child: i <= at ? const Icon(Icons.check, size: 14, color: Colors.white) : null),
+                Container(width: 22, height: 22, decoration: BoxDecoration(shape: BoxShape.circle, color: i <= at ? Zc.leaf : p.card2, border: Border.all(color: i <= at ? Zc.leaf : p.line)), child: i <= at ? const Icon(ZI.check, size: 14, color: Colors.white) : null),
                 if (i < steps.length - 1) Container(width: 2, height: 34, color: i < at ? Zc.leaf : p.line),
               ]),
               const SizedBox(width: 12),

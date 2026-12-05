@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../ui/zi.dart';
 import 'package:flutter/services.dart';
 import '../core/api.dart';
 import '../core/store.dart';
@@ -7,7 +9,7 @@ import '../ui/kit.dart';
 import 'kyc.dart';
 import 'shell.dart';
 
-/// "Create your account 🎉 / Let's get to know you better" and "Welcome back 👋 / Login to continue".
+/// Create account and sign-in.
 class AuthScreen extends StatefulWidget {
   final bool login;
   const AuthScreen({super.key, required this.login});
@@ -76,14 +78,14 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(22, 8, 22, 28), children: [
-          Align(alignment: Alignment.centerLeft, child: RoundBtn(Icons.arrow_back_ios_new_rounded, size: 40, onTap: () => Navigator.maybePop(context))),
+          Align(alignment: Alignment.centerLeft, child: RoundBtn(ZI.chev_left, size: 40, onTap: () => Navigator.maybePop(context))),
           const SizedBox(height: 18),
           Center(child: Image.asset('assets/img/logo.png', width: 54)),
           const SizedBox(height: 18),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child: Column(key: ValueKey(_login), children: [
-              Text(_login ? 'Welcome back 👋' : 'Create your account 🎉', textAlign: TextAlign.center, style: display(34, color: p.text)),
+              Text(_login ? 'Welcome back' : 'Create your account', textAlign: TextAlign.center, style: display(34, color: p.text)),
               const SizedBox(height: 6),
               Text(_login ? 'Login to continue' : "Let's get to know you better", textAlign: TextAlign.center, style: TextStyle(color: p.sub, fontSize: 15)),
             ]),
@@ -116,7 +118,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(color: _terms ? p.accent : Colors.transparent, borderRadius: BorderRadius.circular(7), border: Border.all(color: _terms ? p.accent : p.sub, width: 1.5)),
-                  child: _terms ? Icon(Icons.check, size: 16, color: p.onAccent) : null,
+                  child: _terms ? Icon(ZI.check, size: 16, color: p.onAccent) : null,
                 ),
                 const SizedBox(width: 10),
                 Expanded(child: Text('I agree to the Terms of Service and Privacy Policy', style: TextStyle(color: p.sub, fontSize: 13.5))),
@@ -171,9 +173,13 @@ class _AuthScreenState extends State<AuthScreen> {
           height: 54,
           decoration: BoxDecoration(color: context.p.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: context.p.line)),
           alignment: Alignment.center,
-          child: name == 'Apple'
-              ? Icon(Icons.apple, color: context.p.text)
-              : Text(glyph, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: name == 'Google' ? const Color(0xFF4285F4) : const Color(0xFF1877F2))),
+          child: SvgPicture.asset(
+            'assets/brand/${name.toLowerCase()}.svg',
+            width: 24,
+            height: 24,
+            semanticsLabel: name,
+            colorFilter: name == 'Apple' ? ColorFilter.mode(context.p.text, BlendMode.srcIn) : null,
+          ),
         ),
       );
 
@@ -189,7 +195,7 @@ class _AuthScreenState extends State<AuthScreen> {
         decoration: InputDecoration(
           hintText: hint,
           prefixText: prefix,
-          suffixIcon: secret ? IconButton(icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20), onPressed: () => setState(() => _hide = !_hide)) : null,
+          suffixIcon: secret ? IconButton(icon: Icon(_hide ? ZI.eye_off : ZI.eye, size: 20), onPressed: () => setState(() => _hide = !_hide)) : null,
         ),
       );
 }
@@ -230,9 +236,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.all(22), children: [
-          Align(alignment: Alignment.centerLeft, child: RoundBtn(Icons.arrow_back_ios_new_rounded, size: 40, onTap: () => Navigator.maybePop(context))),
+          Align(alignment: Alignment.centerLeft, child: RoundBtn(ZI.chev_left, size: 40, onTap: () => Navigator.maybePop(context))),
           const SizedBox(height: 30),
-          const Center(child: Text('📬', style: TextStyle(fontSize: 54))),
+          Center(child: Container(width: 84, height: 84, decoration: BoxDecoration(color: context.p.card2, shape: BoxShape.circle), child: Icon(ZI.shield_check, size: 38, color: context.p.dark ? Zc.lime : Zc.green))),
           const SizedBox(height: 14),
           Text('Check your email', textAlign: TextAlign.center, style: display(34, color: p.text)),
           const SizedBox(height: 8),
@@ -310,7 +316,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.all(22), children: [
-          Align(alignment: Alignment.centerLeft, child: RoundBtn(Icons.arrow_back_ios_new_rounded, size: 40, onTap: () => Navigator.maybePop(context))),
+          Align(alignment: Alignment.centerLeft, child: RoundBtn(ZI.chev_left, size: 40, onTap: () => Navigator.maybePop(context))),
           const SizedBox(height: 26),
           Text('Reset your password', style: display(34, color: p.text)),
           const SizedBox(height: 8),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import 'package:video_player/video_player.dart';
 import '../core/theme.dart';
 import '../ui/kit.dart';
@@ -13,8 +14,8 @@ class _Slide {
 const _slides = [
   _Slide('assets/video/onb_welcome.mp4', 'Experience Africa,', 'one story at a time.', 'Languages, places, food and people. All in one app.'),
   _Slide('assets/video/onb_learn.mp4', 'Learn any', 'African language.', 'Lessons from beginner to pro with phrases used at home, market, and work.'),
-  _Slide('assets/video/onb_discover.mp4', 'Discover Africa,', 'place by place.', '700 places in 55 countries, each with history and photos.'),
-  _Slide('assets/video/onb_meet.mp4', 'Meet people.', 'Share the moment.', 'Share trips, go live, host rooms, and send gifts. Your wallet is built in.'),
+  _Slide('assets/video/onb_discover.mp4', 'Discover Africa,', 'place by place.', 'Places, dishes and peoples, each with a story told in our own voice.'),
+  _Slide('assets/video/onb_meet.mp4', 'Meet people.', 'Share the moment.', 'Share what you are building, cooking and exploring. Chat, comment and send gifts.'),
 ];
 
 /// Full-screen video onboarding, in the style of the reference video.
@@ -154,40 +155,29 @@ class _OnboardingState extends State<Onboarding> {
                     decoration: BoxDecoration(color: k == _i ? Colors.white : Colors.white38, borderRadius: BorderRadius.circular(6)),
                   ),
               ]),
-              const SizedBox(height: 22),
-              // the video's signature control: arrows either side of the main pill
-              Container(
-                height: 62,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(40)),
-                child: Row(children: [
+              const SizedBox(height: 24),
+              if (!last)
+                Row(children: [
                   Press(
                     onTap: _i == 0 ? null : () => _page.previousPage(duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
                     child: AnimatedOpacity(
-                      opacity: _i == 0 ? .25 : 1,
+                      opacity: _i == 0 ? 0 : 1,
                       duration: const Duration(milliseconds: 200),
-                      child: Container(width: 52, height: 52, decoration: const BoxDecoration(color: Colors.black, shape: BoxShape.circle), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20)),
+                      child: Container(width: 58, height: 58, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), shape: BoxShape.circle, border: Border.all(color: Colors.white24)), child: const Icon(ZI.arrow_left, color: Colors.white, size: 22)),
                     ),
                   ),
-                  Expanded(
-                    child: Press(
-                      onTap: _next,
-                      child: Center(child: Text(_i == 0 ? 'Get started' : (last ? "Let's go!" : 'Next'), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 16))),
-                    ),
-                  ),
-                  Press(onTap: _next, child: Container(width: 52, height: 52, decoration: const BoxDecoration(color: Zc.green, shape: BoxShape.circle), child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20))),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              _darkPill('Create an account', () => Navigator.of(context).push(fade(const AuthScreen(login: false)))),
-              const SizedBox(height: 10),
-              _darkPill('Login', () => Navigator.of(context).push(fade(const AuthScreen(login: true)))),
-              const SizedBox(height: 16),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Image.asset('assets/img/zuba.png', width: 16),
-                const SizedBox(width: 6),
-                Text('Powered by ZUBA', style: TextStyle(color: Colors.white.withValues(alpha: .6), fontSize: 12)),
-              ]),
+                  const SizedBox(width: 12),
+                  Expanded(child: Pill(_i == 0 ? 'Get started' : 'Next', color: Colors.white, textColor: Colors.black, onTap: _next, height: 58)),
+                ])
+              else ...[
+                Pill('Create an account', color: Zc.lime, textColor: Colors.black, height: 58, onTap: () => Navigator.of(context).push(fade(const AuthScreen(login: false)))),
+                const SizedBox(height: 10),
+                Press(
+                  onTap: () => Navigator.of(context).push(fade(const AuthScreen(login: true))),
+                  child: const SizedBox(height: 48, child: Center(child: Text('I already have an account', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)))),
+                ),
+              ],
+              const SizedBox(height: 6),
             ]),
           ),
         ),

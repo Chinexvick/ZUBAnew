@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import '../core/api.dart';
 import '../core/langs.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../ui/kit.dart';
+import '../ui/dot_orb.dart';
 import '../ui/nuru_bot.dart';
 import 'nuru.dart';
 import 'premium.dart';
@@ -41,140 +43,151 @@ class _LearnScreenState extends State<LearnScreen> {
         final lang = store.language;
         final done = _done;
         final total = done.where((k) => k.startsWith('$lang:')).length;
+        final units = stageTopics[_stage];
+        final doneHere = [for (var u = 0; u < units.length; u++) if (done.contains('$lang:$_stage:$u')) u];
+        final next = [for (var u = 0; u < units.length; u++) u].firstWhere((u) => !doneHere.contains(u), orElse: () => 0);
+        final locked = _stage >= premiumFrom && !store.premium;
         return SafeArea(
           bottom: false,
-          child: ListView(padding: const EdgeInsets.only(bottom: 120), children: [
+          child: ListView(padding: const EdgeInsets.only(bottom: navSpace + 20), children: [
             TopBar(
               title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Learn', style: TextStyle(color: p.sub, fontSize: 14, fontWeight: FontWeight.w500)),
                 Press(
                   onTap: () => Navigator.of(context).push(fade(const LanguageSettings())),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(lang, style: display(34, color: p.text)),
-                    Icon(Icons.keyboard_arrow_down_rounded, color: p.sub),
-                  ]),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [Text(lang, style: display(32, color: p.text)), const SizedBox(width: 4), Icon(ZI.chev_down, color: p.sub, size: 22)]),
                 ),
               ]),
             ),
+            // one clear next step
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              child: Press(
+                onTap: () => _open(context, lang, next, locked),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF16351D), Color(0xFF0F2214)] : const [Color(0xFF0D5318), Color(0xFF1B7A2C)])),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(doneHere.length == units.length ? 'REVISIT' : (doneHere.isEmpty ? 'START HERE' : 'CONTINUE'), style: const TextStyle(color: Colors.white60, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
+                    const SizedBox(height: 8),
+                    Text(units[next], style: display(26, color: Colors.white)),
+                    const SizedBox(height: 4),
+                    Text('${stages[_stage]} · Unit ${next + 1} of ${units.length}', style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 16),
+                    ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: units.isEmpty ? 0 : doneHere.length / units.length, minHeight: 6, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Zc.lime))),
+                  ]),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
               child: Row(children: [
-                _stat(context, '⭐', '$_points', 'points'),
+                _stat(context, ZI.star_fill, '$_points', 'points'),
                 const SizedBox(width: 10),
-                _stat(context, '📚', '$total', 'lessons done'),
+                _stat(context, ZI.check_circle, '$total', 'lessons done'),
                 const SizedBox(width: 10),
-                _stat(context, '🗣️', hellos[lang] ?? 'Hi', 'say hello'),
+                _stat(context, ZI.volume, hellos[lang] ?? 'Hi', 'say hello'),
               ]),
             ),
-            // practise speaking with Nuru
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
               child: Press(
                 onTap: () => Navigator.of(context).push(fade(NuruScreen(standalone: true, language: lang, opening: 'Can we practise $lang together? Start simple, please!'))),
                 child: Container(
-                  height: 128,
-                  decoration: BoxDecoration(color: const Color(0xFF121712), borderRadius: BorderRadius.circular(28)),
-                  child: Stack(clipBehavior: Clip.none, children: [
-                    const Positioned(right: 4, top: 0, bottom: 0, child: IgnorePointer(child: NuruBot(size: 170, emotion: 'wink', aura: false, dark: true))),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 120, 16),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Talk with Nuru', style: display(26, italic: true, color: Colors.white)),
-                        const SizedBox(height: 4),
-                        Text('Speak $lang out loud. Nuru answers, gently corrects you, and cheers you on.', style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.35)),
-                      ]),
-                    ),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: const Color(0xFF101510), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white.withValues(alpha: .06))),
+                  child: Row(children: [
+                    const DotOrb(size: 72),
+                    const SizedBox(width: 14),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Speak with Nuru', style: display(19, color: Colors.white)),
+                      const SizedBox(height: 3),
+                      Text('Say it out loud in $lang. Nuru answers and gently corrects you.', style: const TextStyle(color: Colors.white60, fontSize: 13, height: 1.35)),
+                    ])),
+                    const Icon(ZI.chev_right, color: Colors.white38),
                   ]),
                 ),
               ),
             ),
+            SectionTitle('Your path'),
             SizedBox(
-              height: 62,
+              height: 46,
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 scrollDirection: Axis.horizontal,
                 itemCount: stages.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, i) => Chip2('${i >= premiumFrom && !store.premium ? '🔒 ' : ''}${stages[i]}', on: _stage == i, onTap: () => setState(() => _stage = i)),
+                itemBuilder: (_, i) => Chip2(stages[i], icon: i >= premiumFrom && !store.premium ? ZI.lock : null, on: _stage == i, onTap: () => setState(() => _stage = i)),
               ),
             ),
-            if (_stage >= premiumFrom && !store.premium)
+            if (locked)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Press(
                   onTap: () => Navigator.of(context).push(fade(const PremiumScreen())),
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFF5B301), Color(0xFFFF8A3D)]), borderRadius: BorderRadius.circular(22)),
                     child: const Row(children: [
-                      Text('👑', style: TextStyle(fontSize: 26)),
+                      Icon(ZI.crown, color: Colors.white, size: 26),
                       SizedBox(width: 12),
                       Expanded(child: Text('Intermediate and above are part of Premium. From \$4 a month.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-                      Icon(Icons.chevron_right_rounded, color: Colors.white),
+                      Icon(ZI.chev_right, color: Colors.white),
                     ]),
                   ),
                 ),
               ),
-            const SizedBox(height: 8),
-            // the path of units
-            for (var u = 0; u < stageTopics[_stage].length; u++) _unit(context, lang, u, done),
+            const SizedBox(height: 12),
+            for (var u = 0; u < units.length; u++) _unit(context, lang, u, done, locked, u == next),
           ]),
         );
       },
     );
   }
 
-  Widget _stat(BuildContext context, String e, String v, String l) => Expanded(
+  void _open(BuildContext context, String lang, int u, bool locked) {
+    if (locked) {
+      Navigator.of(context).push(fade(const PremiumScreen()));
+      return;
+    }
+    Navigator.of(context).push(fade(LessonScreen(lang: lang, stage: _stage, unit: u))).then((_) => setState(() {}));
+  }
+
+  Widget _stat(BuildContext context, IconData i, String v, String l) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
           decoration: BoxDecoration(color: context.p.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: context.p.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(e, style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 4),
-            Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: display(22, color: context.p.text)),
+            Icon(i, size: 18, color: context.p.dark ? Zc.lime : Zc.green),
+            const SizedBox(height: 6),
+            Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: display(21, color: context.p.text)),
             Text(l, style: TextStyle(color: context.p.sub, fontSize: 11.5)),
           ]),
         ),
       );
 
-  Widget _unit(BuildContext context, String lang, int u, Set<String> done) {
+  /// A plain, even list: a number, the topic, and whether you have done it. No zig-zag path.
+  Widget _unit(BuildContext context, String lang, int u, Set<String> done, bool locked, bool isNext) {
     final p = context.p;
-    final key = '$lang:$_stage:$u';
-    final isDone = done.contains(key);
-    final locked = _stage >= premiumFrom && !store.premium;
-    final offset = sin(u * 1.1) * 60;
+    final isDone = done.contains('$lang:$_stage:$u');
     return Padding(
-      padding: EdgeInsets.fromLTRB(20 + max(0, offset), 14, 20 + max(0, -offset), 0),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
       child: Press(
-        onTap: () {
-          if (locked) {
-            Navigator.of(context).push(fade(const PremiumScreen()));
-            return;
-          }
-          Navigator.of(context).push(fade(LessonScreen(lang: lang, stage: _stage, unit: u))).then((_) => setState(() {}));
-        },
+        onTap: () => _open(context, lang, u, locked),
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDone ? (p.dark ? Zc.surface2 : Zc.mintWash) : p.card,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: isDone ? Zc.leaf.withValues(alpha: .5) : p.line),
-          ),
+          decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: isNext ? (p.dark ? Zc.lime : Zc.leaf) : p.line, width: isNext ? 1.5 : 1)),
           child: Row(children: [
             Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: isDone ? Zc.leaf : (locked ? p.card2 : (p.dark ? Colors.white : Zc.green))),
-              child: Icon(isDone ? Icons.check_rounded : (locked ? Icons.lock_rounded : Icons.play_arrow_rounded), color: isDone ? Colors.white : (locked ? p.sub : (p.dark ? Colors.black : Colors.white))),
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: isDone ? Zc.leaf : p.card2),
+              child: isDone ? const Icon(ZI.check, color: Colors.white, size: 22) : (locked ? Icon(ZI.lock, color: p.sub, size: 20) : Text('${u + 1}', style: display(17, color: p.text))),
             ),
             const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Unit ${u + 1}', style: TextStyle(color: p.sub, fontSize: 12, fontWeight: FontWeight.w600)),
-                Text(stageTopics[_stage][u], style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 16)),
-              ]),
-            ),
-            if (isDone) const Text('+10 ⭐', style: TextStyle(color: Zc.leaf, fontWeight: FontWeight.w700)),
+            Expanded(child: Text(stageTopics[_stage][u], style: TextStyle(color: p.text, fontWeight: FontWeight.w600, fontSize: 16))),
+            if (isDone) const Text('+10', style: TextStyle(color: Zc.leaf, fontWeight: FontWeight.w700)) else Icon(ZI.chev_right, color: p.sub, size: 20),
           ]),
         ),
       ),
@@ -308,7 +321,7 @@ class _LessonScreenState extends State<LessonScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: p.dark ? Zc.surface : Zc.mintWash, borderRadius: BorderRadius.circular(20)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('💡', style: TextStyle(fontSize: 20)),
+            Icon(ZI.bulb, size: 22, color: p.dark ? Zc.lime : Zc.green),
             const SizedBox(width: 10),
             Expanded(child: Text(_l!['tip'], style: TextStyle(color: p.text, height: 1.5))),
           ]),
@@ -335,7 +348,7 @@ class _LessonScreenState extends State<LessonScreen> {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: _playing == i ? Zc.leaf : p.card2),
-                  child: Icon(_playing == i ? Icons.graphic_eq_rounded : Icons.volume_up_rounded, color: _playing == i ? Colors.white : p.text, size: 20),
+                  child: Icon(_playing == i ? ZI.graphic_eq : ZI.volume, color: _playing == i ? Colors.white : p.text, size: 20),
                 ),
               ]),
             ),
@@ -358,7 +371,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
       ],
       const SizedBox(height: 20),
-      Pill('Quick quiz (+10 points)', icon: Icons.bolt_rounded, onTap: _startQuiz),
+      Pill('Quick quiz (+10 points)', icon: ZI.bolt, onTap: _startQuiz),
       const SizedBox(height: 10),
       TextButton(
         onPressed: () async {
@@ -389,7 +402,7 @@ class _LessonScreenState extends State<LessonScreen> {
             const SizedBox(height: 10),
             Text(pass ? 'Amazing! $_score/${_order.length}' : 'So close! $_score/${_order.length}', style: display(32, color: p.text)),
             const SizedBox(height: 6),
-            Text(pass ? 'Unit complete. +10 points 🎉' : "Let's look at the phrases once more and try again.", textAlign: TextAlign.center, style: TextStyle(color: p.sub)),
+            Text(pass ? 'Unit complete. +10 points' : "Let's look at the phrases once more and try again.", textAlign: TextAlign.center, style: TextStyle(color: p.sub)),
             const SizedBox(height: 22),
             Pill(pass ? 'Back to lessons' : 'Try again', onTap: pass ? () => Navigator.pop(context) : () => setState(() => _quiz = false)),
           ]),
@@ -406,7 +419,7 @@ class _LessonScreenState extends State<LessonScreen> {
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: Text(q[0], style: display(32, color: p.text))),
-          RoundBtn(Icons.volume_up_rounded, onTap: () => _say(-1, q[0])),
+          RoundBtn(ZI.volume, onTap: () => _say(-1, q[0])),
         ]),
         const SizedBox(height: 26),
         for (final o in _opts)

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import '../core/api.dart';
 import '../core/places.dart';
 import '../core/store.dart';
@@ -61,9 +62,9 @@ class _LoaderState extends State<_Loader> {
       );
 }
 
-Widget _empty(BuildContext c, String emoji, String text) => ListView(children: [
+Widget _empty(BuildContext c, IconData icon, String text) => ListView(children: [
       const SizedBox(height: 120),
-      Center(child: Text(emoji, style: const TextStyle(fontSize: 50))),
+      Center(child: Container(width: 76, height: 76, decoration: BoxDecoration(color: c.p.card2, shape: BoxShape.circle), child: Icon(icon, size: 34, color: c.p.sub))),
       const SizedBox(height: 10),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 40), child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: c.p.sub, height: 1.4))),
     ]);
@@ -75,12 +76,12 @@ class ChatsScreen extends StatelessWidget {
   Widget build(BuildContext context) => _Loader(
         path: '/chats',
         title: 'Messages',
-        actions: [IconButton(icon: const Icon(Icons.edit_square), onPressed: () => Navigator.of(context).push(fade(const FriendsScreen(pickToChat: true))))],
+        actions: [IconButton(icon: const Icon(ZI.edit), onPressed: () => Navigator.of(context).push(fade(const FriendsScreen(pickToChat: true))))],
         poll: const Duration(seconds: 8),
         builder: (c, r, _) {
           final chats = r['chats'] as List;
           final who = r['who'] as Map;
-          if (chats.isEmpty) return _empty(c, '💬', 'No messages yet. Say hello to a friend or a traveller you met.');
+          if (chats.isEmpty) return _empty(c, ZI.comment, 'No messages yet. Say hello to a friend or a traveller you met.');
           return ListView(children: [
             for (final ch in chats)
               ListTile(
@@ -191,7 +192,7 @@ class _ChatThreadState extends State<ChatThread> {
             child: _can
                 ? Row(children: [
                     Expanded(child: TextField(controller: _t, minLines: 1, maxLines: 4, decoration: const InputDecoration(hintText: 'Message…'))),
-                    IconButton(onPressed: _send, icon: Icon(Icons.send_rounded, color: p.dark ? Colors.white : Zc.green)),
+                    IconButton(onPressed: _send, icon: Icon(ZI.arrow_up, color: p.dark ? Colors.white : Zc.green)),
                   ])
                 : Padding(padding: const EdgeInsets.all(12), child: Text("You can't message this person right now.", style: TextStyle(color: p.sub))),
           ),
@@ -270,19 +271,19 @@ class _FriendsScreenState extends State<FriendsScreen> {
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(children: [
-                Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 10), child: TextField(onChanged: _search, decoration: const InputDecoration(hintText: 'Find people by name or @username', prefixIcon: Icon(Icons.search_rounded)))),
-                for (final w in _found) _person(w, trailing: IconButton(icon: const Icon(Icons.person_add_alt_1_rounded), onPressed: () => _act('/friends/request', w['u'], 'Friend request sent'))),
+                Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 10), child: TextField(onChanged: _search, decoration: const InputDecoration(hintText: 'Find people by name or @username', prefixIcon: Icon(ZI.search)))),
+                for (final w in _found) _person(w, trailing: IconButton(icon: const Icon(ZI.user_plus), onPressed: () => _act('/friends/request', w['u'], 'Friend request sent'))),
                 if ((r['incoming'] as List).isNotEmpty) ...[
                   Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 6), child: Text('Requests', style: display(20, color: p.text))),
                   for (final w in r['incoming'])
                     _person(w, trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      IconButton(icon: const Icon(Icons.check_circle_rounded, color: Zc.leaf), onPressed: () => _act('/friends/accept', w['u'], 'You are now friends 🎉')),
-                      IconButton(icon: const Icon(Icons.cancel_rounded), onPressed: () => _act('/friends/decline', w['u'], 'Request declined')),
+                      IconButton(icon: const Icon(ZI.check_circle, color: Zc.leaf), onPressed: () => _act('/friends/accept', w['u'], 'You are now friends 🎉')),
+                      IconButton(icon: const Icon(ZI.cancel), onPressed: () => _act('/friends/decline', w['u'], 'Request declined')),
                     ])),
                 ],
                 Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 6), child: Text('Friends', style: display(20, color: p.text))),
                 if ((r['friends'] as List).isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('Search above to find friends and travellers.', style: TextStyle(color: p.sub))),
-                for (final w in r['friends']) _person(w, trailing: const Icon(Icons.chat_bubble_outline_rounded)),
+                for (final w in r['friends']) _person(w, trailing: const Icon(ZI.comment)),
               ]),
             ),
     );
@@ -298,7 +299,7 @@ class GroupsScreen extends StatelessWidget {
         title: 'Groups',
         builder: (c, r, reload) {
           final gs = r['groups'] as List;
-          if (gs.isEmpty) return _empty(c, '👥', 'No groups yet. Communities for every language and city are coming.');
+          if (gs.isEmpty) return _empty(c, ZI.users, 'No groups yet. Communities for every language and city are coming.');
           return ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
             for (final g in gs)
               ListTile(
@@ -307,7 +308,7 @@ class GroupsScreen extends StatelessWidget {
                 title: Text(g['n'], style: TextStyle(fontWeight: FontWeight.w700, color: c.p.text)),
                 subtitle: Text('${g['m']} members${(g['ab'] ?? '') != '' ? ' · ${g['ab']}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.p.sub)),
                 trailing: g['j'] == true
-                    ? const Icon(Icons.chevron_right_rounded)
+                    ? const Icon(ZI.chev_right)
                     : Pill(g['pend'] == true ? 'Requested' : 'Join', expand: false, height: 36, onTap: g['pend'] == true
                         ? null
                         : () async {
@@ -418,7 +419,7 @@ class _GroupChatState extends State<GroupChat> {
             padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
             child: Row(children: [
               Expanded(child: TextField(controller: _t, minLines: 1, maxLines: 4, decoration: const InputDecoration(hintText: 'Message the group…'))),
-              IconButton(onPressed: _send, icon: Icon(Icons.send_rounded, color: p.dark ? Colors.white : Zc.green)),
+              IconButton(onPressed: _send, icon: Icon(ZI.arrow_up, color: p.dark ? Colors.white : Zc.green)),
             ]),
           ),
         ),
@@ -504,7 +505,7 @@ class _LocalsScreenState extends State<LocalsScreen> {
     final qs = (_r?['questions'] as List?) ?? [];
     return Scaffold(
       appBar: AppBar(title: Text('Ask locals', style: display(26, color: p.text))),
-      floatingActionButton: FloatingActionButton.extended(onPressed: _ask, backgroundColor: p.pill, foregroundColor: p.onPill, icon: const Icon(Icons.help_outline_rounded), label: const Text('Ask')),
+      floatingActionButton: FloatingActionButton.extended(onPressed: _ask, backgroundColor: p.pill, foregroundColor: p.onPill, icon: const Icon(ZI.help), label: const Text('Ask')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -523,7 +524,7 @@ class _LocalsScreenState extends State<LocalsScreen> {
           child: _r == null
               ? const Loading()
               : qs.isEmpty
-                  ? _empty(context, '🙋🏾', 'No questions about $_country yet. Ask locals anything: food, safety, prices, where to go.')
+                  ? _empty(context, ZI.help, 'No questions about $_country yet. Ask locals anything: food, safety, prices, where to go.')
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 100), children: [
                       for (final q in qs)
                         Container(
@@ -534,7 +535,7 @@ class _LocalsScreenState extends State<LocalsScreen> {
                             Text('@${q['by']} · ${ago(q['at'])}', style: TextStyle(color: p.sub, fontSize: 12.5)),
                             const SizedBox(height: 4),
                             Text(q['q'], style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 16)),
-                            for (final a in q['a']) Padding(padding: const EdgeInsets.only(top: 10), child: Text('💬 @${a['by']}: ${a['x']}', style: TextStyle(color: p.text, height: 1.4))),
+                            for (final a in q['a']) Padding(padding: const EdgeInsets.only(top: 10), child: Text('@${a['by']}: ${a['x']}', style: TextStyle(color: p.text, height: 1.4))),
                             Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _answer(q['id']), child: const Text('Answer'))),
                           ]),
                         ),
@@ -565,14 +566,14 @@ class _InboxScreenState extends State<InboxScreen> {
         title: 'Notifications',
         builder: (c, r, _) {
           final ns = r['notifications'] as List;
-          if (ns.isEmpty) return _empty(c, '🔔', "You're all caught up.");
+          if (ns.isEmpty) return _empty(c, ZI.bell, "You're all caught up.");
           return ListView(children: [
             for (final n in ns)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                 leading: CircleAvatar(
                   backgroundColor: n['read'] == true ? c.p.card2 : Zc.mint,
-                  child: Text(const {'gift': '🎁', 'trip': '✈️', 'payment': '💳', 'social': '💚', 'security': '🔒', 'welcome': '👋', 'group': '👥'}[n['kind']] ?? '🔔'),
+                  child: Icon(const {'gift': ZI.gift, 'trip': ZI.flight, 'payment': ZI.card, 'social': ZI.heart, 'security': ZI.lock, 'welcome': ZI.spark, 'group': ZI.users, 'bill': ZI.bill, 'local': ZI.users}[n['kind']] ?? ZI.bell, size: 20, color: c.p.dark ? Zc.lime : Zc.green),
                 ),
                 title: Text(n['text'], style: TextStyle(color: c.p.text, fontWeight: n['read'] == true ? FontWeight.w400 : FontWeight.w700, height: 1.35)),
                 subtitle: Text(ago(DateTime.parse(n['created_at']).millisecondsSinceEpoch), style: TextStyle(color: c.p.sub, fontSize: 12)),

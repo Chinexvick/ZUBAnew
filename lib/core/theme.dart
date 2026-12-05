@@ -50,10 +50,12 @@ extension Pal on BuildContext {
   Palette get p => Theme.of(this).extension<Palette>()!;
 }
 
-const serif = 'InstrumentSerif';
+const sora = 'Sora';
+const inter = 'Inter';
 
+/// Headlines: Sora, the same face as zualingo.app. (The old `italic` flag is kept so existing calls compile; it is ignored.)
 TextStyle display(double size, {Color? color, bool italic = false, FontWeight? weight}) =>
-    TextStyle(fontFamily: serif, fontSize: size, height: 1.08, color: color, fontStyle: italic ? FontStyle.italic : FontStyle.normal, letterSpacing: -.2, fontWeight: weight);
+    TextStyle(fontFamily: sora, fontFamilyFallback: const [inter], fontSize: size, height: 1.15, color: color, letterSpacing: size > 24 ? -.6 : -.2, fontWeight: weight ?? FontWeight.w700);
 
 ThemeData buildTheme(bool dark) {
   final pal = dark ? Palette.night : Palette.light;
@@ -63,10 +65,11 @@ ThemeData buildTheme(bool dark) {
     scaffoldBackgroundColor: pal.bg,
     colorScheme: ColorScheme.fromSeed(seedColor: Zc.green, brightness: dark ? Brightness.dark : Brightness.light, primary: dark ? Colors.white : Zc.green, surface: pal.card),
     splashFactory: InkSparkle.splashFactory,
+    fontFamily: inter,
     extensions: [pal],
   );
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: pal.text, displayColor: pal.text),
+    textTheme: base.textTheme.apply(fontFamily: inter, bodyColor: pal.text, displayColor: pal.text),
     appBarTheme: AppBarTheme(backgroundColor: Colors.transparent, elevation: 0, foregroundColor: pal.text, systemOverlayStyle: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

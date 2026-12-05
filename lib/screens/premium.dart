@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../core/api.dart';
@@ -42,23 +43,23 @@ class _PremiumScreenState extends State<PremiumScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 6, 20, 30), children: [
-          Align(alignment: Alignment.centerLeft, child: RoundBtn(Icons.arrow_back_ios_new_rounded, size: 40, onTap: () => Navigator.pop(context))),
+          Align(alignment: Alignment.centerLeft, child: RoundBtn(ZI.chev_left, size: 40, onTap: () => Navigator.pop(context))),
           const Center(child: NuruBot(size: 170, emotion: 'proud')),
-          Headline('ZuaLingo', 'Premium 👑', size: 40, align: TextAlign.center, color: p.text),
+          Headline('ZuaLingo', 'Premium', size: 40, align: TextAlign.center, color: p.text),
           const SizedBox(height: 8),
           if (store.premium && until != null)
             Text('Active until ${DateTime.tryParse(until)?.toLocal().toString().split(' ').first ?? ''}', textAlign: TextAlign.center, style: const TextStyle(color: Zc.leaf, fontWeight: FontWeight.w700)),
           const SizedBox(height: 16),
           for (final b in const [
-            ['📚', 'Every level, from Intermediate to Professional'],
-            ['🗣️', 'Talk with Nuru as much as you like'],
-            ['🎧', 'Unlimited native pronunciation'],
-            ['✈️', 'Priority help when Nuru books your trips'],
-            ['💚', 'Support African languages and creators'],
+            [ZI.learn, 'Every level, from Intermediate to Professional'],
+            [ZI.graphic_eq, 'Talk with Nuru as much as you like'],
+            [ZI.volume, 'Unlimited native pronunciation'],
+            [ZI.flight, 'Priority help when Nuru books your trips'],
+            [ZI.heart, 'Support African languages and creators'],
           ])
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(children: [Text(b[0], style: const TextStyle(fontSize: 20)), const SizedBox(width: 12), Expanded(child: Text(b[1], style: TextStyle(color: p.text, fontWeight: FontWeight.w500)))]),
+              child: Row(children: [Icon(b[0] as IconData, size: 22, color: p.dark ? Zc.lime : Zc.green), const SizedBox(width: 12), Expanded(child: Text(b[1] as String, style: TextStyle(color: p.text, fontWeight: FontWeight.w500)))]),
             ),
           const SizedBox(height: 16),
           for (final pl in _plans)
@@ -90,7 +91,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           SwitchListTile(contentPadding: EdgeInsets.zero, value: _gift, activeTrackColor: Zc.leaf, onChanged: (v) => setState(() => _gift = v), title: Text('Gift it to a friend', style: TextStyle(color: p.text)), subtitle: Text('Send Premium to any username', style: TextStyle(color: p.sub))),
           if (_gift) TextField(controller: _giftTo, decoration: const InputDecoration(hintText: 'Their username', prefixText: '@')),
           const SizedBox(height: 16),
-          Pill(_card ? 'Pay with card' : 'Card payments opening soon', icon: Icons.lock_rounded, onTap: !_card
+          Pill(_card ? 'Pay with card' : 'Card payments opening soon', icon: ZI.lock, onTap: !_card
               ? null
               : () async {
                   final ok = await showModalBottomSheet<bool>(
@@ -100,7 +101,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                   );
                   if (ok == true && context.mounted) {
                     await store.refreshMe();
-                    if (context.mounted) toast(context, _gift ? 'Gift sent! 🎁' : 'Welcome to Premium 👑');
+                    if (context.mounted) toast(context, _gift ? 'Gift sent' : 'Welcome to Premium');
                   }
                 }),
           const SizedBox(height: 10),
@@ -216,7 +217,7 @@ class _CardPaySheetState extends State<CardPaySheet> {
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.creditCardNumber],
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(19), _CardFormatter()],
-              decoration: const InputDecoration(hintText: 'Card number', prefixIcon: Icon(Icons.credit_card_rounded)),
+              decoration: const InputDecoration(hintText: 'Card number', prefixIcon: Icon(ZI.card)),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 10),
@@ -237,10 +238,10 @@ class _CardPaySheetState extends State<CardPaySheet> {
             ]),
             const SizedBox(height: 18),
             if (_status != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_status!, textAlign: TextAlign.center, style: TextStyle(color: p.sub))),
-            Pill('Pay securely', icon: Icons.lock_rounded, busy: _busy, onTap: _valid ? _pay : null),
+            Pill('Pay securely', icon: ZI.lock, busy: _busy, onTap: _valid ? _pay : null),
             const SizedBox(height: 10),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.verified_user_rounded, size: 14, color: p.sub),
+              Icon(ZI.shield_check, size: 14, color: p.sub),
               const SizedBox(width: 4),
               Text('Encrypted · Processed by Flutterwave', style: TextStyle(color: p.sub, fontSize: 12)),
             ]),
@@ -293,7 +294,7 @@ class _Secure3DState extends State<_Secure3D> {
     ..loadRequest(Uri.parse(widget.url));
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Confirm with your bank'), leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(context))),
+        appBar: AppBar(title: const Text('Confirm with your bank'), leading: IconButton(icon: const Icon(ZI.close), onPressed: () => Navigator.pop(context))),
         body: WebViewWidget(controller: _c),
       );
 }

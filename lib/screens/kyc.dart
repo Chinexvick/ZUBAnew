@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -64,7 +65,7 @@ class _KycIntroState extends State<KycIntro> {
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              if (!widget.first) RoundBtn(Icons.arrow_back_ios_new_rounded, size: 40, onTap: _leave),
+              if (!widget.first) RoundBtn(ZI.chev_left, size: 40, onTap: _leave),
               const Spacer(),
               if (!done) TextButton(onPressed: _leave, child: Text('Skip', style: TextStyle(color: p.sub, fontWeight: FontWeight.w600, fontSize: 15))),
             ]),
@@ -74,11 +75,11 @@ class _KycIntroState extends State<KycIntro> {
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: done ? Zc.mint : p.card2),
-                child: Icon(done ? Icons.verified_rounded : Icons.badge_outlined, size: 56, color: Zc.green),
+                child: Icon(done ? ZI.verified : ZI.id, size: 56, color: Zc.green),
               ),
             ),
             const SizedBox(height: 26),
-            Headline(done ? "You're verified." : 'Keep ZuaLingo', done ? 'Thank you 💚' : 'safe and real.', size: 36, align: TextAlign.center, color: p.text),
+            Headline(done ? "You're verified." : 'Keep ZuaLingo', done ? 'Thank you.' : 'safe and real.', size: 36, align: TextAlign.center, color: p.text),
             const SizedBox(height: 12),
             Text(
               done
@@ -94,9 +95,9 @@ class _KycIntroState extends State<KycIntro> {
             const SizedBox(height: 22),
             if (!done)
               for (final row in const [
-                [Icons.credit_card_rounded, 'Your ID card, passport or licence'],
-                [Icons.face_retouching_natural_rounded, 'A quick live selfie (liveness check)'],
-                [Icons.lock_rounded, 'Handled securely by VoveID, never shown publicly'],
+                [ZI.card, 'Your ID card, passport or licence'],
+                [ZI.face_scan, 'A quick live selfie (liveness check)'],
+                [ZI.lock, 'Handled securely by VoveID, never shown publicly'],
               ])
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -162,7 +163,7 @@ class _KycWebState extends State<_KycWeb> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Verify your identity', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-        leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(icon: const Icon(ZI.close), onPressed: () => Navigator.pop(context)),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))],
         bottom: _progress < 100 ? PreferredSize(preferredSize: const Size.fromHeight(2), child: LinearProgressIndicator(value: _progress / 100, minHeight: 2, color: Zc.leaf)) : null,
       ),

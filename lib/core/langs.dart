@@ -59,10 +59,10 @@ const stageTopics = [
 const premiumFrom = 2;
 
 const interests = [
-  ['Learn Languages', '🗣️'],
-  ['Food & Recipes', '🍲'],
-  ['Travel & Places', '🧭'],
-  ['Culture & History', '🏺'],
-  ['Events & Festivals', '🎉'],
-  ['Friends & Communities', '🤝'],
+  ['Learn Languages', 'learn'],
+  ['Food & Recipes', 'food'],
+  ['Travel & Places', 'travel'],
+  ['Culture & History', 'culture'],
+  ['Events & Festivals', 'events'],
+  ['Friends & Communities', 'people'],
 ];

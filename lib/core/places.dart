@@ -16,16 +16,9 @@ class Place {
         history = j['history'] ?? '',
         lat = (j['lat'] as num?)?.toDouble(),
         lng = (j['lng'] as num?)?.toDouble(),
-        photo = j['photo'] == true,
+        photo = true,
         gallery = j['gallery'] ?? 0;
 
-  /// Photos come from Wikimedia Commons (credited in the place page).
-  String get image => 'https://afrit-media.vercel.app/p/$id.webp';
-  List<String> get images => [if (photo) image, for (var n = 0; n < gallery; n++) 'https://afrit-gallery.vercel.app/g/$id-$n.webp'];
-  String get teaser {
-    final s = history.split(RegExp(r'(?<=\.)\s+'));
-    return s.take(2).join(' ');
-  }
 
   double distanceKm(double la, double lo) {
     if (lat == null) return 1e9;

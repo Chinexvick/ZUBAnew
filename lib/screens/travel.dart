@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import 'package:intl/intl.dart';
 import '../core/api.dart';
 import '../core/store.dart';
@@ -30,9 +31,9 @@ class TravelSoonCard extends StatelessWidget {
         decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07), borderRadius: BorderRadius.circular(24), border: Border.all(color: Zc.lime.withValues(alpha: .4))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(trip['kind'] == 'hotel' ? Icons.hotel_rounded : Icons.flight_takeoff_rounded, color: Zc.lime),
+            Icon(trip['kind'] == 'hotel' ? ZI.hotel : ZI.flight, color: Zc.lime),
             const SizedBox(width: 8),
-            Text('Trip saved 💚', style: display(22, color: Colors.white)),
+            Text('Trip saved', style: display(22, color: Colors.white)),
           ]),
           const SizedBox(height: 8),
           Text(tripLine(trip), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
@@ -59,7 +60,7 @@ class OffersCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07), borderRadius: BorderRadius.circular(24)),
-        child: const Text('No seats for those dates 😕 Want me to try a day earlier or later?', style: TextStyle(color: Colors.white)),
+        child: const Text('No seats for those dates. Want me to try a day earlier or later?', style: TextStyle(color: Colors.white)),
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -93,7 +94,7 @@ class OffersCard extends StatelessWidget {
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (o['logo'] != null) ClipRRect(borderRadius: BorderRadius.circular(8), child: NetImg(o['logo'], width: 28, height: 28)) else const Icon(Icons.flight_rounded, color: Zc.green),
+              if (o['logo'] != null) ClipRRect(borderRadius: BorderRadius.circular(8), child: NetImg(o['logo'], width: 28, height: 28)) else const Icon(ZI.flight, color: Zc.green),
               const SizedBox(width: 8),
               Expanded(child: Text('${o['airline'] ?? ''} ${o['flightNo'] ?? ''}', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
             ]),
@@ -103,7 +104,7 @@ class OffersCard extends StatelessWidget {
               Expanded(
                 child: Column(children: [
                   Text(o['duration'] ?? '', style: const TextStyle(color: Colors.black45, fontSize: 11.5)),
-                  Row(children: [const Expanded(child: Divider(color: Colors.black26)), Icon(Icons.flight_rounded, size: 16, color: Colors.black.withValues(alpha: .6)), const Expanded(child: Divider(color: Colors.black26))]),
+                  Row(children: [const Expanded(child: Divider(color: Colors.black26)), Icon(ZI.flight, size: 16, color: Colors.black.withValues(alpha: .6)), const Expanded(child: Divider(color: Colors.black26))]),
                   Text((o['stops'] ?? 0) == 0 ? 'Direct' : '${o['stops']} stop${o['stops'] == 1 ? '' : 's'}', style: const TextStyle(color: Colors.black45, fontSize: 11.5)),
                 ]),
               ),
@@ -219,7 +220,7 @@ class _TravellersSheetState extends State<TravellersSheet> {
                   child: TextField(
                     controller: _dob[i],
                     readOnly: true,
-                    decoration: const InputDecoration(hintText: 'Date of birth', suffixIcon: Icon(Icons.calendar_month_rounded)),
+                    decoration: const InputDecoration(hintText: 'Date of birth', suffixIcon: Icon(ZI.calendar)),
                     onTap: () async {
                       final d = await showDatePicker(context: context, firstDate: DateTime(1920), lastDate: DateTime.now(), initialDate: DateTime(1995));
                       if (d != null) setState(() => _dob[i].text = DateFormat('yyyy-MM-dd').format(d));

@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'zi.dart';
 import '../core/api.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
@@ -141,7 +142,7 @@ class NetImg extends StatelessWidget {
       height: height,
       fadeInDuration: const Duration(milliseconds: 260),
       placeholder: (_, __) => ph,
-      errorWidget: (_, __, ___) => Container(width: width, height: height, color: ph.color, child: Icon(Icons.landscape_outlined, color: context.p.sub)),
+      errorWidget: (_, __, ___) => Container(width: width, height: height, color: ph.color, child: Icon(ZI.landscape, color: context.p.sub)),
     );
   }
 }
@@ -246,7 +247,7 @@ class ErrorView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.wifi_tethering_error_rounded, size: 40, color: context.p.sub),
+            Icon(ZI.wifi_off, size: 40, color: context.p.sub),
             const SizedBox(height: 12),
             Text(error is ApiError ? (error as ApiError).message : 'Something went wrong.', textAlign: TextAlign.center, style: TextStyle(color: context.p.sub)),
             const SizedBox(height: 16),

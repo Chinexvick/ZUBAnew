@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../core/api.dart';
@@ -51,7 +52,7 @@ class _EditProfileState extends State<EditProfile> {
     setState(() => _busy = true);
     try {
       final r = await api.post('/media', {'data': base64Encode(await x.readAsBytes()), 'kind': 'image'}, const Duration(seconds: 60));
-      if (mounted) await _patch(context, {'photo': r['url']}, ok: 'Looking good! 📸');
+      if (mounted) await _patch(context, {'photo': r['url']}, ok: 'Photo updated');
     } catch (e) {
       if (mounted) toast(context, e);
     } finally {
@@ -70,7 +71,7 @@ class _EditProfileState extends State<EditProfile> {
             onTap: _photo,
             child: Stack(children: [
               Avatar(store.user?['photo'], store.user?['name'] ?? '', size: 110, ring: true),
-              Positioned(right: 0, bottom: 0, child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: p.pill, shape: BoxShape.circle), child: _busy ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: p.onPill)) : Icon(Icons.camera_alt_rounded, size: 16, color: p.onPill))),
+              Positioned(right: 0, bottom: 0, child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: p.pill, shape: BoxShape.circle), child: _busy ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: p.onPill)) : Icon(ZI.camera, size: 16, color: p.onPill))),
             ]),
           ),
         ),
@@ -119,7 +120,7 @@ class _LanguageSettingsState extends State<LanguageSettings> {
       Pill('Save', onTap: () async {
         await store.set('language', _lang);
         await store.set('level', _level);
-        if (context.mounted) await _patch(context, {'language': _lang, 'level': _level}, ok: 'Now learning $_lang 🎉');
+        if (context.mounted) await _patch(context, {'language': _lang, 'level': _level}, ok: 'Now learning $_lang');
         if (context.mounted) Navigator.pop(context);
       }),
     ]);
@@ -185,7 +186,7 @@ class _VoiceSettingsState extends State<VoiceSettings> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(color: on ? (p.dark ? Colors.white : Zc.green) : p.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? Colors.transparent : p.line)),
                       child: Row(children: [
-                        Text(x['african'] == true ? '🌍' : '🌐', style: const TextStyle(fontSize: 24)),
+                        Icon(x['african'] == true ? ZI.leaf : ZI.globe, size: 24, color: on ? (p.dark ? Colors.black : Colors.white) : (p.dark ? Zc.lime : Zc.green)),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -195,7 +196,7 @@ class _VoiceSettingsState extends State<VoiceSettings> {
                         ),
                         IconButton(
                           onPressed: () => _preview(x['id']),
-                          icon: Icon(_playing == x['id'] ? Icons.graphic_eq_rounded : Icons.play_circle_fill_rounded, size: 32, color: on ? (p.dark ? Colors.black : Colors.white) : p.text),
+                          icon: Icon(_playing == x['id'] ? ZI.graphic_eq : ZI.play_circle, size: 32, color: on ? (p.dark ? Colors.black : Colors.white) : p.text),
                         ),
                       ]),
                     ),
@@ -280,7 +281,7 @@ class PrivacySettings extends StatelessWidget {
           'Passwords are hashed with scrypt; sessions rotate and end after 7 days without use.',
           'We use 256-bit symmetric keys (AES-256, HMAC-SHA256), which remain strong against quantum attacks.',
         ])
-          Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('🔒  '), Expanded(child: Text(t, style: TextStyle(color: p.text, height: 1.4)))])),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Padding(padding: EdgeInsets.only(right: 10, top: 2), child: Icon(ZI.lock, size: 16)), Expanded(child: Text(t, style: TextStyle(color: p.text, height: 1.4)))])),
         const Divider(height: 30),
         Pill('Sign out of all devices', outline: true, onTap: () async {
           final nav = Navigator.of(context);

@@ -1,21 +1,27 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../core/api.dart';
-import '../core/places.dart';
 import '../core/theme.dart';
+import '../ui/cards.dart';
 import '../ui/kit.dart';
+import '../ui/zi.dart';
 import 'place.dart';
 import 'posts.dart';
 import 'shell.dart';
 
-const _tabs = [
-  ['mix', 'For you'],
-  ['travellers', 'Travellers'],
-  ['places', 'Places'],
-  ['people', 'People'],
+/// Home's search bar bumps this, and Explore opens with the keyboard up.
+final exploreFocus = ValueNotifier<int>(0);
+
+const _chips = [
+  ['all', 'All'],
+  ['place', 'Places'],
   ['food', 'Food'],
+  ['tribe', 'People'],
+  ['cook', 'Cook along'],
+  ['travel', 'Travel'],
+  ['innovation', 'Built in Africa'],
   ['culture', 'Culture'],
+  ['posts', 'Community'],
 ];
 
 class ExploreScreen extends StatefulWidget {
@@ -25,81 +31,212 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  String _tab = 'mix';
-  String _q = '';
+  String _chip = 'all', _q = '';
+  final _search = TextEditingController();
+  final _focus = FocusNode();
+  Map? _home;
+  Object? _err;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    exploreFocus.addListener(_onFocus);
+    _loadHome();
+  }
+
+  @override
+  void dispose() {
+    exploreFocus.removeListener(_onFocus);
+    _search.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _onFocus() => _focus.requestFocus();
+
+  Future<void> _loadHome() async {
+    try {
+      final r = await api.get('/zl/explore');
+      if (mounted) setState(() {
+        _home = r;
+        _err = null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _err = e);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = context.p;
+    final searching = _q.isNotEmpty;
     return SafeArea(
       bottom: false,
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         TopBar(
-          title: Text('Explore', style: display(34, color: p.text)),
-          actions: [RoundBtn(Icons.map_outlined, onTap: () => Navigator.of(context).push(fade(const MapScreen())))],
+          title: Text('Explore', style: display(32, color: p.text)),
+          actions: [RoundBtn(ZI.map, onTap: () => Navigator.of(context).push(fade(const MapScreen())))],
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-          child: TextField(
-            onChanged: (v) => setState(() {
-              _q = v.trim().toLowerCase();
-              if (_q.isNotEmpty) _tab = 'places';
-            }),
-            decoration: InputDecoration(
-              hintText: 'Search 700+ places in Africa',
-              prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: p.line)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: p.line)),
-            ),
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+          child: SearchBox(controller: _search, focus: _focus, hint: 'Search places, dishes, people, videos', onChanged: (v) => setState(() => _q = v.trim())),
         ),
         SizedBox(
-          height: 58,
+          height: 56,
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
             scrollDirection: Axis.horizontal,
-            itemCount: _tabs.length,
+            itemCount: _chips.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (_, i) => Chip2(_tabs[i][1], on: _tab == _tabs[i][0], onTap: () => setState(() => _tab = _tabs[i][0])),
+            itemBuilder: (_, i) => Chip2(_chips[i][1], on: _chip == _chips[i][0], onTap: () => setState(() => _chip = _chips[i][0])),
           ),
         ),
         Expanded(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: _tab == 'places'
-                ? PlacesGrid(key: ValueKey('places$_q'), q: _q)
-                : _tab == 'travellers'
-                    ? const TravellersFeed(key: ValueKey('trav'))
-                    : PhotoFeed(key: ValueKey(_tab), topic: _tab),
-          ),
+          child: searching
+              ? _Results(key: ValueKey('q$_q$_chip'), q: _q, chip: _chip)
+              : _chip == 'all'
+                  ? (_loading ? const Loading() : _err != null && _home == null ? ErrorView(_err!, _loadHome) : _AllView(home: _home!, onRefresh: _loadHome, onMore: (c) => setState(() => _chip = c)))
+                  : _chip == 'posts'
+                      ? const CommunityFeed()
+                      : _Narrow(key: ValueKey(_chip), chip: _chip),
         ),
       ]),
     );
   }
 }
 
-/// Unsplash photos of African people, places and food, each with a story and photographer credit.
-class PhotoFeed extends StatefulWidget {
-  final String topic;
-  const PhotoFeed({super.key, required this.topic});
+/// A search field in the app's own style: glass pill, custom icon, clear button.
+class SearchBox extends StatelessWidget {
+  final TextEditingController? controller;
+  final FocusNode? focus;
+  final String hint;
+  final ValueChanged<String>? onChanged;
+  final VoidCallback? onTap;
+  final bool readOnly;
+  const SearchBox({super.key, this.controller, this.focus, required this.hint, this.onChanged, this.onTap, this.readOnly = false});
   @override
-  State<PhotoFeed> createState() => _PhotoFeedState();
+  Widget build(BuildContext context) {
+    final p = context.p;
+    final box = Container(
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(26), border: Border.all(color: p.line)),
+      child: Row(children: [
+        Icon(ZI.search, size: 21, color: p.sub),
+        const SizedBox(width: 10),
+        Expanded(
+          child: readOnly
+              ? Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.sub, fontSize: 15.5))
+              : TextField(controller: controller, focusNode: focus, onChanged: onChanged, textInputAction: TextInputAction.search, style: TextStyle(color: p.text, fontSize: 15.5), decoration: InputDecoration(isDense: true, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: hint, hintStyle: TextStyle(color: p.sub, fontSize: 15.5))),
+        ),
+        if (!readOnly && controller != null)
+          ListenableBuilder(listenable: controller!, builder: (_, __) => controller!.text.isEmpty ? const SizedBox() : GestureDetector(onTap: () { controller!.clear(); onChanged?.call(''); }, child: Icon(ZI.cancel, size: 20, color: p.sub))),
+      ]),
+    );
+    return readOnly ? Press(onTap: onTap, scale: .98, child: box) : box;
+  }
 }
 
-class _PhotoFeedState extends State<PhotoFeed> {
+/// First page: everything, in one slow, calm scroll. Order and picks change every time it opens.
+class _AllView extends StatelessWidget {
+  final Map home;
+  final Future<void> Function() onRefresh;
+  final ValueChanged<String> onMore;
+  const _AllView({required this.home, required this.onRefresh, required this.onMore});
+
+  List<Map> _l(dynamic x) => ((x as List?) ?? []).cast<Map>();
+
+  @override
+  Widget build(BuildContext context) {
+    final hero = _l(home['hero']);
+    final v = (home['videos'] as Map?) ?? {};
+    Widget more(String t, String chip, List<Map> items, Widget Function(Map) tile, double h) {
+      if (items.isEmpty) return const SizedBox();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionTitle(t, action: 'See all', onAction: () => onMore(chip)),
+        Rail(height: h, children: [for (final c in items) tile(c)]),
+      ]);
+    }
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(padding: const EdgeInsets.only(bottom: navSpace + 20), children: [
+        if (hero.isNotEmpty) HeroPager(items: hero),
+        more('Places with a story', 'place', _l(home['places']), (c) => StoryCard(c, width: 250, aspect: 1.55), 162),
+        more('Dishes to cook', 'food', _l(home['foods']), (c) => StoryCard(c, width: 250, aspect: 1.55), 162),
+        more('Cook along', 'cook', _l(v['cook']), (c) => VideoTile(c, width: 250), 212),
+        more('The people', 'tribe', _l(home['tribes']), (c) => PeopleDot(c), 118),
+        more('Travel through Africa', 'travel', _l(v['travel']), (c) => VideoTile(c, width: 250), 212),
+        more('Built in Africa', 'innovation', _l(v['innovation']), (c) => VideoTile(c, width: 250), 212),
+        more('Culture', 'culture', _l(v['culture']), (c) => VideoTile(c, width: 250), 212),
+        SectionTitle('From the community', action: 'See all', onAction: () => onMore('posts')),
+        const CommunityPreview(),
+      ]),
+    );
+  }
+}
+
+/// Swipeable "today" cards, each one a real story, with page dots.
+class HeroPager extends StatefulWidget {
+  final List<Map> items;
+  const HeroPager({super.key, required this.items});
+  @override
+  State<HeroPager> createState() => _HeroPagerState();
+}
+
+class _HeroPagerState extends State<HeroPager> {
+  final _pc = PageController(viewportFraction: .9);
+  int _i = 0;
+  @override
+  Widget build(BuildContext context) {
+    final p = context.p;
+    final w = MediaQuery.sizeOf(context).width * .9;
+    return Column(children: [
+      SizedBox(
+        height: w / 1.45,
+        child: PageView.builder(
+          controller: _pc,
+          itemCount: widget.items.length,
+          onPageChanged: (i) => setState(() => _i = i),
+          itemBuilder: (_, i) => Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: StoryCard(widget.items[i], aspect: 1.45, large: true)),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (var k = 0; k < widget.items.length; k++) AnimatedContainer(duration: const Duration(milliseconds: 250), margin: const EdgeInsets.symmetric(horizontal: 3), width: k == _i ? 20 : 6, height: 6, decoration: BoxDecoration(color: k == _i ? (p.dark ? Zc.lime : Zc.green) : p.line, borderRadius: BorderRadius.circular(3))),
+      ]),
+    ]);
+  }
+}
+
+/// One chip, as a two-column grid (or a single column for videos), loading more as you scroll.
+class _Narrow extends StatefulWidget {
+  final String chip;
+  const _Narrow({super.key, required this.chip});
+  @override
+  State<_Narrow> createState() => _NarrowState();
+}
+
+class _NarrowState extends State<_Narrow> {
   final _items = <Map>[];
-  int _next = 0;
-  bool _loading = false, _end = false;
-  Object? _err;
   final _sc = ScrollController();
+  final _seed = Random().nextInt(900) + 1;
+  int? _page = 0;
+  bool _busy = false;
+  Object? _err;
+
+  bool get _video => const ['cook', 'travel', 'innovation', 'culture'].contains(widget.chip);
 
   @override
   void initState() {
     super.initState();
-    _more();
     _sc.addListener(() {
-      if (_sc.position.pixels > _sc.position.maxScrollExtent - 1200) _more();
+      if (_sc.position.pixels > _sc.position.maxScrollExtent - 600) _more();
     });
+    _more();
   }
 
   @override
@@ -109,365 +246,109 @@ class _PhotoFeedState extends State<PhotoFeed> {
   }
 
   Future<void> _more() async {
-    if (_loading || _end) return;
-    setState(() => _loading = true);
+    if (_busy || _page == null) return;
+    setState(() => _busy = true);
     try {
-      final r = await api.get('/zl/discover?topic=${widget.topic}&page=$_next');
-      final list = (r['photos'] as List).cast<Map>();
-      final seen = _items.map((e) => e['id']).toSet();
+      final type = _video ? 'video' : widget.chip;
+      final cat = _video ? (widget.chip == 'cook' ? 'food' : widget.chip) : '';
+      final r = await api.get('/zl/list?type=$type&cat=$cat&page=$_page&seed=$_seed');
+      if (!mounted) return;
       setState(() {
-        _items.addAll(list.where((x) => !seen.contains(x['id'])));
-        _next = r['next'];
-        _end = list.isEmpty;
+        _items.addAll((r['items'] as List).cast<Map>());
+        _page = r['next'];
         _err = null;
       });
     } catch (e) {
-      setState(() => _err = e);
+      if (mounted) setState(() => _err = e);
     } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _refresh() async {
-    setState(() {
-      _items.clear();
-      _next = 0;
-      _end = false;
-    });
-    await _more();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_items.isEmpty && _err != null) return ErrorView(_err!, _more);
-    if (_items.isEmpty) return const Loading(label: 'Finding beautiful moments…');
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: ListView.builder(
-        controller: _sc,
-        padding: const EdgeInsets.only(top: 6, bottom: 120),
-        itemCount: _items.length + 1,
-        itemBuilder: (_, i) => i == _items.length ? (_loading ? const Padding(padding: EdgeInsets.all(24), child: Loading()) : const SizedBox(height: 40)) : PhotoCard(photo: _items[i]),
-      ),
-    );
-  }
-}
-
-class PhotoCard extends StatefulWidget {
-  final Map photo;
-  const PhotoCard({super.key, required this.photo});
-  @override
-  State<PhotoCard> createState() => _PhotoCardState();
-}
-
-class _PhotoCardState extends State<PhotoCard> {
-  late Map ph = Map.of(widget.photo);
-  bool _open = false, _burst = false;
-
-  Future<void> _like() async {
-    final was = ph['liked'] == true;
-    setState(() {
-      ph['liked'] = !was;
-      ph['likes'] = (ph['likes'] ?? 0) + (was ? -1 : 1);
-      if (!was) _burst = true;
-    });
-    if (!was) Future.delayed(const Duration(milliseconds: 700), () => mounted ? setState(() => _burst = false) : null);
-    try {
-      final r = await api.post('/zl/photo/like', {'photo': ph['id']});
-      setState(() {
-        ph['liked'] = r['liked'];
-        ph['likes'] = r['likes'];
-      });
-    } catch (e) {
-      if (mounted) toast(context, e);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final p = context.p;
-    final story = ph['story'] as Map?;
-    final by = ph['by'] as Map;
-    final ratio = ((ph['w'] ?? 4) / (ph['h'] ?? 5)).clamp(.62, 1.2).toDouble();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        GestureDetector(
-          onDoubleTap: ph['liked'] == true ? null : _like,
-          onTap: () => _openFull(context),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: AspectRatio(
-              aspectRatio: ratio,
-              child: Stack(fit: StackFit.expand, children: [
-                Hero(tag: 'ph-${ph['id']}', child: NetImg(ph['img'], placeholder: _hex(ph['color']))),
-                const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black38, Colors.transparent, Colors.black87], stops: [0, .3, 1]))),
-                // credit the photographer, always
-                Positioned(
-                  left: 12,
-                  top: 12,
-                  right: 12,
-                  child: Row(children: [
-                    Press(
-                      onTap: () => launchUrl(Uri.parse(by['link']), mode: LaunchMode.externalApplication),
-                      child: Glass(
-                        radius: 30,
-                        padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
-                        tint: Colors.black26,
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Avatar(by['photo'], by['name'] ?? '', size: 28),
-                          const SizedBox(width: 8),
-                          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(by['name'] ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
-                            const Text('on Unsplash', style: TextStyle(color: Colors.white70, fontSize: 10.5)),
-                          ]),
-                        ]),
-                      ),
-                    ),
-                  ]),
-                ),
-                Positioned(
-                  left: 18,
-                  right: 18,
-                  bottom: 16,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if ((ph['place'] ?? story?['country'] ?? '').toString().isNotEmpty)
-                      Row(children: [
-                        const Icon(Icons.place_rounded, color: Colors.white70, size: 14),
-                        const SizedBox(width: 3),
-                        Flexible(child: Text((ph['place'] as String?)?.isNotEmpty == true ? ph['place'] : story?['country'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12.5))),
-                      ]),
-                    Text(story?['title'] ?? _cap(ph['alt'] ?? ''), maxLines: 2, overflow: TextOverflow.ellipsis, style: display(28, italic: true, color: Colors.white)),
-                  ]),
-                ),
-                Center(
-                  child: AnimatedScale(
-                    scale: _burst ? 1 : 0,
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.elasticOut,
-                    child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 96, shadows: [Shadow(color: Colors.black38, blurRadius: 20)]),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-          child: Row(children: [
-            _act(ph['liked'] == true ? Icons.favorite_rounded : Icons.favorite_border_rounded, '${ph['likes'] ?? 0}', _like, color: ph['liked'] == true ? Zc.danger : null),
-            _act(Icons.mode_comment_outlined, '${ph['comments'] ?? 0}', () => _comments(context)),
-            _act(Icons.ios_share_rounded, '', () {
-              SharePlus.instance.share(ShareParams(text: '${story?['title'] ?? 'Africa'} 🌍\nPhoto by ${by['name']} on Unsplash\n${ph['link']}'));
-              api.post('/zl/photo/use', {'photo': ph['id']}).catchError((_) => null);
-            }),
-            const Spacer(),
-            if (story != null)
-              Press(
-                onTap: () => setState(() => _open = !_open),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: p.card2, borderRadius: BorderRadius.circular(18)),
-                  child: Row(children: [
-                    Icon(Icons.auto_stories_rounded, size: 16, color: p.text),
-                    const SizedBox(width: 6),
-                    Text(_open ? 'Hide story' : 'The story', style: TextStyle(color: p.text, fontWeight: FontWeight.w600, fontSize: 13)),
-                  ]),
-                ),
-              ),
-          ]),
-        ),
-        if (story != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-            child: Text(story['caption'] ?? '', style: TextStyle(color: p.text, fontSize: 15, height: 1.45)),
-          ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 300),
-          child: _open && story != null
-              ? Container(
-                  margin: const EdgeInsets.fromLTRB(0, 10, 0, 0),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: p.line)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('History & culture', style: TextStyle(color: p.sub, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8)),
-                    const SizedBox(height: 6),
-                    Text(story['history'] ?? '', style: TextStyle(color: p.text, height: 1.55)),
-                  ]),
-                )
-              : const SizedBox(width: double.infinity),
-        ),
-      ]),
+    if (_items.isEmpty) {
+      if (_busy) return const Loading();
+      if (_err != null) return ErrorView(_err!, _more);
+      return Center(child: Padding(padding: const EdgeInsets.all(40), child: Text(widget.chip == 'place' ? 'Places are being given their photos and stories one by one. Check back soon.' : 'Nothing here yet.', textAlign: TextAlign.center, style: TextStyle(color: p.sub, height: 1.4))));
+    }
+    final pad = EdgeInsets.fromLTRB(20, 6, 20, navSpace + 20);
+    if (_video) {
+      return ListView.separated(controller: _sc, padding: pad, itemCount: _items.length + (_busy ? 1 : 0), separatorBuilder: (_, __) => const SizedBox(height: 20), itemBuilder: (_, i) => i >= _items.length ? const Loading() : VideoTile(_items[i]));
+    }
+    return GridView.builder(
+      controller: _sc,
+      padding: pad,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.05),
+      itemCount: _items.length,
+      itemBuilder: (_, i) => StoryCard(_items[i], aspect: 1.05),
     );
   }
-
-  Widget _act(IconData i, String n, VoidCallback onTap, {Color? color}) => Press(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          child: Row(children: [
-            Icon(i, size: 24, color: color ?? context.p.text),
-            if (n.isNotEmpty && n != '0') Padding(padding: const EdgeInsets.only(left: 4, right: 6), child: Text(n, style: TextStyle(color: context.p.text, fontWeight: FontWeight.w600))),
-          ]),
-        ),
-      );
-
-  void _openFull(BuildContext context) {
-    api.post('/zl/photo/use', {'photo': ph['id']}).catchError((_) => null);
-    Navigator.of(context).push(fade(Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(children: [
-        Positioned.fill(child: InteractiveViewer(child: Hero(tag: 'ph-${ph['id']}', child: NetImg(ph['img'], fit: BoxFit.contain)))),
-        SafeArea(child: Padding(padding: const EdgeInsets.all(14), child: RoundBtn(Icons.close_rounded, onImage: true, onTap: () => Navigator.pop(context)))),
-        Positioned(
-          left: 16,
-          right: 16,
-          bottom: 30,
-          child: Text('Photo by ${(ph['by'] as Map)['name']} on Unsplash', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
-        ),
-      ]),
-    )));
-  }
-
-  void _comments(BuildContext context) async {
-    await showModalBottomSheet(context: context, isScrollControlled: true, builder: (_) => _PhotoComments(id: ph['id']));
-    try {
-      final r = await api.get('/zl/photo/comments?photo=${ph['id']}');
-      if (mounted) setState(() => ph['comments'] = (r['comments'] as List).length);
-    } catch (_) {}
-  }
-
-  static String _cap(String s) => s.isEmpty ? 'Africa' : s[0].toUpperCase() + s.substring(1);
-  static Color? _hex(String? h) => h == null || h.length != 7 ? null : Color(int.parse('FF${h.substring(1)}', radix: 16));
 }
 
-class _PhotoComments extends StatefulWidget {
-  final String id;
-  const _PhotoComments({required this.id});
+/// Search: results from every kind of thing, grouped, or only the chosen kind.
+class _Results extends StatefulWidget {
+  final String q, chip;
+  const _Results({super.key, required this.q, required this.chip});
   @override
-  State<_PhotoComments> createState() => _PhotoCommentsState();
+  State<_Results> createState() => _ResultsState();
 }
 
-class _PhotoCommentsState extends State<_PhotoComments> {
-  List? _c;
-  final _t = TextEditingController();
+class _ResultsState extends State<_Results> {
+  Map<String, List<Map>>? _r;
+
   @override
   void initState() {
     super.initState();
-    _load();
+    Future.delayed(const Duration(milliseconds: 350), _go);
   }
 
-  Future<void> _load() async {
+  Future<void> _go() async {
+    if (!mounted) return;
+    final q = Uri.encodeComponent(widget.q);
+    final types = ['place', 'food', 'tribe', 'video'];
     try {
-      final r = await api.get('/zl/photo/comments?photo=${widget.id}');
-      if (mounted) setState(() => _c = r['comments']);
+      final out = await Future.wait(types.map((t) => api.get('/zl/list?type=$t&q=$q&page=0').then((r) => (r['items'] as List).cast<Map>()).catchError((_) => <Map>[])));
+      if (mounted) setState(() => _r = {for (var i = 0; i < types.length; i++) types[i]: out[i]});
     } catch (_) {
-      if (mounted) setState(() => _c = []);
-    }
-  }
-
-  Future<void> _send() async {
-    final t = _t.text.trim();
-    if (t.isEmpty) return;
-    _t.clear();
-    try {
-      final c = await api.post('/zl/photo/comment', {'photo': widget.id, 'text': t});
-      setState(() => _c = [c, ...?_c]);
-    } catch (e) {
-      if (mounted) toast(context, e);
+      if (mounted) setState(() => _r = {});
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final p = context.p;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * .65,
-        child: Column(children: [
-          Text('Comments', style: display(24, color: p.text)),
-          Expanded(
-            child: _c == null
-                ? const Loading()
-                : _c!.isEmpty
-                    ? Center(child: Text('Say something about this moment 💬', style: TextStyle(color: p.sub)))
-                    : ListView(padding: const EdgeInsets.all(16), children: [
-                        for (final c in _c!)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 14),
-                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Avatar(c['ph'], c['n'] ?? c['a'] ?? '', size: 34),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('${(c['n'] as String?)?.isNotEmpty == true ? c['n'] : c['a']} · ${ago(c['at'])}', style: TextStyle(color: p.sub, fontSize: 12.5, fontWeight: FontWeight.w600)),
-                                  Text(c['t'], style: TextStyle(color: p.text, height: 1.4)),
-                                ]),
-                              ),
-                            ]),
-                          ),
-                      ]),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 10, 10),
-              child: Row(children: [
-                Expanded(child: TextField(controller: _t, decoration: const InputDecoration(hintText: 'Add a comment…'))),
-                IconButton(onPressed: _send, icon: Icon(Icons.send_rounded, color: p.dark ? Colors.white : Zc.green)),
-              ]),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// Grid of the places library, with category filters.
-class PlacesGrid extends StatefulWidget {
-  final String q;
-  const PlacesGrid({super.key, this.q = ''});
-  @override
-  State<PlacesGrid> createState() => _PlacesGridState();
-}
-
-class _PlacesGridState extends State<PlacesGrid> {
-  String? _cat;
-  @override
-  Widget build(BuildContext context) {
-    final list = Places.all.where((p) => p.photo && (_cat == null || p.cat == _cat) && (widget.q.isEmpty || p.name.toLowerCase().contains(widget.q) || p.country.toLowerCase().contains(widget.q))).toList();
-    return CustomScrollView(slivers: [
-      SliverToBoxAdapter(
-        child: SizedBox(
-          height: 48,
-          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), children: [
-            for (final c in [null, ...Places.cats])
-              Padding(padding: const EdgeInsets.only(right: 8), child: Chip2(c ?? 'All', on: _cat == c, onTap: () => setState(() => _cat = c))),
-          ]),
-        ),
-      ),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-        sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .72),
-          itemCount: list.length,
-          itemBuilder: (_, i) => PlaceCard(place: list[i]),
-        ),
-      ),
+    if (_r == null) return const Loading();
+    final total = _r!.values.fold<int>(0, (a, b) => a + b.length);
+    if (total == 0) return Center(child: Padding(padding: const EdgeInsets.all(40), child: Text('Nothing found for "${widget.q}". Try a country, a dish, or a people.', textAlign: TextAlign.center, style: TextStyle(color: p.sub, height: 1.4))));
+    Widget sec(String t, String k, Widget Function(Map) tile, double h) => (_r![k] ?? []).isEmpty ? const SizedBox() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SectionTitle(t), Rail(height: h, children: [for (final c in _r![k]!) tile(c)])]);
+    return ListView(padding: const EdgeInsets.only(bottom: navSpace + 20), children: [
+      sec('Places', 'place', (c) => StoryCard(c, width: 230, aspect: 1.5), 150),
+      sec('Dishes', 'food', (c) => StoryCard(c, width: 230, aspect: 1.5), 150),
+      sec('People', 'tribe', (c) => PeopleDot(c), 118),
+      sec('Videos', 'video', (c) => VideoTile(c, width: 250), 212),
     ]);
   }
 }
 
-/// Real posts from people who visited places.
-class TravellersFeed extends StatefulWidget {
-  const TravellersFeed({super.key});
+/// A few community posts at the bottom of the first page.
+class CommunityPreview extends StatelessWidget {
+  const CommunityPreview({super.key});
   @override
-  State<TravellersFeed> createState() => _TravellersFeedState();
+  Widget build(BuildContext context) => const CommunityFeed(limit: 4, shrink: true);
 }
 
-class _TravellersFeedState extends State<TravellersFeed> {
+/// Posts from people, shuffled every time so it is never the same feed twice. Anyone can post, no trip needed.
+class CommunityFeed extends StatefulWidget {
+  final int limit;
+  final bool shrink;
+  const CommunityFeed({super.key, this.limit = 12, this.shrink = false});
+  @override
+  State<CommunityFeed> createState() => _CommunityFeedState();
+}
+
+class _CommunityFeedState extends State<CommunityFeed> {
   List _posts = [];
   Map _who = {}, _extras = {};
   bool _loading = true;
@@ -481,10 +362,11 @@ class _TravellersFeedState extends State<TravellersFeed> {
 
   Future<void> _load() async {
     try {
-      final r = await api.get('/feed?n=40');
-      final posts = (r['posts'] as List);
+      final r = await api.get('/feed?n=50&mix=1');
+      final posts = ((r['posts'] as List)..shuffle(Random())).take(widget.limit).toList();
       final ids = posts.map((x) => x['id']).join(',');
       final ex = ids.isEmpty ? {'extras': {}} : await api.get('/zl/post-extras?ids=${Uri.encodeComponent(ids)}');
+      if (!mounted) return;
       setState(() {
         _posts = posts;
         _who = r['who'] ?? {};
@@ -492,7 +374,7 @@ class _TravellersFeedState extends State<TravellersFeed> {
         _err = null;
       });
     } catch (e) {
-      setState(() => _err = e);
+      if (mounted) setState(() => _err = e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -500,22 +382,22 @@ class _TravellersFeedState extends State<TravellersFeed> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Loading();
-    if (_err != null) return ErrorView(_err!, _load);
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 120), children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Pill('Share a visit', icon: Icons.add_a_photo_rounded, onTap: () async {
-            final ok = await Navigator.of(context).push(fade(const NewPostScreen()));
-            if (ok == true) _load();
-          }),
-        ),
-        if (_posts.isEmpty) Padding(padding: const EdgeInsets.all(30), child: Text('No visits yet. Be the first to share one!', textAlign: TextAlign.center, style: TextStyle(color: context.p.sub))),
-        for (final p in _posts) PostCard(post: p, who: _who, extra: _extras[p['id']]),
-        if (_posts.isNotEmpty) Center(child: TextButton(onPressed: () => Shell.of(context)?.go(3), child: const Text('Ask Nuru where to go next →'))),
-      ]),
+    final p = context.p;
+    final share = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      child: Pill('Share something', icon: ZI.edit, outline: true, height: 50, onTap: () async {
+        final ok = await Navigator.of(context).push(fade(const NewPostScreen()));
+        if (ok == true) _load();
+      }),
     );
+    final body = <Widget>[
+      share,
+      if (_loading) const Padding(padding: EdgeInsets.all(30), child: Loading()),
+      if (_err != null && _posts.isEmpty) Padding(padding: const EdgeInsets.all(20), child: ErrorView(_err!, _load)),
+      if (!_loading && _err == null && _posts.isEmpty) Padding(padding: const EdgeInsets.all(30), child: Text('No posts yet. Share what you are building, cooking or exploring.', textAlign: TextAlign.center, style: TextStyle(color: p.sub, height: 1.4))),
+      for (final x in _posts) PostCard(post: x, who: _who, extra: _extras[x['id']]),
+    ];
+    if (widget.shrink) return Column(children: body);
+    return RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.only(bottom: navSpace + 20), children: body));
   }
 }

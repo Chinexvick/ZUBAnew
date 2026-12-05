@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:ui';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../ui/zi.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
@@ -13,6 +14,7 @@ import '../core/langs.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../ui/kit.dart';
+import '../ui/dot_orb.dart';
 import '../ui/nuru_bot.dart';
 import 'settings.dart';
 import 'shell.dart';
@@ -59,25 +61,30 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
   final _input = TextEditingController();
   final _sc = ScrollController();
   late final _ring = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  final _queue = <Map>[]; // clips waiting to play, in order
+  Future<Map>? _restClip; // the rest of the reply, fetched while the first sentence plays
+  bool _hands = true; // keep listening after Nuru finishes talking
+  int _turn = 0; // lets an interrupted reply stop queuing audio
+  Timer? _pulse;
 
   @override
   void initState() {
     super.initState();
     _travel = widget.travel != null;
     if (_travel) _trip = {'kind': widget.travel};
-    _player.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _phase = _Phase.idle);
-    });
+    _player.onPlayerComplete.listen((_) => _playNext());
     if (widget.opening != null) {
       _voice = false;
       WidgetsBinding.instance.addPostFrameCallback((_) => _send(widget.opening!));
     } else {
-      _suggest = ['Where should I travel in Africa?', 'Teach me a ${store.language} greeting', 'Book me a flight ✈️'];
+      _suggest = ['Where should I travel in Africa?', 'Teach me a ${store.language} greeting', 'Help me book a flight'];
     }
   }
 
   @override
   void dispose() {
+    _turn++;
+    _pulse?.cancel();
     _ampSub?.cancel();
     _silence?.cancel();
     _maxTimer?.cancel();
@@ -90,6 +97,9 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
   // ---------------------------------------------------------------- talking
   Future<void> _send(String text, {String? audio}) async {
     if (text.trim().isEmpty && audio == null) return;
+    _turn++;
+    _queue.clear();
+    _restClip = null;
     await _player.stop();
     final history = _msgs.where((m) => m.role != 'card').map((m) => {'role': m.role, 'text': m.text}).toList();
     setState(() {
@@ -126,8 +136,15 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
       });
       _scroll();
       if (r['audio'] != null && _voice) {
-        setState(() => _phase = _Phase.speaking);
-        await _player.play(BytesSource(base64Decode(r['audio']), mimeType: r['audioType']));
+        final turn = ++_turn;
+        _queue
+          ..clear()
+          ..add({'audio': r['audio'], 'type': r['audioType']});
+        final rest = (r['rest'] ?? '').toString();
+        _restClip = rest.isEmpty ? null : _fetchSay(rest);
+        _playNext(turn: turn);
+      } else if (_voice) {
+        _afterSpeaking();
       }
       if (r['ready'] == true && _trip != null) _search();
     } catch (e) {
@@ -138,6 +155,49 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
         _msgs.add(Msg('nuru', e is ApiError ? e.message : 'Oops, I lost my connection for a second. Can you say that again?'));
       });
     }
+  }
+
+  Future<Map> _fetchSay(String text) async {
+    final r = await api.post('/zl/nuru/say', {'text': text, 'voice': store.prefs['voice'] ?? 'amara', 'language': _lang}, const Duration(seconds: 40));
+    return {'audio': r['audio'], 'type': r['type']};
+  }
+
+  Future<void> _playNext({int? turn}) async {
+    if (!mounted || (turn != null && turn != _turn)) return;
+    if (_queue.isEmpty && _restClip != null) {
+      final f = _restClip!;
+      _restClip = null;
+      try {
+        _queue.add(await f);
+      } catch (_) {}
+    }
+    if (_queue.isEmpty) return _afterSpeaking();
+    final c = _queue.removeAt(0);
+    setState(() => _phase = _Phase.speaking);
+    _startPulse();
+    try {
+      await _player.play(BytesSource(base64Decode(c['audio']), mimeType: c['type']));
+    } catch (_) {
+      _afterSpeaking();
+    }
+  }
+
+  void _startPulse() {
+    _pulse?.cancel();
+    final r = Random();
+    _pulse = Timer.periodic(const Duration(milliseconds: 90), (_) {
+      if (_phase != _Phase.speaking) return _pulse?.cancel();
+      _level.value = (.25 + r.nextDouble() * .6);
+    });
+  }
+
+  /// Nuru has finished: back to listening, like a real conversation.
+  void _afterSpeaking() {
+    _pulse?.cancel();
+    _level.value = 0;
+    if (!mounted) return;
+    setState(() => _phase = _Phase.idle);
+    if (_hands && _voice && _msgs.isNotEmpty) Future.delayed(const Duration(milliseconds: 350), () => mounted && _phase == _Phase.idle && _voice && _hands ? _toggleMic() : null);
   }
 
   Future<void> _search() async {
@@ -176,8 +236,13 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
   Future<void> _toggleMic() async {
     if (_phase == _Phase.listening) return _stopListening(send: true);
     if (_phase == _Phase.speaking) {
+      _turn++;
+      _queue.clear();
+      _restClip = null;
+      _pulse?.cancel();
       await _player.stop();
       setState(() => _phase = _Phase.idle);
+      return;
     }
     if (_phase == _Phase.thinking) return;
     final ok = await Permission.microphone.request();
@@ -268,23 +333,19 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
   Widget _header(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
         child: Row(children: [
-          if (widget.standalone)
-            RoundBtn(Icons.arrow_back_ios_new_rounded, size: 40, onTap: () => Navigator.pop(context))
-          else
-            RoundBtn(Icons.home_rounded, size: 40, onTap: () => Shell.of(context)?.go(0)),
-          const SizedBox(width: 8),
+          if (widget.standalone) RoundBtn(ZI.chev_left, size: 40, onTap: () => Navigator.pop(context)) else const SizedBox(width: 40),
           Expanded(
             child: Press(
               onTap: _pickLanguage,
               child: Column(children: [
-                Text(_travel ? 'Nuru · Travel' : 'Nuru', style: display(22, italic: true, color: Colors.white)),
-                Text('Speaking $_lang ▾', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                Text(_travel ? 'Nuru · Travel' : 'Nuru', style: display(20, color: Colors.white)),
+                Row(mainAxisSize: MainAxisSize.min, children: [Text(_lang, style: const TextStyle(color: Colors.white54, fontSize: 12.5)), const SizedBox(width: 3), const Icon(ZI.chev_down, size: 14, color: Colors.white54)]),
               ]),
             ),
           ),
-          RoundBtn(Icons.record_voice_over_rounded, size: 40, onTap: () => Navigator.of(context).push(fade(const VoiceSettings()))),
+          RoundBtn(ZI.volume, size: 40, onTap: () => Navigator.of(context).push(fade(const VoiceSettings()))),
           const SizedBox(width: 8),
-          RoundBtn(_voice ? Icons.chat_bubble_outline_rounded : Icons.graphic_eq_rounded, size: 40, onTap: () async {
+          RoundBtn(_voice ? ZI.comment : ZI.graphic_eq, size: 40, onTap: () async {
             if (_phase == _Phase.listening) await _stopListening(send: false);
             setState(() => _voice = !_voice);
             _scroll();
@@ -300,7 +361,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
         height: MediaQuery.sizeOf(context).height * .7,
         child: ListView(children: [
           for (final l in ['English', ...languages.keys])
-            ListTile(title: Text(l), subtitle: l == 'English' ? null : Text(languages[l]!), trailing: l == _lang ? const Icon(Icons.check_rounded, color: Zc.lime) : null, onTap: () => Navigator.pop(context, l)),
+            ListTile(title: Text(l), subtitle: l == 'English' ? null : Text(languages[l]!), trailing: l == _lang ? const Icon(ZI.check, color: Zc.lime) : null, onTap: () => Navigator.pop(context, l)),
         ]),
       ),
     );
@@ -311,59 +372,53 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
   }
 
 
+  OrbMode get _mode => switch (_phase) { _Phase.listening => OrbMode.listening, _Phase.thinking => OrbMode.thinking, _Phase.speaking => OrbMode.speaking, _ => OrbMode.idle };
+
   Widget _voiceView(BuildContext context) {
     final lastNuru = _msgs.lastWhere((m) => m.role == 'nuru', orElse: () => Msg('nuru', ''));
     final lastUser = _msgs.lastWhere((m) => m.role == 'user', orElse: () => Msg('user', ''));
     final lastCard = _msgs.isNotEmpty && _msgs.last.role == 'card' ? _msgs.last : null;
     final fresh = _msgs.isEmpty && _phase == _Phase.idle;
-    final listening = _phase == _Phase.listening;
-    // The video's AI screen: a small glowing head on top, "Hey … / How can I help you?",
-    // "Things you can do" glass tiles, and an input pill with the orb at the bottom.
-    // While listening or talking the head comes forward into a soft spotlight.
-    String big;
-    if (listening) {
-      big = "I'm listening…";
+    final h = MediaQuery.sizeOf(context).height;
+    final orb = min(270.0, h * .29);
+    final label = switch (_phase) { _Phase.listening => 'Listening', _Phase.thinking => 'Thinking', _Phase.speaking => 'Speaking', _ => fresh ? 'Tap the dots to talk' : 'Tap to talk' };
+    String caption;
+    if (_phase == _Phase.listening) {
+      caption = '';
     } else if (_phase == _Phase.thinking) {
-      big = lastUser.text.isNotEmpty ? lastUser.text : 'Thinking…';
-    } else if (lastNuru.text.isNotEmpty) {
-      big = lastNuru.text;
+      caption = lastUser.text;
     } else {
-      big = 'How can I help you?';
+      caption = lastNuru.text;
     }
     return Column(key: const ValueKey('voice'), children: [
-      AnimatedContainer(
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeOutCubic,
-        height: fresh ? 150 : min(330, MediaQuery.sizeOf(context).height * .38),
-        child: Center(
-          child: NuruBot(
-            size: fresh ? 190 : min(400, MediaQuery.sizeOf(context).height * .46),
-            dark: true,
-            emotion: _phase == _Phase.thinking ? 'thinking' : _emotion,
-            talking: _phase == _Phase.speaking,
-            listening: listening,
-            level: listening ? _level : null,
-            look: listening ? const Offset(0, .1) : Offset.zero,
-          ),
+      const SizedBox(height: 8),
+      Press(
+        onTap: _toggleMic,
+        scale: .98,
+        child: SizedBox(
+          height: orb + 20,
+          child: Center(child: ValueListenableBuilder<double>(valueListenable: _level, builder: (_, v, __) => DotOrb(size: orb, level: v, mode: _mode))),
         ),
       ),
-      Text('👋 Hey ${store.firstName}', style: display(20, italic: true, color: Colors.white70)),
-      const SizedBox(height: 4),
+      Text(label.toUpperCase(), style: TextStyle(color: _phase == _Phase.idle ? Colors.white38 : Zc.lime, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.8)),
+      const SizedBox(height: 14),
       Expanded(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 26),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child: Column(key: ValueKey('$_phase${_msgs.length}'), children: [
-              Text(
-                big,
-                textAlign: TextAlign.center,
-                style: big.length > 60 ? display(24, color: Colors.white) : const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w600, height: 1.15, letterSpacing: -.6),
-              ),
-              if (fresh) ...[const SizedBox(height: 22), _thingsYouCanDo(context)],
+              if (fresh) ...[
+                Text('Hi ${store.firstName}', textAlign: TextAlign.center, style: display(30, color: Colors.white)),
+                const SizedBox(height: 6),
+                const Text('Ask me anything about Africa, out loud.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60, fontSize: 16)),
+                const SizedBox(height: 24),
+                _ideas(context),
+              ] else if (caption.isNotEmpty)
+                Text(caption, textAlign: TextAlign.center, style: _phase == _Phase.thinking ? const TextStyle(color: Colors.white54, fontSize: 18, height: 1.4) : (caption.length > 90 ? const TextStyle(color: Colors.white, fontSize: 19, height: 1.45, fontWeight: FontWeight.w500) : display(25, color: Colors.white))),
               if (lastCard != null && _phase == _Phase.idle) ...[
-                const SizedBox(height: 14),
-                Press(onTap: () => setState(() => _voice = false), child: const Glass(radius: 20, child: Row(children: [Icon(Icons.flight_rounded, color: Zc.lime), SizedBox(width: 10), Expanded(child: Text('Your options are ready. Tap to see them.', style: TextStyle(color: Colors.white)))]))),
+                const SizedBox(height: 16),
+                Press(onTap: () => setState(() => _voice = false), child: const Glass(radius: 20, child: Row(children: [Icon(ZI.flight, color: Zc.lime), SizedBox(width: 10), Expanded(child: Text('Your options are ready. Tap to see them.', style: TextStyle(color: Colors.white)))]))),
               ],
             ]),
           ),
@@ -377,135 +432,68 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
           ]),
         ),
       const SizedBox(height: 10),
-      _inputPill(context),
-      const SizedBox(height: 14),
+      _controls(context),
+      const SizedBox(height: navSpace - 20),
     ]);
   }
 
-  /// "+ Ask destinations, hotels…  🎙  (orb)" — the bottom bar from the video.
-  Widget _inputPill(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(children: [
-          Expanded(
-            child: Press(
-              onTap: () => setState(() => _voice = false),
-              child: Glass(
-                radius: 32,
-                padding: const EdgeInsets.fromLTRB(18, 0, 14, 0),
-                tint: Colors.white.withValues(alpha: .07),
-                child: SizedBox(
-                  height: 62,
-                  child: Row(children: [
-                    const Icon(Icons.add_rounded, color: Colors.white70),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _phase == _Phase.listening ? 'Listening…' : (_travel ? 'Where do you want to go?' : 'Ask destinations, phrases, food…'),
-                        style: TextStyle(color: _phase == _Phase.listening ? Zc.lime : Colors.white54, fontSize: 14.5),
-                      ),
-                    ),
-                    Icon(Icons.keyboard_alt_outlined, color: Colors.white.withValues(alpha: .6), size: 20),
-                  ]),
-                ),
-              ),
+  /// Three plain controls: type instead, the big talk button, and hands-free.
+  Widget _controls(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          _ctl(ZI.keyboard, 'Type', () => setState(() => _voice = false)),
+          Press(
+            onTap: _toggleMic,
+            child: Container(
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: _phase == _Phase.listening || _phase == _Phase.speaking ? Colors.white : Zc.lime, boxShadow: [BoxShadow(color: Zc.lime.withValues(alpha: .35), blurRadius: 28)]),
+              child: Icon(_phase == _Phase.listening || _phase == _Phase.speaking ? ZI.stop : ZI.mic, color: Colors.black, size: 30),
             ),
           ),
-          const SizedBox(width: 10),
-          _orb(context),
+          _ctl(ZI.graphic_eq, 'Hands-free', () => setState(() => _hands = !_hands), on: _hands),
         ]),
       );
 
-  Widget _thingsYouCanDo(BuildContext context) {
-    final items = [
-      ['🧭', 'Discover', 'favourite place', 'Surprise me with a beautiful place in Africa I have never heard of'],
-      ['✈️', 'Flight', 'booking', 'I want to book a flight'],
-      ['🍲', 'Best', 'local food', 'What African dish should I try this week, and how do I make it?'],
-      ['🗣️', 'Practise', store.language, "Let's practise ${store.language}, start easy"],
-    ];
-    Widget tile(List it, double h) => Press(
-          onTap: () {
-            if ((it[3] as String).contains('flight')) {
-              _travel = true;
-              _trip = {'kind': 'flight'};
-            }
-            _send(it[3] as String);
-          },
-          child: Container(
-            height: h,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withValues(alpha: .16), Colors.white.withValues(alpha: .04)]),
-              border: Border.all(color: Colors.white.withValues(alpha: .1)),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 18, offset: const Offset(0, 10))],
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(it[0] as String, style: const TextStyle(fontSize: 26)),
-              const Spacer(),
-              Text(it[1] as String, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 16)),
-              Text(it[2] as String, style: display(19, italic: true, color: Colors.white70)),
-            ]),
-          ),
-        );
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Padding(padding: EdgeInsets.only(left: 4, bottom: 10), child: Text('Things you can do!', style: TextStyle(color: Colors.white54, fontSize: 12.5))),
-      // staggered like the video: the right column sits higher
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: Column(children: [const SizedBox(height: 26), tile(items[0], 132), const SizedBox(height: 10), tile(items[2], 132)])),
-        const SizedBox(width: 10),
-        Expanded(child: Column(children: [tile(items[1], 132), const SizedBox(height: 10), tile(items[3], 132)])),
-      ]),
-    ]);
-  }
-
-  /// The glowing glass orb: breathes when idle, ripples with your voice, spins while Nuru thinks.
-  Widget _orb(BuildContext context) {
-    return Press(
-      onTap: _toggleMic,
-      child: SizedBox(
-        width: 66,
-        height: 66,
-        child: AnimatedBuilder(
-          animation: Listenable.merge([_ring, _level]),
-          builder: (_, __) {
-            final t = _ring.value * 2 * pi;
-            final lv = _phase == _Phase.listening ? _level.value : (_phase == _Phase.speaking ? (.3 + .25 * sin(t * 6).abs()) : .0);
-            final thinking = _phase == _Phase.thinking;
-            return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-              for (var i = 0; i < 3; i++)
-                Container(
-                  width: 56 + (i + 1) * 8 * (.3 + lv * 1.8) + (thinking ? 0 : sin(t + i) * 2),
-                  height: 56 + (i + 1) * 8 * (.3 + lv * 1.8) + (thinking ? 0 : sin(t + i) * 2),
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Zc.lime.withValues(alpha: (.22 - i * .06) + lv * .2), width: 1.4)),
-                ),
-              ClipOval(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: SweepGradient(transform: GradientRotation(thinking ? t * 3 : t), colors: [Zc.lime.withValues(alpha: .9), Colors.white.withValues(alpha: .25), Zc.leaf.withValues(alpha: .7), Zc.lime.withValues(alpha: .9)]),
-                      boxShadow: [BoxShadow(color: Zc.lime.withValues(alpha: .35 + lv * .5), blurRadius: 30 + lv * 30, spreadRadius: lv * 6)],
-                    ),
-                    child: Container(
-                      margin: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: .55), border: Border.all(color: Colors.white24)),
-                      child: Icon(
-                        _phase == _Phase.listening ? Icons.stop_rounded : (_phase == _Phase.speaking ? Icons.pause_rounded : (thinking ? Icons.more_horiz_rounded : Icons.mic_rounded)),
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ]);
-          },
+  Widget _ctl(IconData i, String t, VoidCallback f, {bool on = false}) => Press(
+        onTap: f,
+        child: SizedBox(
+          width: 84,
+          child: Column(children: [
+            Container(width: 48, height: 48, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? Zc.lime.withValues(alpha: .18) : Colors.white.withValues(alpha: .08), border: Border.all(color: on ? Zc.lime.withValues(alpha: .6) : Colors.white12)), child: Icon(i, color: on ? Zc.lime : Colors.white70, size: 22)),
+            const SizedBox(height: 6),
+            Text(t, maxLines: 1, textAlign: TextAlign.center, style: TextStyle(color: on ? Zc.lime : Colors.white54, fontSize: 11.5, fontWeight: on ? FontWeight.w700 : FontWeight.w400)),
+          ]),
         ),
-      ),
-    );
+      );
+
+  Widget _ideas(BuildContext context) {
+    final items = <(IconData, String, String)>[
+      (ZI.explore, 'Surprise me with a place', 'Surprise me with a beautiful place in Africa I have never heard of'),
+      (ZI.flight, 'Help me book a flight', 'I want to book a flight'),
+      (ZI.utensils, 'What should I cook?', 'What African dish should I try this week, and how do I make it?'),
+      (ZI.translate, 'Practise ${store.language}', "Let's practise ${store.language}, start easy"),
+    ];
+    return Column(children: [
+      for (final it in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Press(
+            onTap: () {
+              if (it.$3.contains('flight')) {
+                _travel = true;
+                _trip = {'kind': 'flight'};
+              }
+              _send(it.$3);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Colors.white.withValues(alpha: .06), border: Border.all(color: Colors.white.withValues(alpha: .1))),
+              child: Row(children: [Icon(it.$1, color: Zc.lime, size: 22), const SizedBox(width: 14), Expanded(child: Text(it.$2, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15.5))), const Icon(ZI.chev_right, color: Colors.white38, size: 18)]),
+            ),
+          ),
+        ),
+    ]);
   }
 
   Widget _chatView(BuildContext context) {
@@ -519,9 +507,9 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
             if (_msgs.isEmpty && i == 0) {
               return Column(children: [
                 const SizedBox(height: 20),
-                NuruBot(size: 170, emotion: _emotion),
+                const DotOrb(size: 170),
                 const SizedBox(height: 10),
-                Text('Hey ${store.firstName}, what shall we do today?', textAlign: TextAlign.center, style: display(24, color: Colors.white)),
+                Text('Hi ${store.firstName}, what shall we do today?', textAlign: TextAlign.center, style: display(24, color: Colors.white)),
               ]);
             }
             if (i >= _msgs.length) return const _Typing();
@@ -531,7 +519,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
             return Align(
               alignment: me ? Alignment.centerRight : Alignment.centerLeft,
               child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (!me) const Padding(padding: EdgeInsets.only(right: 6, bottom: 4), child: NuruOrb(size: 26)),
+                if (!me) const Padding(padding: EdgeInsets.only(right: 6, bottom: 4), child: MiniOrb(size: 26)),
                 Flexible(
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: 1),
@@ -581,7 +569,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
                   _send(v);
                 },
                 decoration: InputDecoration(
-                  hintText: _travel ? 'Tell Nuru about your trip…' : 'Ask about places, food, phrases…',
+                  hintText: _travel ? 'Tell Nuru about your trip' : 'Ask about places, food, phrases',
                   hintStyle: const TextStyle(color: Colors.white38),
                   filled: false,
                   border: InputBorder.none,
@@ -607,7 +595,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
                   width: 44,
                   height: 44,
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: Zc.lime),
-                  child: Icon(_input.text.trim().isEmpty ? Icons.mic_rounded : Icons.arrow_upward_rounded, color: Colors.black),
+                  child: Icon(_input.text.trim().isEmpty ? ZI.mic : ZI.arrow_up, color: Colors.black),
                 ),
               ),
             ),
@@ -627,7 +615,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
       onBooked: (ref) {
         setState(() {
           _emotion = 'excited';
-          _msgs.add(Msg('nuru', "Yaaay, you're booked! 🎉 I've sent your ticket to your email and saved it in My Trips. I'll keep an eye on everything and tell you if anything changes. Safe travels, my friend 💚"));
+          _msgs.add(Msg('nuru', "You're booked. I've sent your ticket to your email and saved it in My Trips. I'll keep an eye on everything and tell you if anything changes. Safe travels, my friend."));
         });
         _scroll();
       },
