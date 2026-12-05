@@ -1,0 +1,3 @@
+-keep class io.flutter.** { *; }
+-dontwarn io.flutter.embedding.**
+-dontwarn com.google.android.play.core.**
