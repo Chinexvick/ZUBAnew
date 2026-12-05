@@ -11,8 +11,31 @@ import * as party from '../lib/party.js';
 import * as gifs from '../lib/gifs.js';
 import * as food from '../lib/food.js';
 import * as gc from '../lib/groupchat.js';
+import * as zl from '../lib/zua.js';
 
 const routes = {
+  'GET /zl/home': zl.home,
+  'GET /zl/discover': zl.discover,
+  'POST /zl/photo/like': zl.photoLike,
+  'POST /zl/photo/use': zl.photoUse,
+  'GET /zl/photo/comments': zl.photoComments,
+  'POST /zl/photo/comment': zl.photoComment,
+  'GET /zl/places': zl.placeList,
+  'GET /zl/place': zl.placeOne,
+  'POST /zl/been': zl.been,
+  'GET /zl/post-extras': zl.postExtras,
+  'GET /zl/points': zl.points,
+  'POST /zl/points/earn': zl.earn,
+  'POST /zl/gift': zl.gift,
+  'POST /zl/kyc/start': zl.kycStart,
+  'POST /zl/kyc/check': zl.kycCheck,
+  'GET /zl/plans': zl.plans,
+  'POST /zl/pay/card': zl.payCard,
+  'POST /zl/pay/authorize': zl.payAuthorize,
+  'POST /zl/pay/verify': zl.payVerify,
+  'GET /zl/nuru/voices': zl.nuruVoices,
+  'POST /zl/nuru': zl.nuru,
+  'POST /zl/nuru/preview': zl.nuruPreview,
   'POST /auth/signup': h.signup,
   'POST /auth/verify': h.verifyEmail,
   'POST /auth/resend': h.resendCode,
