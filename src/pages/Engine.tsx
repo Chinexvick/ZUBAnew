@@ -7,7 +7,7 @@ export default function Engine() {
   const { d, reload, admin } = useData();
   const toast = useToast();
   const [label, setLabel] = useState('Colab GPU');
-  const [scope, setScope] = useState<'switches' | 'switches+keys'>('switches+keys');
+  const [scope, setScope] = useState<'switches' | 'switches+keys' | 'app'>('switches+keys');
   const [days, setDays] = useState<'30' | '90' | '365'>('90');
   const [fresh, setFresh] = useState('');
   const origin = location.origin;
@@ -44,7 +44,7 @@ export default function Engine() {
             try { const r = await api('/api/admin?action=token.create', { body: { label, scope, days: Number(days) } }); setFresh(r.token); await reload(); } catch (x) { toast((x as Error).message, 'err'); }
           }}>
             <input className="input" style={{ flex: '1 1 180px' }} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Token name" required />
-            <Seg value={scope} onChange={setScope} options={[['switches', 'Switches only'], ['switches+keys', 'Switches + API keys']]} />
+            <Seg value={scope} onChange={setScope} options={[['switches', 'Switches only'], ['switches+keys', 'Engine + AI keys'], ['app', 'ZuaLingo app server']]} />
             <Seg value={days} onChange={setDays} options={[['30', '30 days'], ['90', '90 days'], ['365', '1 year']]} />
             <button className="btn btn--deep">Create token</button>
           </form>
@@ -53,7 +53,7 @@ export default function Engine() {
           {d.tokens.map((t: any) => (
             <div className="li" key={t.id}>
               <div className="li__main">
-                <div className="li__title">{t.label} {t.revoked_at ? <Pill tone="off">Revoked</Pill> : <Pill tone="mint">Active</Pill>} <Pill dot={false}>{t.scope === 'switches+keys' ? 'Switches + keys' : 'Switches only'}</Pill></div>
+                <div className="li__title">{t.label} {t.revoked_at ? <Pill tone="off">Revoked</Pill> : <Pill tone="mint">Active</Pill>} <Pill dot={false}>{t.scope === 'switches+keys' ? 'Engine + AI keys' : t.scope === 'app' ? 'ZuaLingo app server' : 'Switches only'}</Pill></div>
                 <div className="li__meta"><span className="mono">{t.prefix}…</span> · created {ago(t.created_at)} by {t.created_by} · last used {ago(t.last_used)}
                   {t.expires_at && !t.revoked_at && <> · {new Date(t.expires_at) < new Date() ? <b className="warn">expired</b> : `expires ${new Date(t.expires_at).toLocaleDateString()}`}</>}</div>
               </div>

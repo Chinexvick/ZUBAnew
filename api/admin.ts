@@ -456,7 +456,7 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
     }
     case 'token.create': {
       const label = str(b.label, 80);
-      const scope = str(b.scope, 20) === 'switches+keys' ? 'switches+keys' : 'switches';
+      const scope = ['switches+keys', 'app'].includes(str(b.scope, 20)) ? str(b.scope, 20) : 'switches';
       if (!label) return bad('Give the token a name, e.g. "Colab GPU".');
       const days = [7, 30, 90, 365].includes(Number(b.days)) ? Number(b.days) : 90;
       const token = `nuru_eng_${newToken(32)}`;

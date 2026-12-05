@@ -26,7 +26,9 @@ export default function Keys() {
                 <div className="li__title">
                   {p.label}
                   {p.configured ? <Pill tone="mint">Key ···{p.last4}</Pill> : <Pill tone="off">No key</Pill>}
-                  {p.adapter ? <Pill tone="deep" dot={false}>Used by engine</Pill> : <Pill dot={false}>Stored only</Pill>}
+                  {(p.tasks || []).includes('app') && <Pill tone="mint" dot={false}>ZuaLingo app</Pill>}
+                  {p.adapter && (p.tasks || []).some((t: string) => t !== 'app') && <Pill tone="deep" dot={false}>Nuru engine</Pill>}
+                  {!p.adapter && <Pill dot={false}>Stored only</Pill>}
                 </div>
                 <div className="li__meta">{p.does} · {p.languages}</div>
                 <div className="li__why">{p.note}</div>

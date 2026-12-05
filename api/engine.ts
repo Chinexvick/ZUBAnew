@@ -36,11 +36,16 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
     const clients = await sql`select id::text as id, hash, scope, rate_limit from api_clients where revoked_at is null`;
     Object.assign(cfg, { features: await features(), routing: routing?.value ?? {}, languages: langs, models,
                          engine: eng?.value ?? {}, api_clients: clients });
-    if (t.scope === 'switches+keys') {
+    if (t.scope === 'switches+keys' || t.scope === 'app') {
+      // engine tokens never receive app-only keys (payments, ID checks, photos); app tokens get only app keys
       const rows = await sql`select provider, ciphertext from provider_keys`;
       const env: Record<string, string> = {};
       for (const r of rows) {
         const p = catalogue.providers.find((x) => x.id === r.provider);
+        const tasks = (p?.tasks || []) as readonly string[];
+        const appOnly = tasks.length === 1 && tasks[0] === 'app';
+        if (t.scope === 'switches+keys' && appOnly) continue;
+        if (t.scope === 'app' && !tasks.includes('app')) continue;
         const off = st.itm[`provider:${r.provider}`]?.enabled === false;
         if (p && !off) env[p.env] = unseal(r.provider as string, r.ciphertext as string);
       }
