@@ -59,7 +59,7 @@ class SmartImg extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = imgOf(card);
     final low = lowOf(card);
-    final bg = hexOf(card) ?? (context.p.dark ? const Color(0xFF262626) : const Color(0xFFEFEFEF));
+    final bg = context.p.dark ? const Color(0xFF262626) : const Color(0xFFEFEFEF);
     if (url == null) return _Blank(card, bg);
     return CachedNetworkImage(
       imageUrl: url,
@@ -80,15 +80,16 @@ class _Blank extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = title(card);
     return DecoratedBox(
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Zc.green, const Color(0xFF2A0A0F), bg])),
-      child: Center(child: Text(t.isEmpty ? '' : t[0], style: display(54, color: Colors.white.withValues(alpha: .35)))),
+      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [const Color(0xFFF3F3F3), bg])),
+      child: Center(child: Text(t.isEmpty ? '' : t[0], style: display(54, color: const Color(0xFFBDBDBD)))),
     );
   }
 }
 
 const _scrim = DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xCC000000)], stops: [.4, 1])));
 
-/// The wide story card: picture, kicker, title and one line that makes you tap.
+/// Pinterest-style card: the photo stays clean, the words sit underneath on white. The big pager card
+/// (large) keeps a soft neutral fade at the bottom so its words stay readable.
 class StoryCard extends StatelessWidget {
   final Map c;
   final double? width;
@@ -97,34 +98,46 @@ class StoryCard extends StatelessWidget {
   const StoryCard(this.c, {super.key, this.width, this.aspect = 1.6, this.large = false});
   @override
   Widget build(BuildContext context) {
+    final p = context.p;
+    if (large) {
+      return Press(
+        onTap: () => openCard(context, c),
+        child: SizedBox(
+          width: width,
+          child: AspectRatio(
+            aspectRatio: aspect,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Stack(fit: StackFit.expand, children: [
+                SmartImg(c),
+                const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0x99000000)], stops: [.55, 1]))),
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  bottom: 18,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(kicker(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(title(c), maxLines: 2, overflow: TextOverflow.ellipsis, style: display(25, color: Colors.white)),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
     return Press(
       onTap: () => openCard(context, c),
       child: SizedBox(
         width: width,
-        child: AspectRatio(
-          aspectRatio: aspect,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(large ? 28 : 22),
-            child: Stack(fit: StackFit.expand, children: [
-              SmartImg(c),
-              _scrim,
-              Positioned(
-                left: large ? 20 : 14,
-                right: large ? 20 : 14,
-                bottom: large ? 18 : 12,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(kicker(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: large ? 11.5 : 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.1)),
-                  const SizedBox(height: 4),
-                  Text(title(c), maxLines: 2, overflow: TextOverflow.ellipsis, style: display(large ? 26 : 17, color: Colors.white)),
-                  if (large && (c['teaser'] ?? '').toString().isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(c['teaser'], maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: .85), height: 1.35, fontSize: 14)),
-                  ],
-                ]),
-              ),
-            ]),
-          ),
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          AspectRatio(aspectRatio: aspect, child: ClipRRect(borderRadius: BorderRadius.circular(18), child: SmartImg(c))),
+          const SizedBox(height: 8),
+          Text(title(c), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 14.5, height: 1.25)),
+          const SizedBox(height: 2),
+          Text(kicker(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.sub, fontSize: 12.5)),
+        ]),
       ),
     );
   }

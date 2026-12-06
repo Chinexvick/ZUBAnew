@@ -287,9 +287,9 @@ class _NarrowState extends State<_Narrow> {
     return GridView.builder(
       controller: _sc,
       padding: pad,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.05),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .76),
       itemCount: _items.length,
-      itemBuilder: (_, i) => StoryCard(_items[i], aspect: 1.05),
+      itemBuilder: (_, i) => StoryCard(_items[i], aspect: 1.2),
     );
   }
 }
@@ -331,8 +331,8 @@ class _ResultsState extends State<_Results> {
     if (total == 0) return Center(child: Padding(padding: const EdgeInsets.all(40), child: Text('Nothing found for "${widget.q}". Try a country, a dish, or a people.', textAlign: TextAlign.center, style: TextStyle(color: p.sub, height: 1.4))));
     Widget sec(String t, String k, Widget Function(Map) tile, double h) => (_r![k] ?? []).isEmpty ? const SizedBox() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SectionTitle(t), Rail(height: h, children: [for (final c in _r![k]!) tile(c)])]);
     return ListView(padding: const EdgeInsets.only(bottom: navSpace + 20), children: [
-      sec('Places', 'place', (c) => StoryCard(c, width: 230, aspect: 1.5), 150),
-      sec('Dishes', 'food', (c) => StoryCard(c, width: 230, aspect: 1.5), 150),
+      sec('Places', 'place', (c) => StoryCard(c, width: 230, aspect: 1.5), 208),
+      sec('Dishes', 'food', (c) => StoryCard(c, width: 230, aspect: 1.5), 208),
       sec('People', 'tribe', (c) => PeopleDot(c), 118),
       sec('Videos', 'video', (c) => VideoTile(c, width: 250), 212),
     ]);

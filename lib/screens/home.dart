@@ -121,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _learnCard(context),
           if (ex != null) ...[
             section('Cook along', 'cook', _l(v['cook']), (c) => VideoTile(c, width: 250), 212),
-            section('Places with a story', 'place', _l(ex['places']), (c) => StoryCard(c, width: 250, aspect: 1.55), 162),
+            section('Places with a story', 'place', _l(ex['places']), (c) => StoryCard(c, width: 250, aspect: 1.55), 218),
             section('The people', 'tribe', _l(ex['tribes']), (c) => PeopleDot(c), 118),
             section('Built in Africa', 'innovation', _l(v['innovation']), (c) => VideoTile(c, width: 250), 212),
             const SectionTitle('From the community'),

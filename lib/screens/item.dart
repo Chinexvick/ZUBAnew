@@ -1,6 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import '../ui/yt_player.dart';
 import '../core/api.dart';
 import '../core/theme.dart';
 import '../ui/cards.dart';
@@ -20,7 +21,8 @@ class ItemScreen extends StatefulWidget {
 class _ItemScreenState extends State<ItemScreen> {
   Map? _d;
   Object? _err;
-  YoutubePlayerController? _yt;
+  String? _yt;
+  String? _by;
 
   Map get _card => (_d?['item'] ?? widget.seed ?? {}) as Map;
 
@@ -32,7 +34,6 @@ class _ItemScreenState extends State<ItemScreen> {
 
   @override
   void dispose() {
-    _yt?.close();
     super.dispose();
   }
 
@@ -46,8 +47,7 @@ class _ItemScreenState extends State<ItemScreen> {
   }
 
   void _play(String id) {
-    _yt?.close();
-    setState(() => _yt = YoutubePlayerController.fromVideoId(videoId: id, autoPlay: true, params: const YoutubePlayerParams(showFullscreenButton: true, strictRelatedVideos: true, playsInline: true)));
+    setState(() => _yt = id);
   }
 
   Future<void> _like() async {
@@ -88,23 +88,22 @@ class _ItemScreenState extends State<ItemScreen> {
                   AspectRatio(
                     aspectRatio: 16 / 11,
                     child: _yt != null
-                        ? YoutubePlayer(controller: _yt!, aspectRatio: 16 / 11)
+                        ? YtPlayer(id: _yt!, aspect: 16 / 11)
                         : Stack(fit: StackFit.expand, children: [
-                            SmartImg(c),
-                            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x66000000), Colors.transparent, Color(0x99000000)], stops: [0, .4, 1]))),
+                            _Hero(card: c, gallery: ((_d?['gallery'] as List?) ?? []).cast<Map>(), onPage: (b) => setState(() => _by = b)),
                             if (isFood && vids.isNotEmpty)
-                              Center(child: Press(onTap: () => _play(vids.first['id']), child: Container(width: 72, height: 72, decoration: BoxDecoration(color: Colors.black.withValues(alpha: .42), shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .6), width: 1.4)), child: const Icon(ZI.play, color: Colors.white, size: 34)))),
+                              Center(child: Press(onTap: () => _play(vids.first['id']), child: Container(width: 72, height: 72, decoration: BoxDecoration(color: Colors.black.withValues(alpha: .5), shape: BoxShape.circle), child: const Icon(ZI.play, color: Colors.white, size: 34)))),
                           ]),
                   ),
                   Positioned(top: MediaQuery.paddingOf(context).top + 8, left: 16, child: RoundBtn(ZI.arrow_left, onImage: true, onTap: () => Navigator.pop(context))),
-                  if (by != null && _yt == null) Positioned(right: 14, bottom: 10, child: Text('Photo by $by', style: const TextStyle(color: Colors.white70, fontSize: 11.5))),
+                  if ((_by ?? by) != null && _yt == null) Positioned(left: 16, bottom: 12, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: Colors.black.withValues(alpha: .45), borderRadius: BorderRadius.circular(12)), child: Text('Photo by ${_by ?? by}', style: const TextStyle(color: Colors.white, fontSize: 11.5)))),
                 ]),
               ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(kicker(c), style: TextStyle(color: p.dark ? Zc.lime : Zc.greenText, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+                    Text(kicker(c), style: TextStyle(color: Zc.green, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Text(title(c), style: display(32, color: p.text)),
                     if ((c['teaser'] ?? '').toString().isNotEmpty) ...[const SizedBox(height: 8), Text(c['teaser'], style: TextStyle(color: p.sub, fontSize: 16, height: 1.4))],
@@ -112,7 +111,8 @@ class _ItemScreenState extends State<ItemScreen> {
                     _actions(context, c),
                     const SizedBox(height: 22),
                     if (_d == null && _err == null) const Padding(padding: EdgeInsets.all(30), child: Loading()),
-                    for (final s in paras) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(s, style: TextStyle(color: p.text, fontSize: 16.5, height: 1.6))),
+                    for (final s in paras) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(s, style: TextStyle(color: p.text, fontSize: 17, height: 1.6, fontWeight: FontWeight.w500))),
+                    if (((story['sections'] as List?) ?? []).isNotEmpty) _Article(sections: (story['sections'] as List).cast<Map>()),
                     if (_d != null && paras.isEmpty && _err == null) Text("We are still writing this one. Check back soon.", style: TextStyle(color: p.sub)),
                     ..._extra(context, story),
                   ]),
@@ -124,11 +124,11 @@ class _ItemScreenState extends State<ItemScreen> {
               ],
               if (((_d?['related'] as List?) ?? []).isNotEmpty) ...[
                 SliverToBoxAdapter(child: SectionTitle('More from ${c['country']}')),
-                SliverToBoxAdapter(child: Rail(height: 140, children: [for (final r in (_d!['related'] as List).cast<Map>()) StoryCard(r, width: 210, aspect: 1.5)])),
+                SliverToBoxAdapter(child: Rail(height: 196, children: [for (final r in (_d!['related'] as List).cast<Map>()) StoryCard(r, width: 210, aspect: 1.5)])),
               ],
               if (((_d?['foods'] as List?) ?? []).isNotEmpty) ...[
                 SliverToBoxAdapter(child: SectionTitle('What they eat')),
-                SliverToBoxAdapter(child: Rail(height: 140, children: [for (final r in (_d!['foods'] as List).cast<Map>()) StoryCard(r, width: 210, aspect: 1.5)])),
+                SliverToBoxAdapter(child: Rail(height: 196, children: [for (final r in (_d!['foods'] as List).cast<Map>()) StoryCard(r, width: 210, aspect: 1.5)])),
               ],
               SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 40)),
             ]),
@@ -224,7 +224,6 @@ class VideoScreen extends StatefulWidget {
 }
 
 class _VideoScreenState extends State<VideoScreen> {
-  late final YoutubePlayerController _yt = YoutubePlayerController.fromVideoId(videoId: widget.id, autoPlay: true, params: const YoutubePlayerParams(showFullscreenButton: true, strictRelatedVideos: true, playsInline: true));
   Map? _d;
   Map get _v => (_d?['video'] ?? widget.seed ?? {}) as Map;
 
@@ -236,7 +235,6 @@ class _VideoScreenState extends State<VideoScreen> {
 
   @override
   void dispose() {
-    _yt.close();
     super.dispose();
   }
 
@@ -266,7 +264,7 @@ class _VideoScreenState extends State<VideoScreen> {
       body: SafeArea(
         child: Column(children: [
           Stack(children: [
-            YoutubePlayer(controller: _yt, aspectRatio: 16 / 9),
+            YtPlayer(id: widget.id),
             Positioned(top: 8, left: 8, child: RoundBtn(ZI.arrow_left, onImage: true, size: 38, onTap: () => Navigator.pop(context))),
           ]),
           Expanded(
@@ -388,5 +386,83 @@ class _CommentsState extends State<_Comments> {
         ]),
       ),
     );
+  }
+}
+
+/// Photo pager for the top of a story: the cover photo first, then the gallery. No tint over the pictures.
+class _Hero extends StatefulWidget {
+  final Map card;
+  final List<Map> gallery;
+  final ValueChanged<String?> onPage;
+  const _Hero({required this.card, required this.gallery, required this.onPage});
+  @override
+  State<_Hero> createState() => _HeroState();
+}
+
+class _HeroState extends State<_Hero> {
+  int _i = 0;
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.gallery;
+    if (g.isEmpty) return SmartImg(widget.card);
+    return Stack(fit: StackFit.expand, children: [
+      PageView.builder(
+        itemCount: g.length,
+        onPageChanged: (i) {
+          setState(() => _i = i);
+          widget.onPage(g[i]['by']?.toString());
+        },
+        itemBuilder: (_, i) => CachedNetworkImage(imageUrl: (g[i]['img'] ?? g[i]['thumb']).toString(), fit: BoxFit.cover, fadeInDuration: const Duration(milliseconds: 250), placeholder: (_, __) => const ColoredBox(color: Color(0xFFEFEFEF)), errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFFEFEFEF))),
+      ),
+      if (g.length > 1)
+        Positioned(
+          bottom: 14,
+          right: 16,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(color: Colors.black.withValues(alpha: .45), borderRadius: BorderRadius.circular(12)),
+            child: Text('${_i + 1} / ${g.length}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// The long write-up: titled sections, the first two open, the rest behind a clear Read more button.
+class _Article extends StatefulWidget {
+  final List<Map> sections;
+  const _Article({required this.sections});
+  @override
+  State<_Article> createState() => _ArticleState();
+}
+
+class _ArticleState extends State<_Article> {
+  bool _all = false;
+  @override
+  Widget build(BuildContext context) {
+    final p = context.p;
+    final shown = _all ? widget.sections : widget.sections.take(2).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final s in shown) ...[
+        const SizedBox(height: 14),
+        Text((s['title'] ?? '').toString(), style: display(22, color: p.text)),
+        const SizedBox(height: 10),
+        for (final para in (s['body'] ?? '').toString().split(RegExp(r'\n\s*\n')).where((x) => x.trim().isNotEmpty))
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(para.trim(), style: TextStyle(color: p.text, fontSize: 16.5, height: 1.62))),
+      ],
+      if (widget.sections.length > 2)
+        Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 8),
+          child: Press(
+            onTap: () => setState(() => _all = !_all),
+            child: Container(
+              height: 50,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: p.card2, borderRadius: BorderRadius.circular(25)),
+              child: Text(_all ? 'Show less' : 'Read more (${widget.sections.length - 2} more sections)', style: TextStyle(color: p.text, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ),
+    ]);
   }
 }

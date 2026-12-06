@@ -1,185 +1,111 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../ui/zi.dart';
-import 'package:video_player/video_player.dart';
+import '../core/api.dart';
 import '../core/theme.dart';
 import '../ui/kit.dart';
+import '../ui/zi.dart';
 import 'auth.dart';
 import 'questions.dart';
 
-class _Slide {
-  final String video, a, b, body;
-  const _Slide(this.video, this.a, this.b, this.body);
-}
-
-const _slides = [
-  _Slide('assets/video/onb_welcome.mp4', 'Experience Africa,', 'one story at a time.', 'Languages, places, food and people. All in one app.'),
-  _Slide('assets/video/onb_learn.mp4', 'Learn any', 'African language.', 'Lessons from beginner to pro with phrases used at home, market, and work.'),
-  _Slide('assets/video/onb_discover.mp4', 'Discover Africa,', 'place by place.', 'Places, dishes and peoples, each with a story told in our own voice.'),
-  _Slide('assets/video/onb_meet.mp4', 'Meet people.', 'Share the moment.', 'Share what you are building, cooking and exploring. Chat, comment and send gifts.'),
-];
-
-/// Full-screen video onboarding, in the style of the reference video.
+/// Welcome screen in the Pinterest manner: white page, a slowly drifting wall of real photos, one clear
+/// headline, and one red button. Everything after it (what brings you here, language, interests) is one
+/// short question per page in [Questions].
 class Onboarding extends StatefulWidget {
   const Onboarding({super.key});
   @override
   State<Onboarding> createState() => _OnboardingState();
 }
 
-class _OnboardingState extends State<Onboarding> {
-  final _ctrls = <int, VideoPlayerController>{};
-  final _page = PageController();
-  int _i = 0;
+class _OnboardingState extends State<Onboarding> with SingleTickerProviderStateMixin {
+  late final AnimationController _drift = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
+  List<Map> _photos = [];
 
   @override
   void initState() {
     super.initState();
-    _prepare(0);
-    _prepare(1);
+    _load();
   }
 
-  Future<void> _prepare(int i) async {
-    if (i >= _slides.length || _ctrls.containsKey(i)) return;
-    final c = VideoPlayerController.asset(_slides[i].video, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
-    _ctrls[i] = c;
-    await c.initialize();
-    await c.setLooping(true);
-    await c.setVolume(0);
-    if (i == _i) c.play();
-    if (mounted) setState(() {});
-  }
-
-  void _go(int i) {
-    setState(() => _i = i);
-    for (final e in _ctrls.entries) {
-      e.key == i ? e.value.play() : e.value.pause();
-    }
-    _prepare(i + 1);
+  Future<void> _load() async {
+    try {
+      final r = await api.get('/zl/public/collage');
+      final l = ((r['photos'] as List?) ?? []).cast<Map>();
+      if (mounted && l.isNotEmpty) setState(() => _photos = l);
+    } catch (_) {}
   }
 
   @override
   void dispose() {
-    for (final c in _ctrls.values) {
-      c.dispose();
-    }
-    _page.dispose();
+    _drift.dispose();
     super.dispose();
   }
 
-  void _next() {
-    if (_i < _slides.length - 1) {
-      _page.nextPage(duration: const Duration(milliseconds: 520), curve: Curves.easeOutCubic);
-    } else {
-      Navigator.of(context).pushReplacement(fade(const Questions()));
-    }
-  }
-
-  Widget _darkPill(String t, VoidCallback onTap) => Press(
-        onTap: onTap,
-        child: Glass(
-          radius: 40,
-          tint: const Color(0xCC2A2A2A),
-          border: Border.all(color: Colors.white12),
-          padding: const EdgeInsets.symmetric(vertical: 17),
-          child: Center(child: Text(t, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15))),
+  Widget _tile(int i, double w, double h) {
+    final p = _photos.isEmpty ? null : _photos[i % _photos.length];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          width: w,
+          height: h,
+          child: p == null
+              ? const ColoredBox(color: Color(0xFFF1F1F1))
+              : CachedNetworkImage(imageUrl: p['thumb'].toString(), fit: BoxFit.cover, fadeInDuration: const Duration(milliseconds: 400), placeholder: (_, __) => const ColoredBox(color: Color(0xFFF1F1F1)), errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFFF1F1F1))),
         ),
-      );
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final s = _slides[_i];
-    final last = _i == _slides.length - 1;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(fit: StackFit.expand, children: [
-        PageView.builder(
-          controller: _page,
-          itemCount: _slides.length,
-          onPageChanged: _go,
-          itemBuilder: (_, i) {
-            final c = _ctrls[i];
-            return AnimatedOpacity(
-              opacity: c?.value.isInitialized == true ? 1 : 0,
-              duration: const Duration(milliseconds: 500),
-              child: c?.value.isInitialized == true
-                  ? FittedBox(fit: BoxFit.cover, child: SizedBox(width: c!.value.size.width, height: c.value.size.height, child: VideoPlayer(c)))
-                  : const SizedBox(),
+    final size = MediaQuery.sizeOf(context);
+    final colW = (size.width - 20 * 2 - 10 * 2) / 3;
+    const heights = [150.0, 210.0, 170.0, 190.0, 150.0, 220.0];
+    Widget column(int offset, double phase) => AnimatedBuilder(
+          animation: _drift,
+          builder: (_, __) {
+            final dy = ((_drift.value + phase) % 1.0) * 380;
+            return Transform.translate(
+              offset: Offset(0, -dy),
+              child: Column(children: [for (var k = 0; k < 12; k++) _tile(offset + k, colW, heights[(k + offset) % heights.length])]),
             );
           },
-        ),
-        // cinematic fade into the dark panel at the bottom
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, .22, .5, .78], colors: [
-                Colors.black.withValues(alpha: .45),
-                Colors.transparent,
-                Colors.transparent,
-                Colors.black.withValues(alpha: .92),
+        );
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Column(children: [
+        Expanded(
+          child: ClipRect(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 12, 20, 0),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(width: colW, child: OverflowBox(alignment: Alignment.topCenter, maxHeight: 4000, child: column(0, 0))),
+                const SizedBox(width: 10),
+                SizedBox(width: colW, child: OverflowBox(alignment: Alignment.topCenter, maxHeight: 4000, child: Padding(padding: const EdgeInsets.only(top: 40), child: column(5, .35)))),
+                const SizedBox(width: 10),
+                SizedBox(width: colW, child: OverflowBox(alignment: Alignment.topCenter, maxHeight: 4000, child: column(9, .7))),
               ]),
             ),
           ),
         ),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Image.asset('assets/img/logo.png', width: 30),
-                const SizedBox(width: 8),
-                const Text('ZuaLingo', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18, letterSpacing: -.3)),
-                const Spacer(),
-                if (!last)
-                  Press(
-                    onTap: () => _page.animateToPage(_slides.length - 1, duration: const Duration(milliseconds: 700), curve: Curves.easeOutCubic),
-                    child: const Glass(radius: 30, padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8), tint: Color(0x33000000), child: Text('Skip', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
-                  ),
-              ]),
-              const Spacer(),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 450),
-                transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .12), end: Offset.zero).animate(a), child: c)),
-                child: Column(key: ValueKey(_i), children: [
-                  Headline(s.a, s.b, size: 40, color: Colors.white, align: TextAlign.center),
-                  const SizedBox(height: 12),
-                  Text(s.body, textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 15, height: 1.45)),
-                ]),
-              ),
-              const SizedBox(height: 22),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (var k = 0; k < _slides.length; k++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    width: k == _i ? 22 : 6,
-                    height: 6,
-                    decoration: BoxDecoration(color: k == _i ? Colors.white : Colors.white38, borderRadius: BorderRadius.circular(6)),
-                  ),
-              ]),
-              const SizedBox(height: 24),
-              if (!last)
-                Row(children: [
-                  Press(
-                    onTap: _i == 0 ? null : () => _page.previousPage(duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
-                    child: AnimatedOpacity(
-                      opacity: _i == 0 ? 0 : 1,
-                      duration: const Duration(milliseconds: 200),
-                      child: Container(width: 58, height: 58, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), shape: BoxShape.circle, border: Border.all(color: Colors.white24)), child: const Icon(ZI.arrow_left, color: Colors.white, size: 22)),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Pill(_i == 0 ? 'Get started' : 'Next', color: Colors.white, textColor: Colors.black, onTap: _next, height: 58)),
-                ])
-              else ...[
-                Pill('Create an account', color: Zc.lime, textColor: Colors.black, height: 58, onTap: () => Navigator.of(context).push(fade(const AuthScreen(login: false)))),
-                const SizedBox(height: 10),
-                Press(
-                  onTap: () => Navigator.of(context).push(fade(const AuthScreen(login: true))),
-                  child: const SizedBox(height: 48, child: Center(child: Text('I already have an account', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)))),
-                ),
-              ],
-              const SizedBox(height: 6),
-            ]),
-          ),
+        Container(
+          padding: EdgeInsets.fromLTRB(24, 22, 24, MediaQuery.paddingOf(context).bottom + 18),
+          decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, -8))]),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Image.asset('assets/img/logo.png', width: 44),
+            const SizedBox(height: 14),
+            Text('Welcome to ZuaLingo', textAlign: TextAlign.center, style: display(28, color: Zc.ink)),
+            const SizedBox(height: 8),
+            const Text('Languages, places, food and people from across Africa, in one place.', textAlign: TextAlign.center, style: TextStyle(color: Zc.muted, fontSize: 15, height: 1.4)),
+            const SizedBox(height: 20),
+            Pill('Get started', color: Zc.green, textColor: Colors.white, height: 54, onTap: () => Navigator.of(context).push(fade(const Questions()))),
+            const SizedBox(height: 6),
+            Press(
+              onTap: () => Navigator.of(context).push(fade(const AuthScreen(login: true))),
+              child: const SizedBox(height: 46, child: Center(child: Text('I already have an account', style: TextStyle(color: Zc.ink, fontWeight: FontWeight.w700, fontSize: 15)))),
+            ),
+          ]),
         ),
       ]),
     );

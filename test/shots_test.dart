@@ -63,7 +63,7 @@ Widget _sample() => Builder(builder: (c) {
             const SectionTitle('Cook along', action: 'See all'),
             Rail(height: 212, children: [VideoTile(_vid, width: 250), VideoTile(_vid, width: 250)]),
             const SectionTitle('Places with a story', action: 'See all'),
-            Rail(height: 162, children: [StoryCard(_place, width: 250, aspect: 1.55), StoryCard(_dish, width: 250, aspect: 1.55)]),
+            Rail(height: 218, children: [StoryCard(_place, width: 250, aspect: 1.55), StoryCard(_dish, width: 250, aspect: 1.55)]),
             const SectionTitle('The people'),
             Rail(height: 118, children: [PeopleDot(_tribe), PeopleDot(_tribe), PeopleDot(_tribe), PeopleDot(_tribe)]),
           ]),

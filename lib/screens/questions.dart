@@ -164,10 +164,10 @@ class _QuestionsState extends State<Questions> {
   Widget build(BuildContext context) {
     final total = _steps.length;
     return Theme(
-      data: buildTheme(true),
+      data: buildTheme(false),
       child: Builder(builder: (context) {
         return Scaffold(
-          backgroundColor: Zc.night,
+          backgroundColor: Colors.white,
           body: SafeArea(
             child: Column(children: [
               Padding(
@@ -183,7 +183,7 @@ class _QuestionsState extends State<Questions> {
                             duration: const Duration(milliseconds: 350),
                             height: 4,
                             margin: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: BoxDecoration(color: k <= _i ? Zc.lime : Zc.surface, borderRadius: BorderRadius.circular(4)),
+                            decoration: BoxDecoration(color: k <= _i ? Zc.green : const Color(0xFFF1F1F1), borderRadius: BorderRadius.circular(4)),
                           ),
                         ),
                     ]),
@@ -209,7 +209,7 @@ class _QuestionsState extends State<Questions> {
   Widget _head(String t, [String? sub]) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t, style: display(28, color: Colors.white)),
+          Text(t, style: display(28, color: Zc.ink)),
           if (sub != null) ...[const SizedBox(height: 8), Text(sub, style: const TextStyle(color: Zc.nightMuted, fontSize: 15, height: 1.4))],
         ]),
       );
@@ -275,25 +275,25 @@ class _QuestionsState extends State<Questions> {
             duration: const Duration(milliseconds: 220),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: on ? const Color(0xFF2A1014) : Zc.night2,
+              color: on ? const Color(0xFF2A1014) : Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: on ? Zc.lime : Colors.white12, width: on ? 1.6 : 1),
+              border: Border.all(color: on ? Zc.green : const Color(0xFFDDDDDD), width: on ? 1.6 : 1),
             ),
             child: Row(children: [
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: on ? Zc.lime : Zc.surface, borderRadius: BorderRadius.circular(14)),
-                child: Icon(o.icon, size: 22, color: on ? Colors.black : Colors.white),
+                decoration: BoxDecoration(color: on ? Zc.green : const Color(0xFFF1F1F1), borderRadius: BorderRadius.circular(14)),
+                child: Icon(o.icon, size: 22, color: on ? Colors.white : Zc.ink),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(o.label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15.5)),
+                  Text(o.label, style: const TextStyle(color: Zc.ink, fontWeight: FontWeight.w600, fontSize: 15.5)),
                   if (o.sub != null) ...[const SizedBox(height: 2), Text(o.sub!, style: const TextStyle(color: Zc.nightMuted, fontSize: 13, height: 1.3))],
                 ]),
               ),
-              AnimatedOpacity(duration: const Duration(milliseconds: 200), opacity: on ? 1 : 0, child: const Icon(ZI.check_circle, color: Zc.lime, size: 22)),
+              AnimatedOpacity(duration: const Duration(milliseconds: 200), opacity: on ? 1 : 0, child: const Icon(ZI.check_circle, color: Zc.green, size: 22)),
             ]),
           ),
         ),
@@ -323,8 +323,8 @@ class _QuestionsState extends State<Questions> {
   Widget _field(TextEditingController c, String hint, IconData icon) => TextField(
         controller: c,
         onChanged: (_) => setState(() {}),
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(hintText: hint, hintStyle: const TextStyle(color: Zc.nightMuted), prefixIcon: Icon(icon, color: Zc.nightMuted, size: 20), fillColor: Zc.night2),
+        style: const TextStyle(color: Zc.ink),
+        decoration: InputDecoration(hintText: hint, hintStyle: const TextStyle(color: Zc.nightMuted), prefixIcon: Icon(icon, color: Zc.nightMuted, size: 20), fillColor: Colors.white),
       );
 
   Widget _plain(IconData icon, String t, String sub) => Padding(
@@ -333,11 +333,11 @@ class _QuestionsState extends State<Questions> {
           Container(
             width: 104,
             height: 104,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: Zc.night2, border: Border.all(color: Zc.lime.withValues(alpha: .5)), boxShadow: [BoxShadow(color: Zc.lime.withValues(alpha: .18), blurRadius: 40)]),
-            child: Icon(icon, size: 44, color: Zc.lime),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Zc.ink, border: Border.all(color: Zc.green.withValues(alpha: .5)), boxShadow: [BoxShadow(color: Zc.green.withValues(alpha: .18), blurRadius: 40)]),
+            child: Icon(icon, size: 44, color: Zc.green),
           ),
           const SizedBox(height: 28),
-          Text(t, textAlign: TextAlign.center, style: display(26, color: Colors.white)),
+          Text(t, textAlign: TextAlign.center, style: display(26, color: Zc.ink)),
           const SizedBox(height: 12),
           Text(sub, textAlign: TextAlign.center, style: const TextStyle(color: Zc.nightMuted, fontSize: 15, height: 1.5)),
         ]),
@@ -350,12 +350,12 @@ class _QuestionsState extends State<Questions> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(color: Zc.night2, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white12)),
+              decoration: BoxDecoration(color: Zc.ink, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFDDDDDD))),
               child: Row(children: [
-                Icon(e.key.startsWith('Learning') ? ZI.flame : e.key.startsWith('Places') ? ZI.pin : ZI.users, color: Colors.white, size: 22),
+                Icon(e.key.startsWith('Learning') ? ZI.flame : e.key.startsWith('Places') ? ZI.pin : ZI.users, color: Zc.ink, size: 22),
                 const SizedBox(width: 14),
-                Expanded(child: Text(e.key, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
-                Switch(value: e.value, activeThumbColor: Colors.black, activeTrackColor: Zc.lime, onChanged: (v) => setState(() => _notify[e.key] = v)),
+                Expanded(child: Text(e.key, style: const TextStyle(color: Zc.ink, fontWeight: FontWeight.w600))),
+                Switch(value: e.value, activeThumbColor: Colors.white, activeTrackColor: Zc.green, onChanged: (v) => setState(() => _notify[e.key] = v)),
               ]),
             ),
           ),
@@ -382,7 +382,7 @@ class _QuestionsState extends State<Questions> {
 
   Widget _grey(String t, VoidCallback onTap) => Press(
         onTap: onTap,
-        child: Container(height: 58, alignment: Alignment.center, decoration: BoxDecoration(color: Zc.surface, borderRadius: BorderRadius.circular(29)), child: Text(t, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15))),
+        child: Container(height: 58, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1F1F1), borderRadius: BorderRadius.circular(29)), child: Text(t, style: const TextStyle(color: Zc.ink, fontWeight: FontWeight.w600, fontSize: 15))),
       );
   Widget _white(String t, VoidCallback? onTap) => Press(
         onTap: _busy ? null : onTap,
@@ -390,10 +390,10 @@ class _QuestionsState extends State<Questions> {
           duration: const Duration(milliseconds: 200),
           height: 58,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: onTap == null ? Zc.surface2 : Colors.white, borderRadius: BorderRadius.circular(29)),
+          decoration: BoxDecoration(color: onTap == null ? const Color(0xFFE9E9E9) : Zc.green, borderRadius: BorderRadius.circular(29)),
           child: _busy
-              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.black))
-              : Text(t, style: TextStyle(color: onTap == null ? Zc.nightMuted : Colors.black, fontWeight: FontWeight.w700, fontSize: 15.5)),
+              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Zc.ink))
+              : Text(t, style: TextStyle(color: onTap == null ? const Color(0xFF9A9A9A) : Colors.white, fontWeight: FontWeight.w700, fontSize: 15.5)),
         ),
       );
 }
