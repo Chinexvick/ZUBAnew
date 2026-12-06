@@ -175,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF16351D), Color(0xFF0F2214)] : const [Color(0xFF0D5318), Color(0xFF1B7A2C)]),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF3A0A12), Color(0xFF0F2214)] : const [Color(0xFFAD081B), Color(0xFFE60023)]),
           ),
           child: ListenableBuilder(
             listenable: store,

@@ -275,7 +275,7 @@ class _QuestionsState extends State<Questions> {
             duration: const Duration(milliseconds: 220),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: on ? const Color(0xFF26301F) : Zc.night2,
+              color: on ? const Color(0xFF2A1014) : Zc.night2,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: on ? Zc.lime : Colors.white12, width: on ? 1.6 : 1),
             ),

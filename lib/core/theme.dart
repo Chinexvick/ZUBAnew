@@ -4,16 +4,16 @@ import 'package:flutter/services.dart';
 /// ZuaLingo brand colours (from the designer's file) and the dark palette from the reference video.
 class Zc {
   // brand
-  static const green = Color(0xFF0D5318); // deep forest green buttons
-  static const greenText = Color(0xFF008515);
-  static const leaf = Color(0xFF2DBE2A); // bright logo green
-  static const mint = Color(0xFFCAFFD2);
-  static const mintWash = Color(0xFFEFFBF2);
-  static const lime = Color(0xFF8CFF3C); // Nuru's glow
-  static const ink = Color(0xFF14233A);
-  static const muted = Color(0xFF68778A);
-  static const border = Color(0xFFE3EAE7);
-  static const disabled = Color(0xFFD6DBD8);
+  static const green = Color(0xFFE60023); // Pinterest red
+  static const greenText = Color(0xFFE60023);
+  static const leaf = Color(0xFFE60023); // bright logo green
+  static const mint = Color(0xFFFFD9DE);
+  static const mintWash = Color(0xFFF1F1F1);
+  static const lime = Color(0xFFFF4D5E); // Nuru's glow
+  static const ink = Color(0xFF111111);
+  static const muted = Color(0xFF767676);
+  static const border = Color(0xFFE1E1E1);
+  static const disabled = Color(0xFFDADADA);
   static const gold = Color(0xFFF5B301);
   static const danger = Color(0xFFE0573A);
 
@@ -32,7 +32,7 @@ class Palette extends ThemeExtension<Palette> {
   const Palette({required this.bg, required this.bg2, required this.card, required this.card2, required this.text, required this.sub, required this.line, required this.accent, required this.onAccent, required this.pill, required this.onPill, required this.glass, required this.dark});
 
   static const light = Palette(
-    bg: Color(0xFFF7FAF8), bg2: Colors.white, card: Colors.white, card2: Zc.mintWash, text: Zc.ink, sub: Zc.muted,
+    bg: Color(0xFFFFFFFF), bg2: Colors.white, card: Colors.white, card2: Zc.mintWash, text: Zc.ink, sub: Zc.muted,
     line: Zc.border, accent: Zc.green, onAccent: Colors.white, pill: Zc.green, onPill: Colors.white, glass: Color(0xCCFFFFFF), dark: false,
   );
   static const night = Palette(

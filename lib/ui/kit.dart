@@ -133,7 +133,7 @@ class NetImg extends StatelessWidget {
   const NetImg(this.url, {super.key, this.fit = BoxFit.cover, this.width, this.height, this.placeholder});
   @override
   Widget build(BuildContext context) {
-    final ph = Container(width: width, height: height, color: placeholder ?? (context.p.dark ? Zc.surface : const Color(0xFFE6EEE9)));
+    final ph = Container(width: width, height: height, color: placeholder ?? (context.p.dark ? Zc.surface : const Color(0xFFF0F0F0)));
     if (url == null || url!.isEmpty) return ph;
     return CachedNetworkImage(
       imageUrl: url!,

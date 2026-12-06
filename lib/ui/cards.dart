@@ -59,7 +59,7 @@ class SmartImg extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = imgOf(card);
     final low = lowOf(card);
-    final bg = hexOf(card) ?? (context.p.dark ? const Color(0xFF242A26) : const Color(0xFFE3ECE6));
+    final bg = hexOf(card) ?? (context.p.dark ? const Color(0xFF262626) : const Color(0xFFEFEFEF));
     if (url == null) return _Blank(card, bg);
     return CachedNetworkImage(
       imageUrl: url,
@@ -80,7 +80,7 @@ class _Blank extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = title(card);
     return DecoratedBox(
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Zc.green, const Color(0xFF0A2E12), bg])),
+      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Zc.green, const Color(0xFF2A0A0F), bg])),
       child: Center(child: Text(t.isEmpty ? '' : t[0], style: display(54, color: Colors.white.withValues(alpha: .35)))),
     );
   }

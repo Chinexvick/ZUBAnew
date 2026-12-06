@@ -35,7 +35,7 @@ class _DotOrbState extends State<DotOrb> with SingleTickerProviderStateMixin {
   }
 }
 
-const _palette = [Color(0xFF8CFF3C), Color(0xFF2DBE2A), Color(0xFFCAFFD2), Color(0xFF3DDCC8), Color(0xFFF5D547), Color(0xFF8CFF3C)];
+const _palette = [Color(0xFFFF4D5E), Color(0xFF2DBE2A), Color(0xFFCAFFD2), Color(0xFF3DDCC8), Color(0xFFF5D547), Color(0xFFFF4D5E)];
 
 Color _grad(double t) {
   t = (t % 1 + 1) % 1 * (_palette.length - 1);

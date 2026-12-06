@@ -61,7 +61,7 @@ class _GamesScreenState extends State<GamesScreen> with SingleTickerProviderStat
         child: ClipRRect(
           borderRadius: BorderRadius.circular(32),
           child: Stack(fit: StackFit.expand, children: [
-            Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF0E2A14), Color(0xFF0A1A0E)] : const [Color(0xFF0D5318), Color(0xFF166B25)]))),
+            Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF2A0A0F), Color(0xFF0A1A0E)] : const [Color(0xFFAD081B), Color(0xFF166B25)]))),
             AnimatedBuilder(animation: _c, builder: (_, __) => CustomPaint(painter: _Field(_c.value))),
             Padding(
               padding: const EdgeInsets.all(24),

@@ -61,7 +61,7 @@ class _SplashState extends State<Splash> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0F0B),
+      backgroundColor: const Color(0xFF000000),
       body: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const NuruBot(size: 260, emotion: 'happy', dark: true),

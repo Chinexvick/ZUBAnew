@@ -89,7 +89,7 @@ class _Panel extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: p.dark ? [Zc.surface2, Zc.night2] : [Zc.green, const Color(0xFF167A27)],
+              colors: p.dark ? [Zc.surface2, Zc.night2] : [Zc.green, const Color(0xFFAD081B)],
             ),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

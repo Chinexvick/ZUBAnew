@@ -312,7 +312,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
                     gradient: RadialGradient(
                       center: Alignment(0, _voice ? -.2 : -1.2),
                       radius: 1.1,
-                      colors: [Color.lerp(const Color(0xFF0E1F10), const Color(0xFF14301A), (sin(_ring.value * 2 * pi) + 1) / 2)!, const Color(0xFF000000)],
+                      colors: [Color.lerp(const Color(0xFF1F0A0E), const Color(0xFF2E0D13), (sin(_ring.value * 2 * pi) + 1) / 2)!, const Color(0xFF000000)],
                     ),
                   ),
                 ),

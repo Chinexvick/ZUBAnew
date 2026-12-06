@@ -66,7 +66,7 @@ class _LearnScreenState extends State<LearnScreen> {
                 onTap: () => _open(context, lang, next, locked),
                 child: Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF16351D), Color(0xFF0F2214)] : const [Color(0xFF0D5318), Color(0xFF1B7A2C)])),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF3A0A12), Color(0xFF0F2214)] : const [Color(0xFFAD081B), Color(0xFFE60023)])),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(doneHere.length == units.length ? 'REVISIT' : (doneHere.isEmpty ? 'START HERE' : 'CONTINUE'), style: const TextStyle(color: Colors.white60, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
                     const SizedBox(height: 8),
@@ -95,7 +95,7 @@ class _LearnScreenState extends State<LearnScreen> {
                 onTap: () => Navigator.of(context).push(fade(NuruScreen(standalone: true, language: lang, opening: 'Can we practise $lang together? Start simple, please!'))),
                 child: Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: const Color(0xFF101510), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white.withValues(alpha: .06))),
+                  decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white.withValues(alpha: .06))),
                   child: Row(children: [
                     const DotOrb(size: 72),
                     const SizedBox(width: 14),
