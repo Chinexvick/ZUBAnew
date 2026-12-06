@@ -95,11 +95,18 @@ void main() {
     store.user = {'name': 'Amara Okafor', 'username': 'amara', 'language': 'Yoruba', 'level': 0, 'premium': false};
     await shot(t, _sample(), 'home_light');
     await shot(t, _sample(), 'home_dark', dark: true);
+    await shot(t, Scaffold(body: ListView(children: [
+      const TopBar(title: Text('Explore')),
+      const Padding(padding: EdgeInsets.fromLTRB(20, 6, 20, 10), child: SearchBox(hint: 'Search places, dishes, people', readOnly: true)),
+      HeroPager(items: [_place, _dish]),
+      const SectionTitle('For you'),
+      Mosaic([_place, _dish, _tribe, _vid, _dish, _place]),
+    ])), 'explore');
     await shot(t, const Questions(), 'q_goals');
     await shot(t, const AuthScreen(login: false), 'auth_signup');
     await shot(t, const Scaffold(body: GamesScreen()), 'games', dark: true);
     await shot(t, const Scaffold(body: GamesScreen()), 'games_light');
-    await shot(t, const Scaffold(body: PayScreen()), 'pay');
+    await shot(t, Scaffold(body: PayScreen(preview: [for (final c in [['Airtime','phone'],['Data','wifi'],['Electricity','bulb'],['Cable TV','tv'],['Internet','globe'],['Water','droplet'],['Education','cap'],['Insurance','shield']]) {'name': c[0], 'icon': c[1], 'hint': ''}])), 'pay');
     await shot(t, const Scaffold(body: LearnScreen()), 'learn', pumps: 4);
     await shot(t, const NuruScreen(standalone: true), 'nuru_voice', pumps: 20);
     await shot(t, const KycIntro(first: true), 'kyc');

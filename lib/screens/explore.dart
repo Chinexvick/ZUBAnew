@@ -149,6 +149,17 @@ class _AllView extends StatelessWidget {
 
   List<Map> _l(dynamic x) => ((x as List?) ?? []).cast<Map>();
 
+  /// Takes one from each list in turn, so places, dishes, videos and people are mixed instead of grouped.
+  List<Map> _mix(List<List<Map>> lists) {
+    final out = <Map>[], seen = <String>{};
+    for (var i = 0; i < 12; i++) {
+      for (final l in lists) {
+        if (i < l.length && seen.add('${l[i]['type']}:${l[i]['id']}')) out.add(l[i]);
+      }
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final hero = _l(home['hero']);
@@ -165,13 +176,9 @@ class _AllView extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView(padding: const EdgeInsets.only(bottom: navSpace + 20), children: [
         if (hero.isNotEmpty) HeroPager(items: hero),
-        more('Places with a story', 'place', _l(home['places']), (c) => StoryCard(c, width: 250, aspect: 1.55), 162),
-        more('Dishes to cook', 'food', _l(home['foods']), (c) => StoryCard(c, width: 250, aspect: 1.55), 162),
-        more('Cook along', 'cook', _l(v['cook']), (c) => VideoTile(c, width: 250), 212),
         more('The people', 'tribe', _l(home['tribes']), (c) => PeopleDot(c), 118),
-        more('Travel through Africa', 'travel', _l(v['travel']), (c) => VideoTile(c, width: 250), 212),
-        more('Built in Africa', 'innovation', _l(v['innovation']), (c) => VideoTile(c, width: 250), 212),
-        more('Culture', 'culture', _l(v['culture']), (c) => VideoTile(c, width: 250), 212),
+        const SectionTitle('For you'),
+        Mosaic(_mix([_l(home['places']), _l(home['foods']), _l(v['cook']), _l(v['travel']), _l(home['tribes']), _l(v['innovation']), _l(v['culture'])])),
         SectionTitle('From the community', action: 'See all', onAction: () => onMore('posts')),
         const CommunityPreview(),
       ]),
@@ -399,5 +406,29 @@ class _CommunityFeedState extends State<CommunityFeed> {
     ];
     if (widget.shrink) return Column(children: body);
     return RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.only(bottom: navSpace + 20), children: body));
+  }
+}
+
+/// Two columns of cards with alternating heights, like a Pinterest board. Heights stay modest, never tall.
+class Mosaic extends StatelessWidget {
+  final List<Map> items;
+  const Mosaic(this.items);
+  @override
+  Widget build(BuildContext context) {
+    final w = (MediaQuery.sizeOf(context).width - 40 - 12) / 2;
+    final cols = [<Widget>[], <Widget>[]];
+    for (var i = 0; i < items.length; i++) {
+      final c = i % 2, row = i ~/ 2;
+      final aspect = ((row + c) % 2 == 0) ? 1.0 : 1.3;
+      cols[c].add(Padding(padding: const EdgeInsets.only(bottom: 12), child: StoryCard(items[i], width: w, aspect: aspect)));
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Column(children: cols[0]),
+        const SizedBox(width: 12),
+        Column(children: cols[1]),
+      ]),
+    );
   }
 }

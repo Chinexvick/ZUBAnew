@@ -300,7 +300,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
       data: buildTheme(true),
       child: Builder(builder: (context) {
         return Scaffold(
-          backgroundColor: const Color(0xFF0B0F0B),
+          backgroundColor: const Color(0xFF000000),
           resizeToAvoidBottomInset: true,
           body: Stack(children: [
             // soft green light behind Nuru
@@ -312,7 +312,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
                     gradient: RadialGradient(
                       center: Alignment(0, _voice ? -.2 : -1.2),
                       radius: 1.1,
-                      colors: [Color.lerp(const Color(0xFF1B3A1B), const Color(0xFF244A1E), (sin(_ring.value * 2 * pi) + 1) / 2)!, const Color(0xFF0B0F0B)],
+                      colors: [Color.lerp(const Color(0xFF0E1F10), const Color(0xFF14301A), (sin(_ring.value * 2 * pi) + 1) / 2)!, const Color(0xFF000000)],
                     ),
                   ),
                 ),
@@ -400,7 +400,7 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
           child: Center(child: ValueListenableBuilder<double>(valueListenable: _level, builder: (_, v, __) => DotOrb(size: orb, level: v, mode: _mode))),
         ),
       ),
-      Text(label.toUpperCase(), style: TextStyle(color: _phase == _Phase.idle ? Colors.white38 : Zc.lime, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.8)),
+      Text(label, style: TextStyle(color: _phase == _Phase.idle ? Colors.white38 : Colors.white70, fontSize: 14)),
       const SizedBox(height: 14),
       Expanded(
         child: SingleChildScrollView(
@@ -437,34 +437,32 @@ class _NuruScreenState extends State<NuruScreen> with TickerProviderStateMixin {
     ]);
   }
 
-  /// Three plain controls: type instead, the big talk button, and hands-free.
-  Widget _controls(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          _ctl(ZI.keyboard, 'Type', () => setState(() => _voice = false)),
-          Press(
-            onTap: _toggleMic,
-            child: Container(
-              width: 74,
-              height: 74,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: _phase == _Phase.listening || _phase == _Phase.speaking ? Colors.white : Zc.lime, boxShadow: [BoxShadow(color: Zc.lime.withValues(alpha: .35), blurRadius: 28)]),
-              child: Icon(_phase == _Phase.listening || _phase == _Phase.speaking ? ZI.stop : ZI.mic, color: Colors.black, size: 30),
+  /// Like ChatGPT voice mode: one quiet row of round buttons, no captions under them.
+  Widget _controls(BuildContext context) => Center(
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .09), borderRadius: BorderRadius.circular(48)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            _ctl(ZI.keyboard, () => setState(() => _voice = false)),
+            const SizedBox(width: 14),
+            Press(
+              onTap: _toggleMic,
+              child: Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: _phase == _Phase.listening || _phase == _Phase.speaking ? Colors.white : Zc.lime),
+                child: Icon(_phase == _Phase.listening || _phase == _Phase.speaking ? ZI.stop : ZI.mic, color: Colors.black, size: 28),
+              ),
             ),
-          ),
-          _ctl(ZI.graphic_eq, 'Hands-free', () => setState(() => _hands = !_hands), on: _hands),
-        ]),
-      );
-
-  Widget _ctl(IconData i, String t, VoidCallback f, {bool on = false}) => Press(
-        onTap: f,
-        child: SizedBox(
-          width: 84,
-          child: Column(children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? Zc.lime.withValues(alpha: .18) : Colors.white.withValues(alpha: .08), border: Border.all(color: on ? Zc.lime.withValues(alpha: .6) : Colors.white12)), child: Icon(i, color: on ? Zc.lime : Colors.white70, size: 22)),
-            const SizedBox(height: 6),
-            Text(t, maxLines: 1, textAlign: TextAlign.center, style: TextStyle(color: on ? Zc.lime : Colors.white54, fontSize: 11.5, fontWeight: on ? FontWeight.w700 : FontWeight.w400)),
+            const SizedBox(width: 14),
+            _ctl(ZI.graphic_eq, () => setState(() => _hands = !_hands), on: _hands),
           ]),
         ),
+      );
+
+  Widget _ctl(IconData i, VoidCallback f, {bool on = false}) => Press(
+        onTap: f,
+        child: Container(width: 52, height: 52, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? Zc.lime.withValues(alpha: .22) : Colors.transparent), child: Icon(i, color: on ? Zc.lime : Colors.white70, size: 24)),
       );
 
   Widget _ideas(BuildContext context) {

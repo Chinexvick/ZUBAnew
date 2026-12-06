@@ -21,7 +21,9 @@ IconData _icon(String n) => switch (n) {
 
 /// Pay tab: bills on top, trips underneath. Nothing is faked: if a service is not switched on, it says so.
 class PayScreen extends StatefulWidget {
-  const PayScreen({super.key});
+  /// Only for screenshots in tests: shows these categories without calling the server.
+  final List? preview;
+  const PayScreen({super.key, this.preview});
   @override
   State<PayScreen> createState() => _PayScreenState();
 }
@@ -33,6 +35,12 @@ class _PayScreenState extends State<PayScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.preview != null) {
+      _cats = widget.preview!;
+      _ready = true;
+      _loading = false;
+      return;
+    }
     _load();
   }
 
@@ -47,91 +55,69 @@ class _PayScreenState extends State<PayScreen> {
     if (mounted) setState(() => _loading = false);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final p = context.p;
-    return ListView(padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 20, 20, navSpace + 20), children: [
-      Text('Pay', style: display(34, color: p.text)),
-      const SizedBox(height: 6),
-      Text('Bills and trips, in one place.', style: TextStyle(color: p.sub, fontSize: 16)),
-      const SizedBox(height: 22),
-      if (!_loading && !_ready)
-        Container(
-          margin: const EdgeInsets.only(bottom: 18),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: p.card2, borderRadius: BorderRadius.circular(22), border: Border.all(color: p.line)),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(ZI.info, color: p.sub, size: 22),
-            const SizedBox(width: 12),
-            Expanded(child: Text('Bill payments are opening soon. They work for Nigerian billers first, and we will add more countries.', style: TextStyle(color: p.sub, height: 1.4))),
-          ]),
-        ),
-      Text('Pay a bill', style: display(20, color: p.text)),
-      const SizedBox(height: 12),
-      GridView.count(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.45,
-        children: [
-          for (final c in _cats)
-            Press(
-              onTap: () => _ready ? Navigator.of(context).push(fade(BillFlow(cat: c))) : toast(context, 'Bill payments are opening soon.'),
-              child: Opacity(
-                opacity: _ready ? 1 : .55,
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.line)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Container(width: 40, height: 40, decoration: BoxDecoration(color: Zc.leaf.withValues(alpha: .16), borderRadius: BorderRadius.circular(13)), child: Icon(_icon(c['icon']), size: 22, color: p.dark ? Zc.lime : Zc.green)),
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(c['name'], style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 15.5)),
-                      const SizedBox(height: 2),
-                      Text(c['hint'], maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.sub, fontSize: 12)),
-                    ]),
-                  ]),
-                ),
-              ),
-            ),
-        ],
-      ),
-      const SizedBox(height: 28),
-      Text('Travel', style: display(20, color: p.text)),
-      const SizedBox(height: 12),
-      _Row(ZI.flight, 'Flights', 'Ask Nuru where you are going', () => Shell.of(context)?.go(2)),
-      _Row(ZI.hotel, 'Stays', 'Hotels and places to rest', () => Shell.of(context)?.go(2)),
-      _Row(ZI.route, 'My trips', 'Your saved and booked trips', () => Navigator.of(context).push(fade(const TripsScreen()))),
-    ]);
-  }
-}
+  void _bill(Map c) => _ready ? Navigator.of(context).push(fade(BillFlow(cat: c))) : toast(context, 'Bill payments are opening soon.');
 
-class _Row extends StatelessWidget {
-  final IconData icon;
-  final String title, sub;
-  final VoidCallback onTap;
-  const _Row(this.icon, this.title, this.sub, this.onTap);
   @override
   Widget build(BuildContext context) {
     final p = context.p;
-    return Press(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: p.line)),
+    final w = (MediaQuery.sizeOf(context).width - 40) / 4;
+    Widget tile(IconData i, String label, VoidCallback onTap, {bool dim = false, Color? tint}) => SizedBox(
+          width: w,
+          child: Press(
+            onTap: onTap,
+            child: Opacity(
+              opacity: dim ? .5 : 1,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: (tint ?? Zc.leaf).withValues(alpha: p.dark ? .22 : .14), borderRadius: BorderRadius.circular(20)),
+                  child: Icon(i, size: 26, color: tint ?? (p.dark ? Zc.lime : Zc.green)),
+                ),
+                const SizedBox(height: 8),
+                Text(label, maxLines: 2, textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.2)),
+              ]),
+            ),
+          ),
+        );
+    final bills = [for (final c in _cats) tile(_icon(c['icon']), c['name'], () => _bill(c), dim: !_ready)];
+    return ListView(padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 18, 20, navSpace + 20), children: [
+      Text('Pay', style: display(32, color: p.text)),
+      const SizedBox(height: 16),
+      // the one big promise on top, as PalmPay does with its balance card
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0D5318), Color(0xFF1B7A2C)]),
+        ),
         child: Row(children: [
-          Container(width: 44, height: 44, decoration: BoxDecoration(color: p.card2, borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: p.text, size: 22)),
-          const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 15.5)),
-            Text(sub, style: TextStyle(color: p.sub, fontSize: 13)),
+            Text(_ready ? 'Pay any bill' : 'Bills are opening soon', style: display(22, color: Colors.white)),
+            const SizedBox(height: 6),
+            Text(_ready ? 'Airtime, data, light, TV and more. Pay with your card in seconds.' : 'Airtime, data, light and TV for Nigerian billers first. More countries after.', style: const TextStyle(color: Colors.white70, height: 1.35, fontSize: 13.5)),
           ])),
-          Icon(ZI.chev_right, color: p.sub, size: 20),
+          const SizedBox(width: 12),
+          Container(width: 56, height: 56, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), shape: BoxShape.circle), child: const Icon(ZI.wallet, color: Colors.white, size: 28)),
         ]),
       ),
-    );
+      const SizedBox(height: 26),
+      Text('Bills', style: display(18, color: p.text)),
+      const SizedBox(height: 14),
+      if (_loading)
+        const Padding(padding: EdgeInsets.symmetric(vertical: 30), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+      else
+        Wrap(runSpacing: 18, children: bills),
+      const SizedBox(height: 28),
+      Text('Travel', style: display(18, color: p.text)),
+      const SizedBox(height: 14),
+      Wrap(runSpacing: 18, children: [
+        tile(ZI.flight, 'Flights', () => Shell.of(context)?.go(2), tint: const Color(0xFF2F80ED)),
+        tile(ZI.hotel, 'Stays', () => Shell.of(context)?.go(2), tint: const Color(0xFFF2994A)),
+        tile(ZI.route, 'My trips', () => Navigator.of(context).push(fade(const TripsScreen())), tint: const Color(0xFF9B51E0)),
+      ]),
+    ]);
   }
 }
 
