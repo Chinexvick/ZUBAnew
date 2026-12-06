@@ -4,6 +4,7 @@ import { JoinButton } from '../components/JoinButton';
 import { useWaitlist } from '../waitlist';
 import { fadeUp, stagger, viewport } from '../lib/motion';
 import { usePageMeta } from '../lib/usePageMeta';
+import { NuruOrb, useNuruVoice } from '../components/NuruOrb';
 
 type Pose = 'wave' | 'teach' | 'thumbs' | 'think' | 'jump' | 'call' | 'guide' | 'phone' | 'sit';
 
@@ -76,6 +77,39 @@ const prompts = [
   '“Help me write a birthday message in Amharic”',
 ];
 
+const voices = [
+  { id: 'yo', lang: 'Yorùbá', url: '/assets/nuru/voice/yo.mp3', native: 'Ẹ káàbọ̀! Inú mi dùn púpọ̀ láti pàdé yín. Ẹ jẹ́ ká jọ sọ̀rọ̀.', en: 'Welcome! I’m so happy to meet you. Let’s talk together.' },
+  { id: 'ha', lang: 'Hausa', url: '/assets/nuru/voice/ha.mp3', native: 'Sannu, barka da zuwa! Ina farin ciki da haduwa da ku.', en: 'Hello, welcome! I’m happy to meet you.' },
+  { id: 'sw', lang: 'Kiswahili', url: '/assets/nuru/voice/sw.mp3', native: 'Karibu! Habari za asubuhi? Tuzungumze pamoja.', en: 'Welcome! Good morning? Let’s talk together.' },
+];
+
+function HearNuru() {
+  const { level, playing, play } = useNuruVoice();
+  const active = voices.find((v) => v.id === playing) ?? null;
+  const shown = active ?? voices[0];
+  return (
+    <section className="nx-sec nx-hear" aria-labelledby="hear-h">
+      <div className="nx-head">
+        <h2 className="nx-h2" id="hear-h">Hear Nuru speak.</h2>
+        <p className="nx-sub">Pick a language and listen. Watch the colours move with the voice.</p>
+      </div>
+      <div className="nx-hear__card">
+        <NuruOrb level={level} speaking={!!active} className="nx-hear__orb" />
+        <div className="nx-hear__tabs" role="group" aria-label="Choose a language to hear">
+          {voices.map((v) => (
+            <button key={v.id} type="button" className={`nx-hear__tab ${playing === v.id ? 'is-on' : ''}`} aria-pressed={playing === v.id} onClick={() => play(v.id, v.url)}>
+              <span aria-hidden>{playing === v.id ? '■' : '▶'}</span> {v.lang}
+            </button>
+          ))}
+        </div>
+        <p className="nx-hear__native" lang={shown.id}>{shown.native}</p>
+        <p className="nx-hear__en">{shown.en}</p>
+        <p className="nx-hear__note" aria-live="polite">{active ? `Nuru is speaking ${active.lang}…` : 'Tap a language to hear Nuru.'}</p>
+      </div>
+    </section>
+  );
+}
+
 const languages = ['Yoruba', 'Swahili', 'Hausa', 'Igbo', 'Zulu', 'Amharic'];
 
 export default function NuruPage() {
@@ -89,7 +123,7 @@ export default function NuruPage() {
           <motion.div className="nx-hero__copy" variants={stagger(0.08, 0.05)} initial="hidden" animate="show">
             <motion.h1 className="nx-h1" variants={fadeUp}>
               Hi, I’m Nuru.
-              <br />I speak your language.
+              <br /><span className="nx-grad">I speak your language.</span>
             </motion.h1>
             <motion.p className="nx-lead" variants={fadeUp}>
               The AI that understands Africa. I speak over 500 African languages and sound like someone from home. Ask me
@@ -129,6 +163,8 @@ export default function NuruPage() {
           and many more.
         </p>
       </section>
+
+      <HearNuru />
 
       {/* Three jobs */}
       <section className="nx-sec">
