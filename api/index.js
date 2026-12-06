@@ -37,6 +37,7 @@ const routes = {
   'GET /zl/item': ex.exploreItem,
   'GET /zl/video': ex.exploreVideo,
   'POST /zl/admin/seed': ex.seed,
+  'GET /zl/public/collage': ex.collage,
   'GET /zl/discover': zl.discover,
   'POST /zl/photo/like': zl.photoLike,
   'POST /zl/photo/use': zl.photoUse,
