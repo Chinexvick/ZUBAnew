@@ -5,7 +5,7 @@
 // Provider adapters keep ElevenLabs and Vercel Blob replaceable: swap `tts`, `stt` or `storage` without touching jobs.
 import crypto from 'node:crypto';
 import { put, issueSignedToken, presignUrl } from '@vercel/blob';
-import { lang, LESSON_VOICES, slotFallback } from './catalog.js';
+import { lang, VOICE_SLOTS } from './catalog.js';
 import { normalise } from './curriculum.js';
 import { HttpError, sql } from './server.js';
 
@@ -31,8 +31,9 @@ export const tts = {
     });
     if (!r.ok) {
       const body = (await r.text().catch(() => '')).slice(0, 300);
-      const e = new Error(`tts ${r.status}: ${body.replace(/[A-Za-z0-9_-]{32,}/g, '…')}`) as Error & { status?: number };
+      const e = new Error(`tts ${r.status}: ${body.replace(/[A-Za-z0-9_-]{32,}/g, '…')}`) as Error & { status?: number; quota?: boolean };
       e.status = r.status;
+      e.quota = /quota_exceeded|insufficient|credits/i.test(body);
       throw e;
     }
     return Buffer.from(await r.arrayBuffer());
@@ -47,6 +48,27 @@ export const tts = {
       method: 'POST', headers: { 'xi-api-key': elKey(), 'content-type': 'application/json' }, body: JSON.stringify({ new_name: `Nuru ${name}` }), signal: AbortSignal.timeout(20_000),
     });
     return { ok: r.ok, status: r.status, detail: r.ok ? 'added' : (await r.text().catch(() => '')).slice(0, 200) };
+  },
+  /** Plan, character credits and voice slots for the server's ElevenLabs account. */
+  async account() {
+    const r = await fetch(`${EL}/v1/user/subscription`, { headers: { 'xi-api-key': elKey() }, signal: AbortSignal.timeout(15_000) });
+    if (!r.ok) throw new Error(`subscription ${r.status}`);
+    const j = (await r.json()) as any;
+    return { tier: j.tier, characters_used: j.character_count, characters_limit: j.character_limit, characters_left: j.character_limit - j.character_count,
+             resets_at: j.next_character_count_reset_unix ? new Date(j.next_character_count_reset_unix * 1000).toISOString() : null,
+             voice_slots_used: j.voice_slots_used ?? j.voice_count, voice_slots_limit: j.voice_limit, can_extend: !!j.can_extend_character_limit };
+  },
+  /** Public library voices for one language and gender, most used first. */
+  async searchLibrary(languageCode: string, gender: 'female' | 'male') {
+    const r = await fetch(`${EL}/v1/shared-voices?page_size=30&language=${encodeURIComponent(languageCode)}&gender=${gender}&sort=usage_character_count_1y`, { headers: { 'xi-api-key': elKey() }, signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) return [];
+    return (((await r.json()) as any).voices || []).map((v: any) => ({ id: v.voice_id, owner: v.public_owner_id, name: String(v.name || '').split(/[-–|]/)[0].trim().slice(0, 30), accent: v.accent, language: v.language, usage: v.usage_character_count_1y || 0 }));
+  },
+  async addShared(owner: string, voiceId: string, name: string) {
+    const r = await fetch(`${EL}/v1/voices/add/${encodeURIComponent(owner)}/${encodeURIComponent(voiceId)}`, {
+      method: 'POST', headers: { 'xi-api-key': elKey(), 'content-type': 'application/json' }, body: JSON.stringify({ new_name: `Nuru ${name}` }), signal: AbortSignal.timeout(20_000),
+    });
+    return { ok: r.ok, status: r.status, id: r.ok ? (((await r.json()) as any).voice_id as string) || voiceId : null };
   },
   async voiceExists(providerVoice: string): Promise<{ ok: boolean; status: number }> {
     const r = await fetch(`${EL}/v1/voices/${encodeURIComponent(providerVoice)}`, { headers: { 'xi-api-key': elKey() }, signal: AbortSignal.timeout(15_000) });
@@ -117,11 +139,12 @@ export const storageKey = (language: string, model: string, voice: string, conte
 /** Checks each mapped voice with the provider before anything is queued. Unavailable voices are excluded, not faked. */
 export async function checkVoices(language: string) {
   const out: any[] = [];
-  for (const v of LESSON_VOICES[language] || []) {
+  const vs = (await sql`select id, display_name, provider_voice_id from voices where language_id = ${language} order by id`) as any[];
+  for (const v of vs) {
     const r = await tts.voiceExists(v.provider_voice_id).catch(() => ({ ok: false, status: 0 }));
     const status = r.ok ? 'candidate' : 'unavailable';
-    await sql`update voices set status = case when status in ('approved','disabled') and ${r.ok} then status else ${status} end where id = ${v.slot} and language_id = ${language}`;
-    out.push({ slot: v.slot, name: v.name, provider_status: r.status, usable: r.ok });
+    await sql`update voices set status = case when status in ('approved','disabled') and ${r.ok} then status else ${status} end where id = ${v.id} and language_id = ${language}`;
+    out.push({ slot: v.id, name: v.display_name, provider_status: r.status, usable: r.ok });
   }
   return out;
 }
@@ -185,7 +208,12 @@ export async function work(maxJobs: number, deadlineMs: number, concurrency = 3)
       } catch (e) {
         const msg = String((e as Error).message || e).slice(0, 400);
         const status = (e as any).status;
-        const permanent = status === 401 || status === 404 || status === 422;
+        if ((e as any).quota) {
+          await sql`update audio_generation_jobs set status = 'queued', attempts = attempts - 1 where id = ${j.id}`;
+          await setState('paused', true); await setState('pause_reason', 'ElevenLabs character credits are used up. Upgrade or wait for the monthly reset, then resume.');
+          i = claimed.length; results.failed++; continue;
+        }
+        const permanent = status === 404 || status === 422;
         const dead = permanent || j.attempts >= MAX_ATTEMPTS;
         const backoffS = Math.min(3600, 30 * 2 ** (j.attempts - 1)) + (status === 429 ? 60 : 0);
         await sql`update audio_generation_jobs set status = ${dead ? 'dead' : 'failed'}, error = ${msg}, next_attempt_at = now() + make_interval(secs => ${backoffS}), updated_at = now() where id = ${j.id}`;
@@ -206,7 +234,11 @@ async function generateOne(id: string): Promise<'generated' | 'flagged' | 'skipp
   await sql`update audio_assets set status = 'generating', updated_at = now() where id = ${id}`;
   const text = a.provenance.text as string;
   const audio = await tts.synth(text, a.provenance.provider_voice_id, a.provider_model, a.language_code);
-  const transcript = await stt.transcribe(audio, a.language_code).catch(() => null);
+  // Round-trip transcription on a deterministic sample (default 1 in 4) keeps validation honest without
+  // spending transcription minutes on every file. Flagged and sampled files get human listening priority.
+  const sample = Number(process.env.STT_SAMPLE ?? 0.25);
+  const checkIt = parseInt(String(a.content_hash).slice(0, 4), 16) / 0xffff < sample;
+  const transcript = checkIt ? await stt.transcribe(audio, a.language_code).catch(() => null) : null;
   const v = validate(text, audio, transcript);
   if (!v.checks.format) throw new Error('provider returned something that is not mp3');
   await storage.put(a.storage_key, audio);
@@ -251,7 +283,7 @@ export async function publishAudio(lessonIds: string[]) {
 export async function lessonAudio(lessonId: string, language: string, slot: string) {
   const l = lang(language);
   if (!l?.tts || !l.ttsModel) return { voice: null, fallback: false, items: [] as any[], note: 'Text only: no approved speech model for this language yet.' };
-  const chosen = slotFallback(language, slot);
+  const chosen = await slotFor(language, slot);
   const segs = (await sql`select s.id, s.content_hash from lesson_segments s where s.lesson_id = ${lessonId} and s.spoken order by s.order_index`) as any[];
   if (!chosen || !segs.length) return { voice: null, fallback: false, items: [] as any[] };
   const assets = (await sql`select content_hash, storage_key, duration_ms, status from audio_assets
@@ -264,4 +296,91 @@ export async function lessonAudio(lessonId: string, language: string, slot: stri
     items.push({ segment_id: s.id, url: a && sign ? await sign(a.storage_key) : null, duration_ms: a?.duration_ms ?? null, reviewed: a?.status === 'approved' });
   }
   return { voice: chosen.slot, requested: slot, fallback: chosen.slot !== slot, items, expires_in_s: 3600 };
+}
+
+// ---- factory switches ---------------------------------------------------------------------------------
+export async function getState<T = unknown>(key: string): Promise<T> {
+  const [r] = (await sql`select value from factory_state where key = ${key}`) as any[];
+  return r?.value as T;
+}
+export async function setState(key: string, value: unknown) {
+  await sql`insert into factory_state (key, value, updated_at) values (${key}, ${JSON.stringify(value)}, now()) on conflict (key) do update set value = excluded.value, updated_at = now()`;
+}
+
+// ---- voices per language (spec §4.1) --------------------------------------------------------------------
+/** Same-gender primary when a slot is missing or not approved; learners never wait for new audio. */
+export async function slotFor(language: string, slot: string): Promise<{ slot: string } | undefined> {
+  const vs = (await sql`select id, gender_presentation as gender from voices where language_id = ${language} and status in ('approved','candidate') order by id`) as any[];
+  const exact = vs.find((v) => v.id === slot);
+  if (exact) return { slot: exact.id };
+  const g = slot.includes('female') ? 'female' : 'male';
+  const same = vs.find((v) => v.gender === g) || vs[0];
+  return same ? { slot: same.id } : undefined;
+}
+
+// Default multilingual voices that every ElevenLabs account has (no voice slot needed). Used only where the
+// library has no native voice for a slot; they are marked native_speaker = false.
+const DEFAULT_VOICES = {
+  female: [['EXAVITQu4vr4xnSDxMaL', 'Sarah'], ['FGY2WhTYpPnrIDTdsKH5', 'Laura'], ['Xb7hH8MSUJpSbSDYk0k2', 'Alice'], ['XrExE9yKIg1WjnnlVkGX', 'Matilda']],
+  male: [['JBFqnCBsd6RMkjVDRZzb', 'George'], ['nPczCjzI2devNBz1zQrb', 'Brian'], ['onwK4e9ZLuTAKqWW03F9', 'Daniel'], ['CwhRBWXzGAHq8TQ4Fs17', 'Roger']],
+} as const;
+
+/** Fills the five slots for a language: keeps existing voices, then native library voices (within the
+ *  account's voice-slot limit), then default multilingual voices. Every new mapping starts as a candidate. */
+export async function discoverVoices(language: string) {
+  const l = lang(language);
+  if (!l?.tts || !l.el) throw new HttpError(409, 'no_tts', 'This language has no speech model.');
+  const have = (await sql`select id, provider_voice_id from voices where language_id = ${language} and status <> 'disabled'`) as any[];
+  const used = new Set(have.map((h) => h.provider_voice_id));
+  const acct = await tts.account().catch(() => null);
+  let slotsLeft = acct ? Math.max(0, (acct.voice_slots_limit ?? 0) - (acct.voice_slots_used ?? 0)) : 0;
+  const out: any[] = [];
+  for (const slot of VOICE_SLOTS) {
+    if (have.some((h) => h.id === slot)) { out.push({ slot, kept: true }); continue; }
+    const gender = slot.includes('female') ? 'female' : 'male';
+    let pick: { id: string; name: string; native: boolean; how: string } | null = null;
+    if (slotsLeft > 0) {
+      for (const c of await tts.searchLibrary(l.el, gender)) {
+        if (used.has(c.id)) continue;
+        const added = await tts.addShared(c.owner, c.id, c.name);
+        if (added.ok && added.id) { pick = { id: added.id, name: c.name || 'Voice', native: true, how: 'library' }; slotsLeft--; break; }
+      }
+    }
+    if (!pick) {
+      const d = DEFAULT_VOICES[gender].find(([id]) => !used.has(id));
+      if (d) pick = { id: d[0], name: d[1], native: language === 'eng', how: 'default-multilingual' };
+    }
+    if (!pick) { out.push({ slot, filled: false }); continue; }
+    used.add(pick.id);
+    await sql`insert into voices (id, display_name, gender_presentation, provider, provider_voice_id, supported_languages, language_id, native_speaker, status)
+              values (${slot}, ${pick.name}, ${gender}, 'elevenlabs', ${pick.id}, ${[language]}, ${language}, ${pick.native}, 'candidate')
+              on conflict (id, language_id) do update set display_name = excluded.display_name, provider_voice_id = excluded.provider_voice_id, native_speaker = excluded.native_speaker, status = 'candidate'`;
+    out.push({ slot, filled: true, ...pick });
+  }
+  return { language, voices: out, voice_slots_left: slotsLeft };
+}
+
+// ---- owner approval -------------------------------------------------------------------------------------
+/** Owner-delegated approval: voices, generated assets and lessons of a course, then atomic publish. The
+ *  reviewer field records that this was owner approval, not native-speaker review. */
+export async function approveCourse(courseId: string, reviewer: string) {
+  const [c] = (await sql`select language_id from courses where id = ${courseId}`) as any[];
+  if (!c) throw new HttpError(404, 'not_found', 'Unknown course.');
+  const language = c.language_id;
+  const note = JSON.stringify({ review: { by: reviewer, at: new Date().toISOString(), kind: 'owner_approval' } });
+  await sql`update voices set status = 'approved' where language_id = ${language} and status = 'candidate'`;
+  await sql`update languages set approved_voice_ids = (select coalesce(array_agg(id order by id), '{}') from voices where language_id = ${language} and status = 'approved'), last_tested_at = now() where id = ${language}`;
+  const hashes = ((await sql`select distinct s.content_hash from lesson_segments s join lessons le on le.id = s.lesson_id join units u on u.id = le.unit_id where u.course_id = ${courseId}`) as any[]).map((r) => r.content_hash);
+  const assets = (await sql`update audio_assets set status = 'approved', validation = validation || ${note}::jsonb, updated_at = now()
+                            where language_id = ${language} and content_hash = any(${hashes}) and status in ('generated','flagged') returning id`) as any[];
+  const lessons = ((await sql`select le.id, le.content_json->>'status' as st from lessons le join units u on u.id = le.unit_id where u.course_id = ${courseId}`) as any[]);
+  const authored = lessons.filter((x) => x.st !== 'awaiting_authoring').map((x) => x.id);
+  const st = await publishAudio(authored);
+  const speech = !!lang(language)?.tts;
+  const ok = authored.filter((id) => !speech || st.find((x) => x.lesson_id === id)?.ready !== false);
+  await sql`update lessons set publish_status = 'published', reviewed_by = ${reviewer}, reviewed_at = now() where id = any(${ok})`;
+  const allPublished = ok.length === lessons.length;
+  if (allPublished) await sql`update courses set publish_status = 'published' where id = ${courseId}`;
+  if (ok.length) await sql`update languages set enabled = true, quality_status = case when quality_status = 'experimental' then 'beta' else quality_status end where id = ${language}`;
+  return { course: courseId, assets_approved: assets.length, lessons_published: ok.length, lessons_total: lessons.length, course_published: allPublished, blocked: authored.filter((id) => !ok.includes(id)) };
 }

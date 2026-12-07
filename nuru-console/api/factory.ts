@@ -2,7 +2,8 @@
 // records review decisions and publishes. Protected by NURU_FACTORY_TOKEN (Vercel Sensitive env). Never called by
 // learners, signup or lesson playback (spec §4, §12).
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { audioStatus, buildManifest, checkVoices, publishAudio, storage, tts, work } from './_lib/audio.js';
+import { waitUntil } from '@vercel/functions';
+import { approveCourse, audioStatus, buildManifest, checkVoices, discoverVoices, getState, publishAudio, setState, storage, tts, work } from './_lib/audio.js';
 import { LESSON_VOICES } from './_lib/catalog.js';
 import { importCurriculum, importRegistry } from './_lib/curriculum.js';
 import { HttpError, body, json, safeEqual, sql } from './_lib/server.js';
@@ -31,6 +32,55 @@ export default async function factory(req: VercelRequest, res: VercelResponse) {
           out.push(ex.ok ? { slot: v.slot, already: true } : { slot: v.slot, ...(await tts.addLibraryVoice(v.provider_voice_id, v.name)) });
         }
         return json(res, 200, { voices: out });
+      }
+      case 'account':
+        return json(res, 200, { elevenlabs: await tts.account(), paused: await getState('paused'), pause_reason: await getState('pause_reason'), auto_approve: await getState('auto_approve') });
+      case 'discover_voices':
+        return json(res, 200, await discoverVoices(language));
+      case 'approve_course':
+        return json(res, 200, await approveCourse(String(b.course || ''), String(b.reviewer || 'owner')));
+      case 'pause':
+        await setState('paused', true); await setState('pause_reason', String(b.reason || 'Paused by admin.').slice(0, 200));
+        return json(res, 200, { paused: true });
+      case 'resume':
+        await setState('paused', false); await setState('pause_reason', '');
+        return json(res, 200, { paused: false });
+      case 'enqueue_language': {
+        // Manifests for every authored course of a language (courses with no spoken segments are skipped).
+        const courses = ((await sql`select distinct u.course_id from lesson_segments s join lessons le on le.id = s.lesson_id join units u on u.id = le.unit_id
+                                    join courses c on c.id = u.course_id where c.language_id = ${language} order by 1`) as any[]).map((r) => r.course_id);
+        const out = [];
+        for (const c of courses) out.push(await buildManifest(language, [c], false).then((m) => ({ course: c, queued: m.queued, chars: m.estimate.tts_characters })).catch((e) => ({ course: c, error: (e as Error).message })));
+        return json(res, 200, { courses: out });
+      }
+      case 'pump': {
+        // Background generation that keeps going on the server: one batch, auto-approve finished courses,
+        // then hand off to a fresh invocation. Stops when the queue is empty, when paused, or when credits run out.
+        const hop = Number(b.hop) || 0;
+        if (await getState('paused')) return json(res, 200, { stopped: 'paused', reason: await getState('pause_reason') });
+        const acct = await tts.account().catch(() => null);
+        if (acct && acct.characters_left < 1500) {
+          await setState('paused', true); await setState('pause_reason', 'ElevenLabs character credits are used up. Upgrade or wait for the monthly reset, then resume.');
+          return json(res, 200, { stopped: 'credits', acct });
+        }
+        const batch = await work(30, 38_000, 2);
+        const approved: any[] = [];
+        if (await getState('auto_approve')) {
+          const pending = (await sql`select distinct u.course_id from lessons le join units u on u.id = le.unit_id
+                                     where le.publish_status <> 'published' and le.content_json->>'status' is distinct from 'awaiting_authoring' and le.content_json->>'type' = 'lesson' limit 6`) as any[];
+          for (const p of pending) {
+            const ids = ((await sql`select le.id from lessons le join units u on u.id = le.unit_id where u.course_id = ${p.course_id} and le.content_json->>'type' = 'lesson'`) as any[]).map((r) => r.id);
+            const st = await audioStatus(ids);
+            const speech = st.length > 0;
+            if (!speech || st.every((x) => x.complete)) approved.push(await approveCourse(p.course_id, 'Victory (owner approval, auto)'));
+          }
+        }
+        const [{ n }] = (await sql`select count(*)::int as n from audio_generation_jobs where status in ('queued','failed')`) as any[];
+        if (n > 0 && hop < 3000 && !(await getState('paused'))) {
+          const self = `${process.env.APP_URL || 'https://nuru-console.vercel.app'}/api/factory`;
+          waitUntil(fetch(self, { method: 'POST', headers: { authorization: `Bearer ${process.env.NURU_FACTORY_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify({ action: 'pump', hop: hop + 1 }), signal: AbortSignal.timeout(8000) }).catch(() => undefined));
+        }
+        return json(res, 200, { hop, batch, remaining: n, approved });
       }
       case 'check_voices':
         return json(res, 200, { voices: await checkVoices(language) });

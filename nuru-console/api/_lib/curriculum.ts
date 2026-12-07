@@ -107,13 +107,17 @@ export async function importRegistry() {
 }
 
 /** Imports the blueprint for every language and full authored content where it exists. Never publishes. */
-export async function importCurriculum(only?: string) {
+export async function importCurriculum(only?: string, onlyLevel?: string) {
   const bp = BLUEPRINT;
   const report: Record<string, any> = {};
   for (const l of LANGS) {
     if (only && l.code !== only) continue;
     const r = (report[l.code] = { courses: 0, lessons: 0, authored: 0, segments: 0, exercises: 0, changed: 0 });
+    // Model-written lessons live in authored_content; hand-written files in content/ take precedence.
+    const dbRows = (await sql`select course_id, unit_index, lesson_index, content, model from authored_content where course_id like ${l.code + '.%'}`) as any[];
+    const db = new Map(dbRows.map((x) => [`${x.course_id}.${x.unit_index}.${x.lesson_index}`, x]));
     for (const lv of bp.levels) {
+      if (onlyLevel && lv.level !== onlyLevel) continue;
       const authored = AUTHORED[`${l.code}.${lv.level}`] ?? null;
       const courseId = `${l.code}.${lv.level}`;
       const title = authored?.course?.title || `${l.name} ${lv.level}: ${lv.title}`;
@@ -136,12 +140,14 @@ export async function importCurriculum(only?: string) {
           const [lt, lobj] = u.lessons[li];
           const lessonId = `${unitId}.l${li + 1}`;
           lessonIds.push(lessonId);
-          const a = authored?.units?.[ui]?.lessons?.[li];
+          const fromDb = db.get(`${courseId}.${ui}.${li}`);
+          const a = authored?.units?.[ui]?.lessons?.[li] ?? fromDb?.content;
+          const by = authored?.units?.[ui]?.lessons?.[li] ? (authored.authored_by || 'ai-draft') : fromDb ? `ai:${fromDb.model}` : 'none';
           const content = a
-            ? { ...a, type: 'lesson', variant: authored.variant, pronunciation_key: authored.pronunciation_key }
+            ? { ...a, type: 'lesson', variant: authored?.variant ?? 'Standard variety', pronunciation_key: authored?.pronunciation_key ?? 'Stressed syllables are shown in capitals.' }
             : { type: 'lesson', status: 'awaiting_authoring', title: lt, objectives: [lobj], template: bp.lesson_template };
           const segs = a ? segmentsFor(l.code, lessonId, a) : [];
-          const changed = await upsertLesson(unitId, lessonId, li + 1, a?.title || lt, a?.objectives || [lobj], content, a ? (authored.authored_by || 'ai-draft') : 'none');
+          const changed = await upsertLesson(unitId, lessonId, li + 1, a?.title || lt, a?.objectives || [lobj], content, by);
           if (changed) r.changed++;
           r.lessons++;
           if (a) {
@@ -161,7 +167,7 @@ export async function importCurriculum(only?: string) {
         }
         // unit review checkpoint (order 4): recycles this unit and earlier units, adds no new audio
         const reviewId = `${unitId}.l${u.lessons.length + 1}`;
-        await upsertLesson(unitId, reviewId, u.lessons.length + 1, `Review: ${u.title}`, [`Check the outcomes of "${u.title}"`], LESSON_REVIEW(unitId, lessonIds), authored ? (authored.authored_by || 'ai-draft') : 'none');
+        await upsertLesson(unitId, reviewId, u.lessons.length + 1, `Review: ${u.title}`, [`Check the outcomes of "${u.title}"`], LESSON_REVIEW(unitId, lessonIds), unitPool.length ? 'generated' : 'none');
         if (unitPool.length) {
           const reviewPool = shuffle([...unitPool, ...shuffle(coursePool, reviewId).slice(0, 6)], reviewId);
           const ex = exercisesFor(reviewId, reviewPool.filter((s) => s.segment_type !== 'dialogue').slice(0, 10), reviewPool).map((e) => ({ ...e, review: true }));
