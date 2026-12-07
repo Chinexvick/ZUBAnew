@@ -13,7 +13,7 @@ function shell(preheader: string, inner: string): string {
 <tr><td style="height:6px;${BAR}font-size:0;line-height:0;">&nbsp;</td></tr>
 <tr><td style="padding:34px 40px 8px 40px;">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="width:34px;height:34px;border-radius:17px;${BAR}"></td>
+<td style="width:36px;"><img src="${process.env.APP_URL || 'https://nuru-console.vercel.app'}/nuru-mark.png" width="36" height="36" alt="" style="display:block;border:0;"></td>
 <td style="padding-left:10px;font-size:18px;font-weight:700;color:#14142b;letter-spacing:-.2px;">Nuru <span style="font-weight:500;color:#7a7a99;">Console</span></td></tr></table>
 </td></tr>
 ${inner}
@@ -41,15 +41,15 @@ export function welcomeEmail(name: string | null, appUrl: string) {
 <td style="padding-left:14px;font-family:${FONT};"><div style="font-size:15px;font-weight:600;color:#14142b;">${t}</div><div style="font-size:14px;line-height:1.6;color:#5a5a7a;">${d}</div></td></tr></table></td></tr>`;
   const html = shell('Your account is ready. Here is how to start.', `
 <tr><td style="padding:18px 40px 4px 40px;">
-<h1 style="margin:0 0 10px 0;font-size:28px;line-height:1.25;color:#14142b;letter-spacing:-.5px;">${hi} 👋</h1>
-<p style="margin:0 0 24px 0;font-size:15px;line-height:1.7;color:#4b4b6b;">Your Nuru Console account is ready. Nuru speaks, listens and translates in real African languages, with the warmth people expect from someone who actually knows their language.</p>
+<h1 style="margin:0 0 10px 0;font-size:28px;line-height:1.25;color:#14142b;letter-spacing:-.5px;">${hi}</h1>
+<p style="margin:0 0 24px 0;font-size:15px;line-height:1.7;color:#4b4b6b;">Your Nuru Console account is ready. You can generate speech, transcribe audio, translate speech and clone voices in African languages.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-${step(1, 'Pick a language and write a line', 'Open <b>Voice Studio</b>, choose Yoruba, Swahili, Hausa, Pidgin and more, then press Generate.')}
-${step(2, 'Listen, then change the feeling', 'Switch the delivery to excited or whisper, or try another voice.')}
+${step(1, 'Generate speech', 'Open <b>Voice Studio</b>, choose a language and enter text.')}
+${step(2, 'Choose a voice and style', 'Select another voice or a delivery style such as excited or whisper.')}
 ${step(3, 'Bring your own voice', 'Clone a voice with its owner’s permission, or transcribe an interview in minutes.')}
 </table>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 24px 0;"><tr><td style="border-radius:12px;background:#14142b;"><a href="${esc(appUrl)}" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;font-family:${FONT};">Open Nuru Console</a></td></tr></table>
-<p style="margin:0 0 6px 0;font-size:13px;line-height:1.65;color:#6b6b8a;">Igbo and Nigerian Pidgin are marked <b>Experimental</b> while native speakers review them. Your feedback shapes what we fix first.</p>
+<p style="margin:0 0 6px 0;font-size:13px;line-height:1.65;color:#6b6b8a;">Igbo and Nigerian Pidgin are marked <b>Experimental</b> until native speakers have reviewed them.</p>
 </td></tr>`);
   return { subject: 'Welcome to Nuru Console', html, text: `${hi}!\n\nYour Nuru Console account is ready: ${appUrl}\n\n1. Open Voice Studio, pick a language and write a line.\n2. Change the delivery or the voice.\n3. Clone a voice (with permission) or transcribe audio.\n\nIgbo and Nigerian Pidgin are marked Experimental while native speakers review them.` };
 }

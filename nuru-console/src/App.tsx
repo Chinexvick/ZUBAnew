@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { Err, I, Spin, ToastHost, useToast } from './ui';
+import { Orb } from './NuruOrb';
 import { Overview, Studio, Transcribe, Translate, Clone, History, Keys, Monitoring, Help, Billing } from './pages/all';
 
 export type User = { id: string; email: string; name: string | null; category: string | null; company: string | null; use_case: string | null; languages: string[]; onboarded: boolean };
@@ -12,7 +13,7 @@ const CATS: [string, string, string][] = [
   ['government', 'Government', 'Public services'], ['other', 'Something else', 'Tell us below'],
 ];
 
-function Brand() { return <div className="brand"><span className="orb-mark" /><span>Nuru <small>Console</small></span></div>; }
+function Brand() { return <div className="brand"><img className="orb-mark" src="/nuru-mark.svg" alt="" width="34" height="34" /><span>Nuru <small>Console</small></span></div>; }
 
 function SignIn({ onDone }: { onDone: (u: User, isNew: boolean) => void }) {
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -42,14 +43,14 @@ function SignIn({ onDone }: { onDone: (u: User, isNew: boolean) => void }) {
     <div className="auth">
       <div className="auth-l">
         <Brand />
-        <div><h1>Voices for every African language.</h1><p>Generate speech, transcribe audio and clone voices in Yoruba, Swahili, Hausa, Zulu, Igbo, Nigerian Pidgin and more, in one calm workspace.</p></div>
+        <div><h1>Voice AI for African languages.</h1><p>Text to speech, transcription, speech translation and voice cloning across 16 languages.</p></div>
         <span className="sub" style={{ color: '#a9a6e8' }}>Early access</span>
-        <div className="orb" />
+        <Orb className="orb-c auth-orb" />
       </div>
       <div className="auth-r"><div className="auth-box">
         {step === 'email' ? (
           <form onSubmit={request}>
-            <h2>Sign in or create your account</h2><p>We will email you a 6-digit code. No password to remember.</p>
+            <h2>Sign in or create an account</h2><p>Enter your email. We will send a 6-digit code.</p>
             <Err msg={err} />
             <div className="field"><label htmlFor="em">Email address</label><input id="em" className="in" type="email" autoComplete="email" autoFocus required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
             <button className="btn" style={{ width: '100%', justifyContent: 'center' }} disabled={busy || !email}>{busy ? <Spin /> : 'Send my code'}</button>
@@ -138,8 +139,8 @@ function Shell({ user, setUser, firstTime, onSignOut }: { user: User; setUser: (
               <button onClick={onSignOut}>Sign out</button></div>}</div></div>
         <div className="page"><Page user={user} go={go} setUser={setUser} /></div>
       </div>
-      {welcome && <div className="welcome" onClick={() => setWelcome(false)}><div className="box" onClick={(e) => e.stopPropagation()}><div className="orb talk" />
-        <h2>Welcome, {(user.name || '').split(' ')[0] || 'friend'} 👋</h2><p>Your workspace is ready. Start in Voice Studio: pick a language, write a line and hear it spoken. We also sent a welcome email to {user.email}.</p>
+      {welcome && <div className="welcome" onClick={() => setWelcome(false)}><div className="box" onClick={(e) => e.stopPropagation()}><Orb className="orb-c" speaking />
+        <h2>Welcome{user.name ? ', ' + user.name.split(' ')[0] : ''}</h2><p>Your account is ready. We sent a confirmation to {user.email}. Start with Voice Studio.</p>
         <button className="btn" onClick={() => { setWelcome(false); go('studio'); }}>Open Voice Studio</button></div></div>}
     </div>
   );
