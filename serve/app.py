@@ -10,7 +10,8 @@ Response: audio/wav (or JSON with base64 when "format": "json")
 Auth:     API clients from Nuru Admin (SHA-256 hashes) or NURU_API_KEYS (break-glass, internal).
           serve/guard.py applies Nuru Admin's App & API switches: maintenance, voice on/off, live
           languages, default voices, text limits, requests per minute, public access.
-Routing:  Nuru Admin → Routing → Voice: Nuru's own voice first, providers (9jaLingo) as fallback.
+Routing:  ElevenLabs only (nuru/platform/providers.py). Nuru's own models are
+          disconnected unless NURU_OWN_ENGINES=on. Igbo and Pidgin have no voice until those models return.
 """
 from __future__ import annotations
 
@@ -120,11 +121,12 @@ async def speak(body: SpeakIn, c=Depends(auth)):
     if not voice:
         voice = next((k for k, v in vs.items() if v["language"] == lang), None)
     from nuru.frontend import prepare
-    from nuru.platform.providers import external_engines
+    from nuru.platform.providers import external_engines, own_engines_enabled
     from nuru.platform.router import Router
     text, warnings = prepare(body.text, lang)
     temp = body.temperature or guard.voice_temperature()
-    engines = ([_nuru_voice_engine(voice, temp)] if voice else []) + [e for e in external_engines() if lang in e.quality]
+    own = [_nuru_voice_engine(voice, temp)] if (voice and own_engines_enabled()) else []
+    engines = own + [e for e in external_engines() if "tts" in e.tasks and lang in e.quality]
     if not engines:
         raise HTTPException(404, f"no voice for '{lang}' yet")
     res = await Router.from_dashboard(engines).route_task("tts", {"language": lang, "text": text, "role": "lesson"})
@@ -132,10 +134,13 @@ async def speak(body: SpeakIn, c=Depends(auth)):
         raise HTTPException(503, "no voice engine answered in time; try again")
     out = res.output
     headers = {"X-Nuru-Warnings": "; ".join(warnings + res.warnings)} if (warnings or res.warnings) else {}
+    if out.get("experimental"):
+        headers["X-Nuru-Experimental"] = "true"   # apps show the Experimental badge
     if guard.show_engine():
         headers["X-Nuru-Engine"] = res.engine
     if body.format == "json":
-        return {"voice": out.get("voice"), "language": lang, "warnings": warnings + res.warnings,
+        return {"voice": out.get("voice"), "language": lang, "experimental": bool(out.get("experimental")),
+                "warnings": warnings + res.warnings,
                 "audio_base64": base64.b64encode(out["audio"]).decode(), "mime": out["mime"],
                 **({"engine": res.engine} if guard.show_engine() else {})}
     return Response(out["audio"], media_type=out["mime"], headers=headers or None)

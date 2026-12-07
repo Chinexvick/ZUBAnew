@@ -358,35 +358,32 @@ def test_admin_switch_api(switch_env, monkeypatch):
     assert log["intact"] and log["entries"][-1]["reason"] == "Yoruba test"
 
 
-# ---- external providers: 9jaLingo ------------------------------------------------------------
-def test_naijalingo_engine_routes_and_rests_on_plan_limit(monkeypatch):
+# ---- external providers: ElevenLabs only -------------------------------------------------------
+def test_awarri_is_gone():
+    from nuru.platform import providers
+    assert not hasattr(providers, "awarri_tts_engine") and not hasattr(providers, "awarri_stt_engine")
+    assert "ibo" not in providers.ELEVENLABS_LANGS, "Igbo is in no ElevenLabs TTS model"
+
+
+def test_elevenlabs_engine_covers_the_14_and_9jalingo_is_gone(monkeypatch):
     import asyncio
     from nuru.platform import providers, router
 
-    monkeypatch.delenv("NAIJALINGO_API_KEY", raising=False)
-    assert providers.naijalingo_engine() is None, "no key, no engine"
-
-    monkeypatch.setenv("NAIJALINGO_API_KEY", "nl-test")
-    calls = []
+    assert len(providers.ELEVENLABS_LANGS) == 16
+    assert not hasattr(providers, "naijalingo_engine"), "9jaLingo is disconnected"
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "xi-test")
+    seen = {}
 
     def fake_post(url, headers, body, timeout):
-        calls.append(body)
-        assert headers == {"X-API-Key": "nl-test"} and "9jalingo" in url
-        if body["input"] == "busy":
-            raise providers.ProviderBusy("limit")
+        seen.update(url=url, headers=headers, body=body)
         return b"ID3audio"
 
-    e = providers.naijalingo_engine(post=fake_post)
-    r = router.Router([e])
-    out = asyncio.run(r.route("tts", {"language": "yor", "text": "Ẹ kú àárọ̀", "role": "guide"}, mode="fast",
-                              deadline_ms=2000))
-    assert out.output["audio"] == b"ID3audio" and out.output["voice"] == "babatunde_yo"
-    assert calls[-1]["language"] == "yo" and calls[-1]["response_format"] == "mp3"
-
-    asyncio.run(r.route("tts", {"language": "hau", "text": "busy"}, mode="fast", deadline_ms=2000))
-    assert not e.breaker.allow(), "plan limit rests the provider at once"
-    assert providers.naijalingo_engine is not None
-    assert "swa" not in e.quality, "only languages 9jaLingo actually speaks"
+    e = providers.elevenlabs_tts_engine(post=fake_post)
+    out = asyncio.run(router.Router([e]).route("tts", {"language": "swa", "text": "Karibu"}, mode="fast", deadline_ms=2000))
+    assert out.output["audio"] == b"ID3audio" and out.output["experimental"] is False
+    assert seen["headers"] == {"xi-api-key": "xi-test"} and seen["body"]["language_code"] == "sw"
+    monkeypatch.delenv("NURU_OWN_ENGINES", raising=False)
+    assert providers.own_engines_enabled() is False, "Nuru's own models stay disconnected by default"
 
 
 # ---- dashboard control client ----------------------------------------------------------------
