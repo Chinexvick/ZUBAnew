@@ -37,6 +37,20 @@ export default async function factory(req: VercelRequest, res: VercelResponse) {
         return json(res, 200, { elevenlabs: await tts.account(), paused: await getState('paused'), pause_reason: await getState('pause_reason'), auto_approve: await getState('auto_approve') });
       case 'discover_voices':
         return json(res, 200, await discoverVoices(language, Math.min(5, Math.max(0, Number(b.max_library ?? 2)))));
+      case 'set_voice': {
+        // Curated mapping for a slot. Library voices are added to the workspace first.
+        const slot = String(b.slot || ''), vid = String(b.voice_id || ''), name = String(b.name || 'Voice').slice(0, 40);
+        const gender = b.gender === 'male' ? 'male' : 'female';
+        if (!language || !/^nuru_(female_0[1-3]|male_0[12])$/.test(slot) || !/^[A-Za-z0-9]{16,32}$/.test(vid)) throw new HttpError(400, 'bad_request', 'language, slot and voice_id are required.');
+        let ok = (await tts.voiceExists(vid)).ok;
+        if (!ok) ok = (await tts.addLibraryVoice(vid, name)).ok;
+        if (!ok) throw new HttpError(409, 'voice_unavailable', 'That voice could not be added to the workspace.');
+        await sql`insert into voices (id, display_name, gender_presentation, provider, provider_voice_id, supported_languages, language_id, native_speaker, status)
+                  values (${slot}, ${name}, ${gender}, 'elevenlabs', ${vid}, ${[language]}, ${language}, ${!!b.native}, 'candidate')
+                  on conflict (id, language_id) do update set display_name = excluded.display_name, gender_presentation = excluded.gender_presentation,
+                    provider_voice_id = excluded.provider_voice_id, native_speaker = excluded.native_speaker, status = 'candidate'`;
+        return json(res, 200, { ok: true, slot, name });
+      }
       case 'approve_course':
         return json(res, 200, await approveCourse(String(b.course || ''), String(b.reviewer || 'owner')));
       case 'pause':
