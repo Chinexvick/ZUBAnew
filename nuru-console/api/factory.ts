@@ -36,7 +36,7 @@ export default async function factory(req: VercelRequest, res: VercelResponse) {
       case 'account':
         return json(res, 200, { elevenlabs: await tts.account(), paused: await getState('paused'), pause_reason: await getState('pause_reason'), auto_approve: await getState('auto_approve') });
       case 'discover_voices':
-        return json(res, 200, await discoverVoices(language));
+        return json(res, 200, await discoverVoices(language, Math.min(5, Math.max(0, Number(b.max_library ?? 2)))));
       case 'approve_course':
         return json(res, 200, await approveCourse(String(b.course || ''), String(b.reviewer || 'owner')));
       case 'pause':

@@ -327,23 +327,24 @@ const DEFAULT_VOICES = {
 
 /** Fills the five slots for a language: keeps existing voices, then native library voices (within the
  *  account's voice-slot limit), then default multilingual voices. Every new mapping starts as a candidate. */
-export async function discoverVoices(language: string) {
+export async function discoverVoices(language: string, maxLibrary = 2) {
   const l = lang(language);
   if (!l?.tts || !l.el) throw new HttpError(409, 'no_tts', 'This language has no speech model.');
   const have = (await sql`select id, provider_voice_id from voices where language_id = ${language} and status <> 'disabled'`) as any[];
   const used = new Set(have.map((h) => h.provider_voice_id));
   const acct = await tts.account().catch(() => null);
   let slotsLeft = acct ? Math.max(0, (acct.voice_slots_limit ?? 0) - (acct.voice_slots_used ?? 0)) : 0;
+  let libraryBudget = maxLibrary; // voice slots are shared by every language, so each gets a fair share
   const out: any[] = [];
   for (const slot of VOICE_SLOTS) {
     if (have.some((h) => h.id === slot)) { out.push({ slot, kept: true }); continue; }
     const gender = slot.includes('female') ? 'female' : 'male';
     let pick: { id: string; name: string; native: boolean; how: string } | null = null;
-    if (slotsLeft > 0) {
+    if (slotsLeft > 0 && libraryBudget > 0) {
       for (const c of await tts.searchLibrary(l.el, gender)) {
         if (used.has(c.id)) continue;
         const added = await tts.addShared(c.owner, c.id, c.name);
-        if (added.ok && added.id) { pick = { id: added.id, name: c.name || 'Voice', native: true, how: 'library' }; slotsLeft--; break; }
+        if (added.ok && added.id) { pick = { id: added.id, name: c.name || 'Voice', native: true, how: 'library' }; slotsLeft--; libraryBudget--; break; }
       }
     }
     if (!pick) {
