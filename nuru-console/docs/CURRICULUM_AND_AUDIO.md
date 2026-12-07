@@ -105,3 +105,25 @@ POST /api/learn?op=attempt    (x-api-key)  {"user_id","lesson_id","score"}   ret
 - Writing the remaining 2,672 lessons needs either authors or an LLM drafting job (cost to be approved) followed by native review. §11: scale after the pilot passes.
 - Live conversation (§5), the developer realtime API and latency reporting are later milestones.
 - Igbo has no ElevenLabs voice: Igbo lessons are text only until Nuru's own model is ready.
+
+## 8. Voice policy (owner decision, 7 Dec 2026)
+
+- Every course voice must sound African. No American, British or European voices in any slot, English and French included.
+- Accent origin is never a reason to exclude a voice: Nigerian, Kenyan, South African, Ghanaian or francophone African voices
+  can serve any language when no native voice exists.
+- Current line-up:
+  - Swahili: Halima, Sarah*, Laura*, Daniel (TZ), Mohammed (TZ)  (*to be replaced with African voices at next re-record)
+  - Hausa: Fatima, Ifeoma, Tolani, Hameefy, Jabari
+  - Yoruba: Adunni, Ifeoma, Tolani, Kabiyesi, Jabari
+  - English: Chinasa (NG), Maryanne (KE), Ifeoma (NG), Keith (KE), Sebotsa (ZA)
+  - French: Sandra, Keli (TG), Abi, Thibaut, Malick (SN)
+- Approved by the owner after listening: the Swahili and Hausa recordings stay as they are.
+
+## 9. Live conversation behaviour (to build next)
+
+- OpenAI is the brain (reasoning, research, memory); ElevenLabs is the voice. Keys stay server-side.
+- Nuru converses in English by default, with an African-accented voice.
+- When the user asks to speak a supported language, or asks how something sounds in one, Nuru switches to that
+  language's African voice for the reply.
+- For an unsupported language, Nuru answers playfully that support is coming very soon (no robotic error).
+- Natural acknowledgements come from pre-generated, context-picked cues; never a loop to hide delays (spec §5.2).
