@@ -11,7 +11,10 @@ export const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export const normalise = (t: string) => t.normalize('NFC').replace(/\s+/g, ' ').trim();
 /** Audio is keyed by what is spoken, so an identical phrase is generated once and reused (spec §4.3). */
 export const contentHash = (language: string, text: string) => crypto.createHash('sha256').update(`${language}|${normalise(text)}`).digest('hex');
-const h = (v: unknown) => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
+// Key-order-stable JSON, because Postgres jsonb does not keep key order.
+const stable = (v: unknown): string => Array.isArray(v) ? `[${v.map(stable).join(',')}]`
+  : v && typeof v === 'object' ? `{${Object.keys(v as object).sort().map((k) => `${JSON.stringify(k)}:${stable((v as any)[k])}`).join(',')}}` : JSON.stringify(v);
+const h = (v: unknown) => crypto.createHash('sha256').update(stable(v)).digest('hex');
 
 // Deterministic shuffle so re-imports produce the same exercises.
 function seeded(seed: string) {
