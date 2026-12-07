@@ -112,7 +112,9 @@ def elevenlabs_tts_engine(post=_post) -> Engine | None:
         lang = req["language"]
         voice = req.get("voice") or _voices_for(lang)
         model = "eleven_v3" if lang in ELEVENLABS_V3_ONLY else (ELEVENLABS_LIVE_MODEL if req.get("live") else ELEVENLABS_MODEL)
-        body = {"text": req["text"], "model_id": model, "language_code": ELEVENLABS_LANGS[lang]}
+        body = {"text": req["text"], "model_id": model}
+        if model != "eleven_v3":  # v3 detects the language itself and rejects some codes (e.g. Yoruba)
+            body["language_code"] = ELEVENLABS_LANGS[lang]
         url = f"{ELEVENLABS_URL}/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
         try:
             audio = await asyncio.to_thread(post, url, {"xi-api-key": key}, body, 30.0)
