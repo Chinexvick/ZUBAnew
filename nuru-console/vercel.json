@@ -69,5 +69,11 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/factory",
+      "schedule": "17 3 * * *"
+    }
   ]
 }

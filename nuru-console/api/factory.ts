@@ -12,8 +12,14 @@ const arr = (v: unknown, max = 200): string[] => (Array.isArray(v) ? v.filter((x
 
 export default async function factory(req: VercelRequest, res: VercelResponse) {
   try {
-    const want = process.env.NURU_FACTORY_TOKEN || '';
     const got = String(req.headers.authorization || '').replace(/^Bearer /, '');
+    // Daily safety net: Vercel Cron restarts the pump if a hand-off was ever lost.
+    const cron = process.env.CRON_SECRET || '';
+    if (req.method === 'GET' && cron.length >= 32 && safeEqual(got, cron)) {
+      waitUntil(pumpOnce(0));
+      return json(res, 202, { started: true, by: 'cron' });
+    }
+    const want = process.env.NURU_FACTORY_TOKEN || '';
     if (want.length < 32 || !safeEqual(got, want)) throw new HttpError(404, 'not_found', 'Not found.');
     if (req.method !== 'POST') throw new HttpError(405, 'method', 'Use POST.');
     const b = body(req);
@@ -67,35 +73,10 @@ export default async function factory(req: VercelRequest, res: VercelResponse) {
         for (const c of courses) out.push(await buildManifest(language, [c], false).then((m) => ({ course: c, queued: m.queued, chars: m.estimate.tts_characters })).catch((e) => ({ course: c, error: (e as Error).message })));
         return json(res, 200, { courses: out });
       }
-      case 'pump': {
-        // Background generation that keeps going on the server: one batch, auto-approve finished courses,
-        // then hand off to a fresh invocation. Stops when the queue is empty, when paused, or when credits run out.
-        const hop = Number(b.hop) || 0;
-        if (await getState('paused')) return json(res, 200, { stopped: 'paused', reason: await getState('pause_reason') });
-        const acct = await tts.account().catch(() => null);
-        if (acct && acct.characters_left < 1500) {
-          await setState('paused', true); await setState('pause_reason', 'ElevenLabs character credits are used up. Upgrade or wait for the monthly reset, then resume.');
-          return json(res, 200, { stopped: 'credits', acct });
-        }
-        const batch = await work(30, 38_000, 2);
-        const approved: any[] = [];
-        if (await getState('auto_approve')) {
-          const pending = (await sql`select distinct u.course_id from lessons le join units u on u.id = le.unit_id
-                                     where le.publish_status <> 'published' and le.content_json->>'status' is distinct from 'awaiting_authoring' and le.content_json->>'type' = 'lesson' limit 6`) as any[];
-          for (const p of pending) {
-            const ids = ((await sql`select le.id from lessons le join units u on u.id = le.unit_id where u.course_id = ${p.course_id} and le.content_json->>'type' = 'lesson'`) as any[]).map((r) => r.id);
-            const st = await audioStatus(ids);
-            const speech = st.length > 0;
-            if (!speech || st.every((x) => x.complete)) approved.push(await approveCourse(p.course_id, 'Victory (owner approval, auto)'));
-          }
-        }
-        const [{ n }] = (await sql`select count(*)::int as n from audio_generation_jobs where status in ('queued','failed')`) as any[];
-        if (n > 0 && hop < 3000 && !(await getState('paused'))) {
-          const self = `${process.env.APP_URL || 'https://nuru-console.vercel.app'}/api/factory`;
-          waitUntil(fetch(self, { method: 'POST', headers: { authorization: `Bearer ${process.env.NURU_FACTORY_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify({ action: 'pump', hop: hop + 1 }), signal: AbortSignal.timeout(8000) }).catch(() => undefined));
-        }
-        return json(res, 200, { hop, batch, remaining: n, approved });
-      }
+      case 'pump':
+        // Replies at once and works in the background, so a hand-off never depends on the caller staying connected.
+        waitUntil(pumpOnce(Number(b.hop) || 0));
+        return json(res, 202, { started: true, hop: Number(b.hop) || 0 });
       case 'check_voices':
         return json(res, 200, { voices: await checkVoices(language) });
       case 'estimate':
@@ -163,5 +144,39 @@ export default async function factory(req: VercelRequest, res: VercelResponse) {
     if (e instanceof HttpError) return json(res, e.status, { error: e.code, message: e.message });
     console.error('factory error', (e as Error).message);
     return json(res, 500, { error: 'server_error', message: String((e as Error).message).slice(0, 300) });
+  }
+}
+
+/** One pump step: a batch of audio jobs, auto-approval of finished courses, then a hand-off to a fresh invocation.
+ *  Stops when the queue is empty, the factory is paused, or ElevenLabs credits run low. */
+async function pumpOnce(hop: number) {
+  try {
+    if (await getState('paused')) return;
+    const acct = await tts.account().catch(() => null);
+    if (acct && acct.characters_left < 1500) {
+      await setState('paused', true);
+      await setState('pause_reason', 'ElevenLabs character credits are used up. Upgrade or wait for the monthly reset, then resume.');
+      return;
+    }
+    await work(30, 40_000, 2);
+    if (await getState('auto_approve')) {
+      const pending = (await sql`select distinct u.course_id from lessons le join units u on u.id = le.unit_id
+                                 where le.publish_status <> 'published' and le.content_json->>'type' = 'lesson'
+                                   and le.content_json->>'status' is distinct from 'awaiting_authoring' limit 8`) as any[];
+      for (const p of pending) {
+        const ids = ((await sql`select le.id from lessons le join units u on u.id = le.unit_id where u.course_id = ${p.course_id} and le.content_json->>'type' = 'lesson'`) as any[]).map((r) => r.id);
+        const st = await audioStatus(ids);
+        if (st.length && st.every((x) => x.complete)) await approveCourse(p.course_id, 'Victory (owner approval, auto)');
+      }
+    }
+    const [{ n }] = (await sql`select count(*)::int as n from audio_generation_jobs where status in ('queued','failed')`) as any[];
+    if (n > 0 && hop < 5000 && !(await getState('paused'))) {
+      await fetch(`${process.env.APP_URL || 'https://nuru-console.vercel.app'}/api/factory`, {
+        method: 'POST', headers: { authorization: `Bearer ${process.env.NURU_FACTORY_TOKEN}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'pump', hop: hop + 1 }), signal: AbortSignal.timeout(15_000),
+      }).catch((e) => console.error('pump hand-off failed', (e as Error).message));
+    }
+  } catch (e) {
+    console.error('pump error', (e as Error).message);
   }
 }
