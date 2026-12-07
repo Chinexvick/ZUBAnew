@@ -37,6 +37,17 @@ export const tts = {
     }
     return Buffer.from(await r.arrayBuffer());
   },
+  /** Adds a public library voice to our workspace so the API can use it (official shared-voices endpoints). */
+  async addLibraryVoice(voiceId: string, name: string): Promise<{ ok: boolean; status: number; detail?: string }> {
+    const s = await fetch(`${EL}/v1/shared-voices?page_size=100&search=${encodeURIComponent(name)}`, { headers: { 'xi-api-key': elKey() }, signal: AbortSignal.timeout(20_000) });
+    if (!s.ok) return { ok: false, status: s.status, detail: 'search failed' };
+    const hit = (((await s.json()) as any).voices || []).find((v: any) => v.voice_id === voiceId);
+    if (!hit) return { ok: false, status: 404, detail: 'not found in the shared library' };
+    const r = await fetch(`${EL}/v1/voices/add/${encodeURIComponent(hit.public_owner_id)}/${encodeURIComponent(voiceId)}`, {
+      method: 'POST', headers: { 'xi-api-key': elKey(), 'content-type': 'application/json' }, body: JSON.stringify({ new_name: `Nuru ${name}` }), signal: AbortSignal.timeout(20_000),
+    });
+    return { ok: r.ok, status: r.status, detail: r.ok ? 'added' : (await r.text().catch(() => '')).slice(0, 200) };
+  },
   async voiceExists(providerVoice: string): Promise<{ ok: boolean; status: number }> {
     const r = await fetch(`${EL}/v1/voices/${encodeURIComponent(providerVoice)}`, { headers: { 'xi-api-key': elKey() }, signal: AbortSignal.timeout(15_000) });
     return { ok: r.ok, status: r.status };

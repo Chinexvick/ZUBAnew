@@ -2,13 +2,10 @@
 // Postgres idempotently: stable IDs, content versions, content hashes for audio reuse, generated exercises.
 // Importing never publishes: everything lands as draft until native-speaker review (spec §3.3).
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
+import { AUTHORED, BLUEPRINT } from '../../content/generated.js';
 import { LANGS, LESSON_VOICES, VOICE_SLOTS } from './catalog.js';
 import { sql } from './server.js';
 
-const CONTENT = path.join(process.cwd(), 'content');
-const readJson = (p: string) => JSON.parse(fs.readFileSync(path.join(CONTENT, p), 'utf8'));
 export const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
 export const normalise = (t: string) => t.normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -108,14 +105,13 @@ export async function importRegistry() {
 
 /** Imports the blueprint for every language and full authored content where it exists. Never publishes. */
 export async function importCurriculum(only?: string) {
-  const bp = readJson('blueprint.json');
+  const bp = BLUEPRINT;
   const report: Record<string, any> = {};
   for (const l of LANGS) {
     if (only && l.code !== only) continue;
     const r = (report[l.code] = { courses: 0, lessons: 0, authored: 0, segments: 0, exercises: 0, changed: 0 });
     for (const lv of bp.levels) {
-      const file = path.join(CONTENT, l.code, `${lv.level}.json`);
-      const authored = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+      const authored = AUTHORED[`${l.code}.${lv.level}`] ?? null;
       const courseId = `${l.code}.${lv.level}`;
       const title = authored?.course?.title || `${l.name} ${lv.level}: ${lv.title}`;
       const desc = authored?.course?.description || lv.outcome;

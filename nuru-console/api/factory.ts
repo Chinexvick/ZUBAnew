@@ -2,7 +2,8 @@
 // records review decisions and publishes. Protected by NURU_FACTORY_TOKEN (Vercel Sensitive env). Never called by
 // learners, signup or lesson playback (spec §4, §12).
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { audioStatus, buildManifest, checkVoices, publishAudio, storage, work } from './_lib/audio.js';
+import { audioStatus, buildManifest, checkVoices, publishAudio, storage, tts, work } from './_lib/audio.js';
+import { LESSON_VOICES } from './_lib/catalog.js';
 import { importCurriculum, importRegistry } from './_lib/curriculum.js';
 import { HttpError, body, json, safeEqual, sql } from './_lib/server.js';
 
@@ -23,6 +24,14 @@ export default async function factory(req: VercelRequest, res: VercelResponse) {
       case 'import':
         if (!language) throw new HttpError(400, 'bad_request', 'language is required (one language per call keeps each run short).');
         return json(res, 200, await importCurriculum(language));
+      case 'add_library_voices': {
+        const out = [];
+        for (const v of LESSON_VOICES[language] || []) {
+          const ex = await tts.voiceExists(v.provider_voice_id).catch(() => ({ ok: false, status: 0 }));
+          out.push(ex.ok ? { slot: v.slot, already: true } : { slot: v.slot, ...(await tts.addLibraryVoice(v.provider_voice_id, v.name)) });
+        }
+        return json(res, 200, { voices: out });
+      }
       case 'check_voices':
         return json(res, 200, { voices: await checkVoices(language) });
       case 'estimate':
