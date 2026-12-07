@@ -26,7 +26,8 @@ export const tts = {
   async synth(text: string, providerVoice: string, model: string, languageCode: string): Promise<Buffer> {
     const r = await fetch(`${EL}/v1/text-to-speech/${encodeURIComponent(providerVoice)}?output_format=${FORMAT}`, {
       method: 'POST', headers: { 'xi-api-key': elKey(), 'content-type': 'application/json', accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: model, language_code: languageCode, voice_settings: SETTINGS }),
+      // Eleven v3 rejects language_code for some languages it speaks (e.g. Yoruba), so v3 detects the language itself.
+      body: JSON.stringify({ text, model_id: model, ...(model === 'eleven_v3' ? {} : { language_code: languageCode }), voice_settings: SETTINGS }),
       signal: AbortSignal.timeout(45_000),
     });
     if (!r.ok) {

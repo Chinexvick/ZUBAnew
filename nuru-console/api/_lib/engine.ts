@@ -34,7 +34,7 @@ async function elevenSpeak(l: Lang, text: string, voice: string | undefined, del
   const tag = model.includes('v4') ? DELIVERY[delivery] ?? '' : '';
   const r = await call(`${EL}/v1/text-to-speech/${encodeURIComponent(v)}?output_format=mp3_44100_128`, {
     method: 'POST', headers: { 'xi-api-key': key, 'content-type': 'application/json' },
-    body: JSON.stringify({ text: tag + text, model_id: model, language_code: l.el }),
+    body: JSON.stringify({ text: tag + text, model_id: model, ...(model === 'eleven_v3' ? {} : { language_code: l.el }) }),
   });
   return { audio: Buffer.from(await r.arrayBuffer()), mime: 'audio/mpeg', engine: model === 'eleven_v3' ? 'ElevenLabs v3' : 'ElevenLabs v4', experimental: l.quality !== 'approved' };
 }
