@@ -47,11 +47,10 @@ export function Studio(_: PageProps) {
   const [lang, setLang] = useState('yor'); const [text, setText] = useState(''); const [voice, setVoice] = useState(''); const [delivery, setDelivery] = useState('natural');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [out, setOut] = useState<{ url: string; engine: string; exp: boolean; ms: number } | null>(null);
   void reload;
-  const awarri = false;
   const voices = useMemo(() => [...(c?.voices ?? []).filter((v) => v.for.includes('*') || v.for.includes(lang)), ...(c?.clones ?? []).map((x) => ({ id: x.provider_voice_id, name: x.name + ' (yours)', style: 'Cloned voice' }))], [c, lang]);
   async function run() {
     setBusy(true); setErr(''); setOut(null);
-    try { const r = await api('tools?action=speak', { language: lang, text, voice: awarri ? undefined : voice || undefined, delivery }); setOut({ url: blobUrl(r.audio, r.mime), engine: r.engine, exp: r.experimental, ms: r.ms }); }
+    try { const r = await api('tools?action=speak', { language: lang, text, voice: voice || undefined, delivery }); setOut({ url: blobUrl(r.audio, r.mime), engine: r.engine, exp: r.experimental, ms: r.ms }); }
     catch (e: any) { setErr(e.message); toast('Could not generate'); } finally { setBusy(false); }
   }
   return <>
@@ -64,10 +63,10 @@ export function Studio(_: PageProps) {
         {out && <div style={{ marginTop: 18 }}><Player src={out.url} label={`${out.engine} · ${(out.ms / 1000).toFixed(1)}s`} />{out.exp && <p className="note" style={{ marginTop: 12 }}>This language is <b>experimental</b>. Output has not been reviewed by native speakers yet.</p>}</div>}
       </div>
       <div className="card"><h3>Voice</h3>
-        {awarri ? <p className="sub" style={{ margin: '8px 0' }}>This language uses a fixed voice.</p> : <div className="field" style={{ marginTop: 10 }}>
+        {<div className="field" style={{ marginTop: 10 }}>
           <select className="in" value={voice} onChange={(e) => setVoice(e.target.value)} aria-label="Voice"><option value="">Recommended for this language</option>{voices.map((v) => <option key={v.id} value={v.id}>{v.name} · {v.style}</option>)}</select></div>}
         <h3 style={{ marginTop: 18 }}>Delivery</h3>
-        <div className="chips" style={{ marginTop: 10 }}>{[['natural', 'Natural'], ['excited', 'Excited'], ['whisper', 'Whisper'], ['warm_laugh', 'Warm laugh']].map(([id, l]) => <button key={id} disabled={!!awarri} className={'chip' + (delivery === id ? ' on' : '')} onClick={() => setDelivery(id)}>{l}</button>)}</div>
+        <div className="chips" style={{ marginTop: 10 }}>{[['natural', 'Natural'], ['excited', 'Excited'], ['whisper', 'Whisper'], ['warm_laugh', 'Warm laugh']].map(([id, l]) => <button key={id} className={'chip' + (delivery === id ? ' on' : '')} onClick={() => setDelivery(id)}>{l}</button>)}</div>
         <p className="sub" style={{ marginTop: 14 }}>Delivery style is available for languages that use the main engine.</p></div>
     </div></>;
 }

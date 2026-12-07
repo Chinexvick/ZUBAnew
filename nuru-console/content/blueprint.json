@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "framework": "CEFR-adapted. Descriptors, examples and assessments are adapted per language; courses are never translated mechanically from one language to another (spec §3.1).",
+  "structure": "language > dialect/variant > level > course > unit (3 lessons + review checkpoint) > lesson > activity",
+  "lesson_template": ["objectives", "warm_up", "vocabulary", "expressions", "grammar_note", "listening", "speaking", "reading_writing", "practice", "culture_note", "recap", "mastery_check"],
+  "levels": [
+    {
+      "level": "A0", "title": "Absolute beginner", "estimated_hours": 12,
+      "outcome": "Recognise the sounds, greetings and essential words of the language.",
+      "prerequisites": [],
+      "grammar_scope": ["sound and spelling basics", "the verb 'to be' in set phrases", "yes/no and simple question words", "numbers 1-10", "possessives with my/your in set phrases"],
+      "vocabulary_scope": ["greetings and goodbyes", "names", "polite words", "numbers 1-10", "everyday objects", "family", "food and drink"],
+      "assessment_criteria": ["recognises and answers a greeting", "says and asks a name", "counts to ten", "names 40+ everyday words", "asks for something politely"],
+      "units": [
+        { "title": "Sounds and greetings", "outcomes": ["Greet people at different times of day", "Introduce yourself by name", "Use polite words"],
+          "lessons": [["Greetings", "Greet someone and answer a greeting"], ["Your name", "Ask for and give a name"], ["Polite words", "Say please, thank you, sorry and excuse me"]] },
+        { "title": "Numbers and questions", "outcomes": ["Count to ten", "Ask where someone lives and comes from", "Name everyday objects"],
+          "lessons": [["Numbers 1 to 10", "Count and say how many"], ["Question words", "Ask where, who, what and how many"], ["Everyday things", "Name common objects and say what you want or have"]] },
+        { "title": "People", "outcomes": ["Talk about your family", "Use personal pronouns", "Describe yourself simply"],
+          "lessons": [["Family", "Name family members and introduce them"], ["I, you, we", "Use pronouns with 'is' and 'is not'"], ["About me", "Say your age, nationality, languages and likes"]] },
+        { "title": "Getting by", "outcomes": ["Talk about food and drink", "Ask for things and prices", "Say goodbye at different times"],
+          "lessons": [["Food and drink", "Name food and say what you like"], ["Asking for things", "Request items and ask the price"], ["Time of day and goodbyes", "Use times of day and say goodbye"]] }
+      ]
+    },
+    {
+      "level": "A1", "title": "Beginner", "estimated_hours": 30,
+      "outcome": "Handle simple everyday exchanges.",
+      "prerequisites": ["A0 or placement"],
+      "grammar_scope": ["present tense of common verbs", "negation", "basic noun agreement", "numbers to 100", "this/that"],
+      "vocabulary_scope": ["introductions", "family and home", "food and the market", "directions and transport", "places in town"],
+      "assessment_criteria": ["holds a 6-turn introduction conversation", "buys an item and negotiates a price", "asks for and follows simple directions"],
+      "units": [
+        { "title": "Introductions", "outcomes": ["Say where you are from and what you do", "Meet new people"],
+          "lessons": [["Where are you from?", "Talk about countries and nationalities"], ["Work and study", "Say what you do"], ["Meeting people", "Hold a short first conversation"]] },
+        { "title": "Family and home", "outcomes": ["Describe your family and home"],
+          "lessons": [["My family", "Describe family members"], ["At home", "Name rooms and furniture"], ["Daily life at home", "Say what people do at home"]] },
+        { "title": "Food and the market", "outcomes": ["Shop, ask prices and order food"],
+          "lessons": [["At the market", "Buy fruit and vegetables"], ["Numbers to 100 and prices", "Understand and say prices"], ["At a restaurant", "Order food and drink"]] },
+        { "title": "Getting around", "outcomes": ["Ask for and give directions", "Use transport"],
+          "lessons": [["Places in town", "Name places in a town"], ["Directions", "Ask and give simple directions"], ["Transport", "Take a bus or taxi and pay the fare"]] }
+      ]
+    },
+    {
+      "level": "A2", "title": "Elementary", "estimated_hours": 45,
+      "outcome": "Manage predictable daily situations.",
+      "prerequisites": ["A1 or placement"],
+      "grammar_scope": ["past tense", "future tense", "time expressions", "comparatives", "object markers or pronouns"],
+      "vocabulary_scope": ["routines", "time and days", "travel", "health basics", "plans and invitations"],
+      "assessment_criteria": ["describes a typical day", "tells what happened yesterday", "explains a simple health problem", "makes and accepts an invitation"],
+      "units": [
+        { "title": "Daily routines", "outcomes": ["Describe a routine with times and days"],
+          "lessons": [["Telling the time", "Ask and tell the time"], ["Days and weeks", "Talk about days, weeks and dates"], ["My day", "Describe a daily routine"]] },
+        { "title": "What happened", "outcomes": ["Talk about the past"],
+          "lessons": [["Yesterday", "Say what you did yesterday"], ["Last weekend", "Describe a past weekend"], ["A short story", "Retell a simple event in order"]] },
+        { "title": "Travel and health", "outcomes": ["Handle travel and basic health situations"],
+          "lessons": [["Travel plans", "Book and plan a short trip"], ["At the clinic", "Explain how you feel"], ["Weather", "Talk about the weather"]] },
+        { "title": "Plans and invitations", "outcomes": ["Talk about the future", "Invite and respond"],
+          "lessons": [["Tomorrow and next week", "Talk about plans"], ["Invitations", "Invite, accept and decline politely"], ["Celebrations", "Talk about a celebration"]] }
+      ]
+    },
+    {
+      "level": "B1", "title": "Intermediate", "estimated_hours": 80,
+      "outcome": "Communicate independently on familiar topics.",
+      "prerequisites": ["A2 or placement"],
+      "grammar_scope": ["conditionals", "reported speech", "linking words", "relative clauses"],
+      "vocabulary_scope": ["narration", "opinions", "plans and ambitions", "workplace basics", "news"],
+      "assessment_criteria": ["narrates a personal story for two minutes", "gives and justifies an opinion", "understands the main points of a short news item"],
+      "units": [
+        { "title": "Telling stories", "outcomes": ["Narrate events with sequence and detail"],
+          "lessons": [["Sequencing events", "Use first, then, after that, finally"], ["Describing people and places", "Add detail to a story"], ["My story", "Tell a personal story"]] },
+        { "title": "Opinions", "outcomes": ["Give, support and question opinions"],
+          "lessons": [["I think that", "Give an opinion"], ["Agreeing and disagreeing", "Agree and disagree politely"], ["Giving reasons", "Support an opinion with reasons"]] },
+        { "title": "Work and study", "outcomes": ["Handle workplace basics"],
+          "lessons": [["At work", "Describe a job and tasks"], ["Emails and messages", "Write a short work message"], ["Meetings", "Take part in a simple meeting"]] },
+        { "title": "News and longer listening", "outcomes": ["Follow longer speech"],
+          "lessons": [["Headlines", "Understand news headlines"], ["Radio report", "Follow a short report"], ["Talking about the news", "Discuss a news item"]] }
+      ]
+    },
+    {
+      "level": "B2", "title": "Upper intermediate", "estimated_hours": 120,
+      "outcome": "Speak with fluency and explain viewpoints.",
+      "prerequisites": ["B1 or placement"],
+      "grammar_scope": ["complex conditionals", "passive and causative forms", "discourse markers", "nuanced modality"],
+      "vocabulary_scope": ["debate", "storytelling and proverbs", "idioms", "professional and social situations"],
+      "assessment_criteria": ["argues a position in a short debate", "explains the meaning and use of proverbs", "handles a formal social situation"],
+      "units": [
+        { "title": "Debate", "outcomes": ["Argue and counter-argue"],
+          "lessons": [["Making a case", "Present an argument"], ["Counter-arguments", "Respond to the other side"], ["Reaching agreement", "Find common ground"]] },
+        { "title": "Proverbs and storytelling", "outcomes": ["Use proverbs and tell stories well"],
+          "lessons": [["Proverbs", "Understand and use common proverbs"], ["Folktales", "Retell a traditional story"], ["Storytelling style", "Use rhythm and repetition"]] },
+        { "title": "Idioms", "outcomes": ["Understand and use idiomatic speech"],
+          "lessons": [["Everyday idioms", "Use common idioms"], ["Idioms about people", "Describe character with idioms"], ["Slang and register", "Know when informal speech fits"]] },
+        { "title": "Professional and social life", "outcomes": ["Handle professional and formal social situations"],
+          "lessons": [["Interviews", "Take part in an interview"], ["Formal events", "Speak at a formal event"], ["Condolences and congratulations", "Use the right words for life events"]] }
+      ]
+    },
+    {
+      "level": "C1", "title": "Advanced", "estimated_hours": 180,
+      "outcome": "Understand nuanced speech and communicate flexibly.",
+      "prerequisites": ["B2 or placement"],
+      "grammar_scope": ["register shifts", "stylistic word order", "complex subordination", "honorific and respect forms"],
+      "vocabulary_scope": ["register", "humour", "cultural references", "complex texts", "presentations"],
+      "assessment_criteria": ["shifts register appropriately", "explains a joke or cultural reference", "gives a structured 5-minute presentation"],
+      "units": [
+        { "title": "Register", "outcomes": ["Move between formal and informal speech"],
+          "lessons": [["Respect and formality", "Use respect forms correctly"], ["Speaking to elders", "Follow conventions with elders"], ["Writing formally", "Write a formal letter"]] },
+        { "title": "Humour and culture", "outcomes": ["Understand humour and references"],
+          "lessons": [["Jokes and wordplay", "Understand wordplay"], ["Cultural references", "Recognise shared references"], ["Music and media", "Discuss songs and media"]] },
+        { "title": "Complex texts", "outcomes": ["Read and discuss complex texts"],
+          "lessons": [["Opinion articles", "Analyse an opinion piece"], ["Reports", "Summarise a report"], ["Essays", "Write a short essay"]] },
+        { "title": "Presentations", "outcomes": ["Present clearly to an audience"],
+          "lessons": [["Structuring a talk", "Plan a presentation"], ["Delivering a talk", "Speak to an audience"], ["Questions and answers", "Handle questions"]] }
+      ]
+    },
+    {
+      "level": "C2", "title": "Mastery", "estimated_hours": 240,
+      "outcome": "Near-native comprehension and precise expression.",
+      "prerequisites": ["C1 or placement"],
+      "grammar_scope": ["full stylistic range", "rhetorical devices", "dialect-specific forms"],
+      "vocabulary_scope": ["regional variation", "rhetoric", "specialist vocabulary", "literature and oral tradition"],
+      "assessment_criteria": ["identifies regional varieties", "analyses rhetoric in a speech", "discusses a literary or oral text in depth"],
+      "units": [
+        { "title": "Regional variation", "outcomes": ["Recognise and understand major varieties"],
+          "lessons": [["Varieties of the language", "Recognise major varieties"], ["Urban speech", "Understand urban and youth speech"], ["Code-switching", "Understand mixing with other languages"]] },
+        { "title": "Rhetoric", "outcomes": ["Analyse and use persuasive speech"],
+          "lessons": [["Famous speeches", "Analyse a speech"], ["Persuasion", "Use persuasive techniques"], ["Praise and oratory", "Understand praise poetry or oratory"]] },
+        { "title": "Specialist language", "outcomes": ["Use specialist vocabulary"],
+          "lessons": [["Law and government", "Use legal and civic terms"], ["Health and science", "Use medical and scientific terms"], ["Business and finance", "Use business terms"]] },
+        { "title": "Literature and oral tradition", "outcomes": ["Engage with literature and oral tradition"],
+          "lessons": [["Poetry", "Read and discuss poetry"], ["The novel", "Discuss a novel"], ["Oral tradition", "Analyse oral literature"]] }
+      ]
+    }
+  ]
+}

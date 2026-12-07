@@ -1,10 +1,10 @@
-// The only two providers: ElevenLabs. Keys never leave the server.
+// Speech provider: ElevenLabs only, behind this adapter. Keys never leave the server.
 import { LANGS, lang, DEFAULT_VOICE, FALLBACK_VOICE, DELIVERY, type Lang } from './catalog.js';
 import { HttpError, bad, seal, sql } from './server.js';
 
 const EL = 'https://api.elevenlabs.io';
 const EL_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_v4';
-const EL_STT = process.env.ELEVENLABS_STT_MODEL || 'scribe_v1';
+const EL_STT = process.env.ELEVENLABS_STT_MODEL || 'scribe_v3';
 
 const needKey = (name: string) => {
   const v = process.env[name];
@@ -30,18 +30,19 @@ export type Audio = { audio: Buffer; mime: string; engine: string; experimental:
 async function elevenSpeak(l: Lang, text: string, voice: string | undefined, delivery: string): Promise<Audio> {
   const key = needKey('ELEVENLABS_API_KEY');
   const v = voice || DEFAULT_VOICE[l.code] || FALLBACK_VOICE;
-  const tag = EL_MODEL.includes('v4') ? DELIVERY[delivery] ?? '' : '';
+  const model = l.ttsModel === 'eleven_v3' ? 'eleven_v3' : EL_MODEL;
+  const tag = model.includes('v4') ? DELIVERY[delivery] ?? '' : '';
   const r = await call(`${EL}/v1/text-to-speech/${encodeURIComponent(v)}?output_format=mp3_44100_128`, {
     method: 'POST', headers: { 'xi-api-key': key, 'content-type': 'application/json' },
-    body: JSON.stringify({ text: tag + text, model_id: EL_MODEL, language_code: l.el }),
+    body: JSON.stringify({ text: tag + text, model_id: model, language_code: l.el }),
   });
-  return { audio: Buffer.from(await r.arrayBuffer()), mime: 'audio/mpeg', engine: 'ElevenLabs v4', experimental: false };
+  return { audio: Buffer.from(await r.arrayBuffer()), mime: 'audio/mpeg', engine: model === 'eleven_v3' ? 'ElevenLabs v3' : 'ElevenLabs v4', experimental: l.quality !== 'approved' };
 }
 
 export async function speak(code: string, text: string, voice?: string, delivery = 'natural'): Promise<Audio> {
   const l = lang(code);
   if (!l) throw bad('That language is not available.');
-  if (!l.el) throw new HttpError(503, 'no_engine', 'This language is not available yet.');
+  if (!l.tts) throw new HttpError(503, 'no_engine', 'Speech for this language is not available yet.');
   return elevenSpeak(l, text, voice, delivery);
 }
 
@@ -49,13 +50,13 @@ export async function speak(code: string, text: string, voice?: string, delivery
 export async function transcribe(code: string, audio: Buffer, filename = 'audio'): Promise<{ text: string; engine: string; experimental: boolean }> {
   const l = lang(code);
   if (!l) throw bad('That language is not available.');
-  if (!l.el) throw new HttpError(503, 'no_engine', 'This language is not available yet.');
+  if (!l.stt || !l.el) throw new HttpError(503, 'no_engine', 'Transcription for this language is not available yet.');
   const f = new FormData();
   f.append('file', new Blob([new Uint8Array(audio)]), filename);
   f.append('model_id', EL_STT);
   f.append('language_code', l.el);
   const r = await call(`${EL}/v1/speech-to-text`, { method: 'POST', headers: { 'xi-api-key': needKey('ELEVENLABS_API_KEY') }, body: f }, 90_000);
-  return { text: ((await r.json()) as any).text ?? '', engine: 'ElevenLabs Scribe', experimental: false };
+  return { text: ((await r.json()) as any).text ?? '', engine: 'ElevenLabs Scribe', experimental: l.quality !== 'approved' };
 }
 
 // ---- speech translation: not available until our own model is trained --------------------------
@@ -63,7 +64,7 @@ export async function translate(_s: string, _t: string, _a: Buffer): Promise<nev
   throw new HttpError(503, 'coming_soon', 'Speech translation is coming soon.');
 }
 
-// ---- voice cloning (ElevenLabs instant clone, works across the 14 languages) ---------------------
+// ---- voice cloning (ElevenLabs instant clone) ----------------------------------------------------
 export async function cloneVoice(name: string, audio: Buffer): Promise<string> {
   const f = new FormData();
   f.append('name', name);
@@ -91,4 +92,7 @@ export async function keepGeneration(userId: string, tool: string, code: string,
   return g.id;
 }
 
-export const publicLangs = () => LANGS.map((l) => ({ code: l.code, name: l.name, native: l.native, region: l.region, experimental: !!l.experimental, tts: !!l.el, asr: !!l.el, translate: false }));
+export const publicLangs = () => LANGS.map((l) => ({
+  code: l.code, name: l.name, native: l.native, region: l.region, experimental: l.quality !== 'approved',
+  tts: l.tts, asr: l.stt, live: l.live, translate: false, quality_status: l.quality, notes: l.notes || '',
+}));

@@ -1,0 +1,469 @@
+{
+  "language": "swa",
+  "level": "A0",
+  "variant": "Standard Swahili (Kiswahili sanifu). Informal and regional forms are marked.",
+  "version": 1,
+  "authored_by": "ai-draft",
+  "review_required": "Native-speaker review of spelling, naturalness, pronunciation notes and cultural notes before publishing (spec §3.3).",
+  "course": {
+    "title": "Swahili A0: First steps",
+    "description": "Sounds, greetings, names, numbers, family, food and getting by in everyday Swahili."
+  },
+  "pronunciation_key": "Stress is almost always on the second-to-last syllable, shown in capitals. Vowels are short and pure: a as in 'father', e as in 'bed', i as in 'machine', o as in 'more', u as in 'rule'. Every letter is pronounced.",
+  "units": [
+    {
+      "lessons": [
+        {
+          "title": "Greetings",
+          "objectives": ["Greet someone at different times of day", "Answer the most common greetings", "Choose a respectful greeting for elders"],
+          "warm_up": "In Swahili-speaking places people greet before anything else, even before asking a question. Which greetings do you already know?",
+          "vocab": [
+            ["Jambo", "Hello (simple, often used with visitors)", "JAM-bo"],
+            ["habari", "news; used to ask 'how are you'", "ha-BA-ri"],
+            ["nzuri", "good, fine", "NZU-ri"],
+            ["salama", "peaceful, fine", "sa-LA-ma"],
+            ["asubuhi", "morning", "a-su-BU-hi"],
+            ["mchana", "afternoon, daytime", "m-CHA-na"],
+            ["jioni", "evening", "ji-O-ni"],
+            ["Shikamoo", "respectful greeting to an elder", "shi-ka-MO-o"],
+            ["Marahaba", "reply from the elder to Shikamoo", "ma-ra-HA-ba"],
+            ["karibu", "welcome", "ka-RI-bu"]
+          ],
+          "expressions": [
+            ["Habari yako?", "How are you?", "News of you?", "Neutral, for one person."],
+            ["Nzuri, asante.", "Fine, thank you.", "Good, thanks.", "The usual answer, even on a bad day."],
+            ["Habari za asubuhi?", "Good morning, how are you?", "News of the morning?", "Use za mchana in the afternoon and za jioni in the evening."],
+            ["Hujambo?", "How are you?", "You have no matter?", "Answer Sijambo (I am fine)."],
+            ["Sijambo.", "I am fine.", "I have no matter.", "Reply to Hujambo."],
+            ["Mambo? Poa!", "What's up? Cool!", "Matters? Cool!", "Informal, between friends and young people. Not for elders."]
+          ],
+          "grammar_note": "Habari means 'news'. Swahili speakers ask for your news instead of asking 'how are you'. The answer is almost always positive: nzuri (good), salama (peaceful) or poa (cool, informal). Add sana for 'very': nzuri sana.",
+          "dialogue": [
+            ["A", "Habari za asubuhi?", "Good morning, how are you?"],
+            ["B", "Nzuri sana, asante. Na wewe?", "Very good, thank you. And you?"],
+            ["A", "Salama.", "I'm fine."],
+            ["B", "Karibu!", "Welcome!"]
+          ],
+          "speaking": "Greet three people: a friend (Mambo?), a colleague in the morning (Habari za asubuhi?) and an elder (Shikamoo).",
+          "reading_writing": "Write the greeting you would use at 8 a.m., 2 p.m. and 7 p.m.",
+          "culture_note": "Shikamoo is said to elders and people of high respect, especially in Tanzania. The elder answers Marahaba. In Kenya it is less common; Habari or Hujambo are used with everyone.",
+          "recap": "Habari...? asks for news. Answer nzuri or salama. Use Shikamoo for elders and Mambo? only with friends.",
+          "mastery_check": [["How do you greet someone in the evening?", "Habari za jioni?"], ["What does an elder reply to Shikamoo?", "Marahaba"]]
+        },
+        {
+          "title": "Your name",
+          "objectives": ["Ask someone's name", "Say your name in two ways", "Say you are pleased to meet someone"],
+          "warm_up": "Revise: greet your partner with Hujambo? and answer Sijambo.",
+          "vocab": [
+            ["jina", "name", "JI-na"],
+            ["langu", "my (with jina)", "LA-ngu"],
+            ["lako", "your (with jina)", "LA-ko"],
+            ["mimi", "I, me", "MI-mi"],
+            ["wewe", "you (one person)", "WE-we"],
+            ["ni", "is, am, are", "ni"],
+            ["nani", "who", "NA-ni"],
+            ["pia", "also, too", "PI-a"]
+          ],
+          "expressions": [
+            ["Jina lako nani?", "What is your name?", "Your name is who?", "Neutral and polite."],
+            ["Jina langu ni Amina.", "My name is Amina.", "My name is Amina.", ""],
+            ["Unaitwa nani?", "What are you called?", "You are called who?", "Very common in speech."],
+            ["Ninaitwa Juma.", "I am called Juma.", "I am called Juma.", "Answer to Unaitwa nani?"],
+            ["Nafurahi kukutana nawe.", "Pleased to meet you.", "I am happy to meet with you.", ""],
+            ["Nami pia.", "Me too.", "And me also.", "Reply to Nafurahi kukutana nawe."]
+          ],
+          "grammar_note": "Ni joins two things: Mimi ni Juma (I am Juma). Langu and lako agree with jina, so 'my name' is jina langu and 'your name' is jina lako. You will see other forms of 'my' and 'your' with other nouns later.",
+          "dialogue": [
+            ["A", "Hujambo?", "How are you?"],
+            ["B", "Sijambo. Jina lako nani?", "I'm fine. What is your name?"],
+            ["A", "Jina langu ni Amina. Na wewe?", "My name is Amina. And you?"],
+            ["B", "Mimi ni Baraka. Nafurahi kukutana nawe.", "I am Baraka. Pleased to meet you."],
+            ["A", "Nami pia.", "Me too."]
+          ],
+          "speaking": "Introduce yourself to three people and ask their names.",
+          "reading_writing": "Write a two-line introduction: your greeting and your name.",
+          "culture_note": "Names often show where a family comes from or the day or season a child was born. Asking about a name is a friendly way to keep talking.",
+          "recap": "Jina lako nani? / Unaitwa nani? asks a name. Answer Jina langu ni... or Ninaitwa...",
+          "mastery_check": [["Say 'My name is Baraka'.", "Jina langu ni Baraka."], ["Reply to Nafurahi kukutana nawe.", "Nami pia."]]
+        },
+        {
+          "title": "Polite words",
+          "objectives": ["Say please and thank you", "Apologise and get attention", "Say yes, no and okay"],
+          "warm_up": "Revise: ask your partner's name and say you are pleased to meet them.",
+          "vocab": [
+            ["tafadhali", "please", "ta-fa-DHA-li"],
+            ["asante", "thank you", "a-SA-nte"],
+            ["samahani", "sorry; excuse me", "sa-ma-HA-ni"],
+            ["pole", "sorry (sympathy)", "PO-le"],
+            ["ndiyo", "yes", "NDI-yo"],
+            ["hapana", "no", "ha-PA-na"],
+            ["sawa", "okay, fine", "SA-wa"],
+            ["shida", "problem", "SHI-da"]
+          ],
+          "expressions": [
+            ["Asante sana.", "Thank you very much.", "Thanks very.", ""],
+            ["Karibu.", "You're welcome.", "Welcome.", "Also the reply to asante."],
+            ["Samahani, tafadhali.", "Excuse me, please.", "Sorry, please.", "To get attention politely."],
+            ["Pole sana.", "I'm so sorry (for you).", "Sorry very.", "Sympathy when something bad happens to someone. The reply is Asante."],
+            ["Hakuna shida.", "No problem.", "There is no problem.", ""],
+            ["Sawa sawa.", "Alright, okay.", "Okay okay.", "Informal agreement."]
+          ],
+          "grammar_note": "Samahani is for your own mistake or to get attention. Pole is sympathy for someone else's trouble, even if it is not your fault: if someone trips, say Pole! Hakuna matata (no worries) is real Swahili, but people use Hakuna shida more often in daily life.",
+          "dialogue": [
+            ["A", "Samahani, tafadhali.", "Excuse me, please."],
+            ["B", "Ndiyo?", "Yes?"],
+            ["A", "Asante sana!", "Thank you very much!"],
+            ["B", "Karibu. Hakuna shida.", "You're welcome. No problem."]
+          ],
+          "speaking": "Someone drops their bag. Say the right word. Then thank them for helping you.",
+          "reading_writing": "Match each situation to samahani or pole: you step on a foot; a friend is sick.",
+          "culture_note": "Saying Pole to someone who is tired, ill or has had bad news is expected and kind. Visitors who use it are noticed and appreciated.",
+          "recap": "tafadhali = please, asante = thank you, karibu = you're welcome, samahani = sorry / excuse me, pole = sympathy.",
+          "mastery_check": [["A friend is sick. What do you say?", "Pole sana."], ["How do you reply to Asante?", "Karibu."]]
+        }
+      ]
+    },
+    {
+      "lessons": [
+        {
+          "title": "Numbers 1 to 10",
+          "objectives": ["Count from one to ten", "Ask how many"],
+          "warm_up": "Revise: say please, thank you and excuse me.",
+          "vocab": [
+            ["moja", "one", "MO-ja"],
+            ["mbili", "two", "MBI-li"],
+            ["tatu", "three", "TA-tu"],
+            ["nne", "four", "N-ne"],
+            ["tano", "five", "TA-no"],
+            ["sita", "six", "SI-ta"],
+            ["saba", "seven", "SA-ba"],
+            ["nane", "eight", "NA-ne"],
+            ["tisa", "nine", "TI-sa"],
+            ["kumi", "ten", "KU-mi"]
+          ],
+          "expressions": [
+            ["Ngapi?", "How many?", "How many?", ""],
+            ["Ni ngapi?", "How many is it? / How much?", "It is how many?", ""],
+            ["Moja, mbili, tatu.", "One, two, three.", "", ""],
+            ["Namba yako ya simu ni ipi?", "What is your phone number?", "Your number of phone is which?", "Ipi = which."]
+          ],
+          "grammar_note": "Nne has a long n sound: say both n's. Mbili starts with a short m before the b. Sita, saba and tisa are borrowed from Arabic. Numbers that count people or things change their beginning to agree with the noun (watu wawili = two people); you will learn this in A1.",
+          "dialogue": [
+            ["A", "Ni ngapi?", "How many?"],
+            ["B", "Tano.", "Five."],
+            ["A", "Tano? Sawa, asante.", "Five? Okay, thank you."]
+          ],
+          "speaking": "Read your phone number aloud digit by digit in Swahili.",
+          "reading_writing": "Write the numbers 1 to 10 in Swahili from memory.",
+          "culture_note": "Time in East Africa is often counted from sunrise, so 'saa moja' (hour one) means 7 a.m. You will learn this in A2.",
+          "recap": "moja, mbili, tatu, nne, tano, sita, saba, nane, tisa, kumi. Ngapi? = how many?",
+          "mastery_check": [["What is 'seven'?", "saba"], ["How do you ask 'how many?'", "Ngapi?"]]
+        },
+        {
+          "title": "Question words",
+          "objectives": ["Use who, what, where and how many", "Ask where someone lives and comes from"],
+          "warm_up": "Revise: count from one to ten.",
+          "vocab": [
+            ["nini", "what", "NI-ni"],
+            ["wapi", "where", "WA-pi"],
+            ["lini", "when", "LI-ni"],
+            ["vipi", "how", "VI-pi"],
+            ["kwa nini", "why", "kwa NI-ni"],
+            ["kutoka", "to come from", "ku-TO-ka"],
+            ["kuishi", "to live", "ku-I-shi"]
+          ],
+          "expressions": [
+            ["Unatoka wapi?", "Where are you from?", "You come from where?", ""],
+            ["Ninatoka Nigeria.", "I am from Nigeria.", "I come from Nigeria.", ""],
+            ["Unaishi wapi?", "Where do you live?", "You live where?", ""],
+            ["Ninaishi Lagos.", "I live in Lagos.", "I live Lagos.", "No word for 'in' is needed before a city."],
+            ["Hii ni nini?", "What is this?", "This is what?", "Everyday speech; forms of 'this' change with the noun later."],
+            ["Kwa nini?", "Why?", "For what?", ""]
+          ],
+          "grammar_note": "In Swahili the question word usually comes at the end: Unatoka wapi? (you-come-from where?). U- means 'you' and ni- means 'I'; -na- means now or usually. So unatoka = you come from, ninatoka = I come from.",
+          "dialogue": [
+            ["A", "Unatoka wapi?", "Where are you from?"],
+            ["B", "Ninatoka Nigeria. Na wewe?", "I am from Nigeria. And you?"],
+            ["A", "Ninatoka Kenya. Unaishi wapi?", "I am from Kenya. Where do you live?"],
+            ["B", "Ninaishi Nairobi sasa.", "I live in Nairobi now."]
+          ],
+          "speaking": "Ask a partner where they are from and where they live. Answer the same questions.",
+          "reading_writing": "Write two questions using wapi and one using nini.",
+          "culture_note": "Asking where someone is from is a normal, friendly question and often leads to talk about family and home towns.",
+          "recap": "Question words go last: Unatoka wapi? Unaishi wapi? Hii ni nini?",
+          "mastery_check": [["Ask 'Where do you live?'", "Unaishi wapi?"], ["Say 'I am from Nigeria'.", "Ninatoka Nigeria."]]
+        },
+        {
+          "title": "Everyday things",
+          "objectives": ["Name ten everyday things", "Say what you want, have and do not have"],
+          "warm_up": "Revise: ask Hii ni nini? about three things around you.",
+          "vocab": [
+            ["maji", "water", "MA-ji"],
+            ["chakula", "food", "cha-KU-la"],
+            ["kitabu", "book", "ki-TA-bu"],
+            ["simu", "phone", "SI-mu"],
+            ["nyumba", "house", "NYU-mba"],
+            ["gari", "car", "GA-ri"],
+            ["kiti", "chair", "KI-ti"],
+            ["meza", "table", "ME-za"],
+            ["pesa", "money", "PE-sa"],
+            ["mlango", "door", "m-LA-ngo"]
+          ],
+          "expressions": [
+            ["Ninataka maji.", "I want water.", "I want water.", ""],
+            ["Nina simu.", "I have a phone.", "I-with phone.", "Nina = I have."],
+            ["Sina pesa.", "I don't have money.", "I-without money.", "Sina = I don't have."],
+            ["Una kitabu?", "Do you have a book?", "You-with book?", "Una = you have."]
+          ],
+          "grammar_note": "'To have' is -na (with): nina = I have, una = you have. The negative swaps the start: sina = I don't have, huna = you don't have. Nouns belong to groups (noun classes); kitabu and kiti start with ki-, and their plurals start with vi-: vitabu (books), viti (chairs).",
+          "dialogue": [
+            ["A", "Una simu?", "Do you have a phone?"],
+            ["B", "Ndiyo, nina simu. Ninataka maji.", "Yes, I have a phone. I want water."],
+            ["A", "Karibu. Haya, maji.", "You're welcome. Here, water."]
+          ],
+          "speaking": "Say three things you have and one thing you don't have.",
+          "reading_writing": "Label five objects in your room in Swahili.",
+          "culture_note": "Offering water or tea to a guest is common courtesy; accept with Asante.",
+          "recap": "nina / sina = I have / I don't have. Ninataka... = I want...",
+          "mastery_check": [["Say 'I want food'.", "Ninataka chakula."], ["Say 'I don't have a car'.", "Sina gari."]]
+        }
+      ]
+    },
+    {
+      "lessons": [
+        {
+          "title": "Family",
+          "objectives": ["Name family members", "Introduce a family member", "Say how many siblings or children you have"],
+          "warm_up": "Revise: say what you have and don't have.",
+          "vocab": [
+            ["mama", "mother", "MA-ma"],
+            ["baba", "father", "BA-ba"],
+            ["kaka", "brother", "KA-ka"],
+            ["dada", "sister", "DA-da"],
+            ["mtoto", "child", "m-TO-to"],
+            ["watoto", "children", "wa-TO-to"],
+            ["bibi", "grandmother", "BI-bi"],
+            ["babu", "grandfather", "BA-bu"],
+            ["familia", "family", "fa-mi-LI-a"],
+            ["rafiki", "friend", "ra-FI-ki"]
+          ],
+          "expressions": [
+            ["Huyu ni mama yangu.", "This is my mother.", "This one is mother my.", "Yangu (my) comes after the noun."],
+            ["Nina kaka wawili.", "I have two brothers.", "I have brother two.", "Wawili is 'two' for people."],
+            ["Una watoto?", "Do you have children?", "You have children?", ""],
+            ["Nina mtoto mmoja.", "I have one child.", "I have child one.", "Mmoja is 'one' for a person."]
+          ],
+          "grammar_note": "Possessives follow the noun: mama yangu (my mother), baba yako (your father). Counting people uses special forms: mmoja (one person), wawili (two people), watatu (three people). Mtoto (child) becomes watoto (children): m- for one person, wa- for many.",
+          "dialogue": [
+            ["A", "Huyu ni nani?", "Who is this?"],
+            ["B", "Huyu ni dada yangu. Anaitwa Neema.", "This is my sister. She is called Neema."],
+            ["A", "Una watoto?", "Do you have children?"],
+            ["B", "Ndiyo, nina watoto wawili.", "Yes, I have two children."]
+          ],
+          "speaking": "Show a photo, or imagine one, and introduce three family members.",
+          "reading_writing": "Write two sentences about your family with yangu.",
+          "culture_note": "Kaka and dada are also used for cousins and close friends, and as a polite way to address a young man or woman. Mama and baba are respectful ways to address older adults.",
+          "recap": "Huyu ni... yangu introduces someone. m-/wa- for one/many people.",
+          "mastery_check": [["Say 'This is my father'.", "Huyu ni baba yangu."], ["What is the plural of mtoto?", "watoto"]]
+        },
+        {
+          "title": "I, you, we",
+          "objectives": ["Use the six personal pronouns", "Say what someone is and is not"],
+          "warm_up": "Revise: introduce one family member.",
+          "vocab": [
+            ["yeye", "he, she", "YE-ye"],
+            ["sisi", "we", "SI-si"],
+            ["ninyi", "you (more than one)", "NI-nyi"],
+            ["wao", "they", "WA-o"],
+            ["si", "is not, am not, are not", "si"],
+            ["mwanafunzi", "student", "mwa-na-FU-nzi"],
+            ["mwalimu", "teacher", "mwa-LI-mu"],
+            ["marafiki", "friends", "ma-ra-FI-ki"]
+          ],
+          "expressions": [
+            ["Mimi ni mwanafunzi.", "I am a student.", "", ""],
+            ["Yeye ni mwalimu.", "He/She is a teacher.", "", "Yeye is both he and she."],
+            ["Sisi ni marafiki.", "We are friends.", "", ""],
+            ["Mimi si mwalimu.", "I am not a teacher.", "", "Si is the negative of ni."]
+          ],
+          "grammar_note": "Pronouns: mimi (I), wewe (you), yeye (he/she), sisi (we), ninyi (you all), wao (they). Ni = is/am/are, si = is not. Swahili has no separate words for he and she.",
+          "dialogue": [
+            ["A", "Wewe ni mwalimu?", "Are you a teacher?"],
+            ["B", "Hapana, mimi si mwalimu. Mimi ni mwanafunzi.", "No, I am not a teacher. I am a student."],
+            ["A", "Na yeye?", "And him/her?"],
+            ["B", "Yeye ni mwalimu wetu.", "He/She is our teacher."]
+          ],
+          "speaking": "Say what you are and what you are not, using ni and si.",
+          "reading_writing": "Write one sentence for each pronoun.",
+          "culture_note": "Teachers are addressed with respect as Mwalimu, which is also a title: Mwalimu Nyerere, the first president of Tanzania, was known simply as Mwalimu.",
+          "recap": "mimi, wewe, yeye, sisi, ninyi, wao. ni / si.",
+          "mastery_check": [["Say 'We are friends'.", "Sisi ni marafiki."], ["Say 'I am not a teacher'.", "Mimi si mwalimu."]]
+        },
+        {
+          "title": "About me",
+          "objectives": ["Say your age and nationality", "Say which languages you speak and learn", "Say what you like"],
+          "warm_up": "Revise: say what you are using ni.",
+          "vocab": [
+            ["miaka", "years", "mi-A-ka"],
+            ["ishirini", "twenty", "i-shi-RI-ni"],
+            ["Kiswahili", "Swahili language", "ki-swa-HI-li"],
+            ["Kiingereza", "English language", "ki-i-nge-RE-za"],
+            ["kujifunza", "to learn", "ku-ji-FU-nza"],
+            ["kupenda", "to like, to love", "ku-PE-nda"],
+            ["kuzungumza", "to speak, to talk", "ku-zu-NGU-mza"],
+            ["muziki", "music", "mu-ZI-ki"]
+          ],
+          "expressions": [
+            ["Nina miaka ishirini.", "I am twenty years old.", "I have years twenty.", ""],
+            ["Mimi ni Mnigeria.", "I am Nigerian.", "", "Mkenya = Kenyan, Mtanzania = Tanzanian."],
+            ["Ninazungumza Kiingereza.", "I speak English.", "", "Ninaongea is also common in speech."],
+            ["Ninajifunza Kiswahili.", "I am learning Swahili.", "", ""],
+            ["Ninapenda muziki.", "I like music.", "", ""],
+            ["Sipendi kahawa.", "I don't like coffee.", "", "Si- ... -i makes the negative."]
+          ],
+          "grammar_note": "Languages start with Ki-: Kiswahili, Kiingereza, Kifaransa (French). People start with M- (one) or Wa- (many): Mnigeria, Wanigeria. 'I am X years old' is 'I have X years': nina miaka...",
+          "dialogue": [
+            ["A", "Una miaka mingapi?", "How old are you?"],
+            ["B", "Nina miaka ishirini. Mimi ni Mnigeria.", "I am twenty. I am Nigerian."],
+            ["A", "Unazungumza Kiswahili?", "Do you speak Swahili?"],
+            ["B", "Kidogo. Ninajifunza Kiswahili.", "A little. I am learning Swahili."]
+          ],
+          "speaking": "Give a 4-sentence introduction: name, age, nationality, a language you are learning.",
+          "reading_writing": "Write your introduction and read it aloud.",
+          "culture_note": "Saying 'Ninajifunza Kiswahili' and then 'kidogo kidogo' (little by little) usually earns a warm smile and patient help.",
+          "recap": "nina miaka..., mimi ni M..., ninazungumza Ki..., ninapenda... / sipendi...",
+          "mastery_check": [["Say 'I am learning Swahili'.", "Ninajifunza Kiswahili."], ["Say 'I like music'.", "Ninapenda muziki."]]
+        }
+      ]
+    },
+    {
+      "lessons": [
+        {
+          "title": "Food and drink",
+          "objectives": ["Name common food and drinks", "Say what you like and don't like to eat"],
+          "warm_up": "Revise: say one thing you like and one you don't like.",
+          "vocab": [
+            ["chai", "tea", "CHA-i"],
+            ["kahawa", "coffee", "ka-HA-wa"],
+            ["maziwa", "milk", "ma-ZI-wa"],
+            ["mkate", "bread", "m-KA-te"],
+            ["wali", "cooked rice", "WA-li"],
+            ["nyama", "meat", "NYA-ma"],
+            ["samaki", "fish", "sa-MA-ki"],
+            ["matunda", "fruit", "ma-TU-nda"],
+            ["ugali", "stiff maize porridge", "u-GA-li"],
+            ["kula", "to eat", "KU-la"]
+          ],
+          "expressions": [
+            ["Ninapenda chai.", "I like tea.", "", ""],
+            ["Ninakula wali na samaki.", "I am eating rice and fish.", "", "Na = and, with."],
+            ["Chakula ni kitamu!", "The food is delicious!", "Food is sweet!", "Kitamu agrees with chakula."],
+            ["Chai na maziwa, tafadhali.", "Tea with milk, please.", "", ""]
+          ],
+          "grammar_note": "Na means both 'and' and 'with': wali na samaki (rice and fish), chai na maziwa (tea with milk). Tamu means sweet or tasty; it changes its start to agree with the noun: chakula kitamu, matunda matamu.",
+          "dialogue": [
+            ["A", "Unapenda chai au kahawa?", "Do you like tea or coffee?"],
+            ["B", "Ninapenda chai na maziwa.", "I like tea with milk."],
+            ["A", "Na chakula?", "And food?"],
+            ["B", "Ninapenda wali na samaki. Chakula ni kitamu!", "I like rice and fish. The food is delicious!"]
+          ],
+          "speaking": "Say what you usually eat for lunch and what you drink.",
+          "reading_writing": "Write a short menu with four items.",
+          "culture_note": "Ugali is a staple in Kenya and Tanzania, eaten with the right hand together with stew or greens. Chai is usually made with milk and sugar, often with spices.",
+          "recap": "chai, kahawa, maziwa, mkate, wali, nyama, samaki, matunda, ugali. na = and/with.",
+          "mastery_check": [["Say 'I like coffee'.", "Ninapenda kahawa."], ["What is ugali?", "Stiff maize porridge, a staple food"]]
+        },
+        {
+          "title": "Asking for things",
+          "objectives": ["Ask for something politely", "Ask and understand a price", "Bargain simply at a market"],
+          "warm_up": "Revise: name four foods.",
+          "vocab": [
+            ["naomba", "may I have (I request)", "na-O-mba"],
+            ["bei", "price", "BE-i"],
+            ["ghali", "expensive", "GHA-li"],
+            ["rahisi", "cheap; easy", "ra-HI-si"],
+            ["soko", "market", "SO-ko"],
+            ["duka", "shop", "DU-ka"],
+            ["shilingi", "shilling(s)", "shi-LI-ngi"],
+            ["mia", "hundred", "MI-a"],
+            ["elfu", "thousand", "EL-fu"],
+            ["kununua", "to buy", "ku-nu-NU-a"]
+          ],
+          "expressions": [
+            ["Naomba maji, tafadhali.", "May I have water, please?", "I request water, please.", "The most polite way to ask for something."],
+            ["Bei gani?", "How much is it?", "Price which?", ""],
+            ["Shilingi mia moja.", "One hundred shillings.", "", ""],
+            ["Ghali sana!", "Very expensive!", "", ""],
+            ["Punguza bei, tafadhali.", "Lower the price, please.", "Reduce price, please.", "Normal at markets, not in supermarkets."],
+            ["Nitanunua.", "I will buy it.", "", "-ta- marks the future."]
+          ],
+          "grammar_note": "Naomba (I request) is more polite than Nipe (give me). Bei gani? is the everyday way to ask a price. Big numbers: mia moja (100), mia mbili (200), elfu moja (1,000), elfu mbili (2,000).",
+          "dialogue": [
+            ["A", "Bei gani?", "How much is it?"],
+            ["B", "Shilingi elfu mbili.", "Two thousand shillings."],
+            ["A", "Ghali sana! Punguza bei, tafadhali.", "Very expensive! Lower the price, please."],
+            ["B", "Sawa, elfu moja na mia tano.", "Okay, one thousand five hundred."],
+            ["A", "Asante. Nitanunua.", "Thank you. I will buy it."]
+          ],
+          "speaking": "Buy three things at a market. Ask the price of each and bargain once.",
+          "reading_writing": "Write a shopping list and the price you want to pay for each item.",
+          "culture_note": "Bargaining is expected at open markets and with street sellers, and should stay friendly and good-humoured. Prices in shops and supermarkets are fixed.",
+          "recap": "Naomba..., Bei gani?, Ghali sana!, Punguza bei, tafadhali.",
+          "mastery_check": [["Ask politely for tea.", "Naomba chai, tafadhali."], ["How do you ask the price?", "Bei gani?"]]
+        },
+        {
+          "title": "Time of day and goodbyes",
+          "objectives": ["Use words for times of day", "Say goodbye to one person or a group", "Wish someone a good day or night"],
+          "warm_up": "Revise: greet someone in the afternoon.",
+          "vocab": [
+            ["usiku", "night", "u-SI-ku"],
+            ["leo", "today", "LE-o"],
+            ["kesho", "tomorrow", "KE-sho"],
+            ["jana", "yesterday", "JA-na"],
+            ["siku", "day", "SI-ku"],
+            ["njema", "good, nice", "NJE-ma"],
+            ["sasa", "now", "SA-sa"]
+          ],
+          "expressions": [
+            ["Kwa heri.", "Goodbye (to one person).", "With blessing.", ""],
+            ["Kwa herini.", "Goodbye (to several people).", "With blessing (to you all).", ""],
+            ["Tutaonana kesho.", "See you tomorrow.", "We will see each other tomorrow.", ""],
+            ["Siku njema!", "Have a good day!", "Good day!", ""],
+            ["Usiku mwema.", "Good night.", "Good night.", "Mwema agrees with usiku."],
+            ["Lala salama.", "Sleep well.", "Sleep peacefully.", ""]
+          ],
+          "grammar_note": "Kwa heri is for one person; add -ni for a group: kwa herini. Tutaonana (we will see each other) uses tu- (we) and -ta- (future). Leo, kesho and jana usually go at the start or end of a sentence.",
+          "dialogue": [
+            ["A", "Sasa ninaenda nyumbani.", "Now I am going home."],
+            ["B", "Sawa. Tutaonana kesho!", "Okay. See you tomorrow!"],
+            ["A", "Ndiyo. Kwa heri, usiku mwema.", "Yes. Goodbye, good night."],
+            ["B", "Lala salama!", "Sleep well!"]
+          ],
+          "speaking": "Say goodbye to one friend, then to a whole class.",
+          "reading_writing": "Write a goodbye message to a friend you will see tomorrow.",
+          "culture_note": "Leaving without a proper goodbye can seem rude; people often say goodbye to everyone in the room.",
+          "recap": "Kwa heri / kwa herini, tutaonana, siku njema, usiku mwema, lala salama.",
+          "mastery_check": [["Say goodbye to a group.", "Kwa herini."], ["Say 'See you tomorrow'.", "Tutaonana kesho."]]
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "note": "Covers A0 to A2 for Swahili. Learners can skip it and choose any level (spec §3, §8).",
+    "items": [
+      { "level": "A0", "q": "What does 'Asante' mean?", "options": ["Thank you", "Hello", "Goodbye", "Please"], "answer": 0 },
+      { "level": "A0", "q": "Choose the number 'five'.", "options": ["tatu", "tano", "tisa", "sita"], "answer": 1 },
+      { "level": "A0", "q": "Reply to 'Hujambo?'", "options": ["Marahaba", "Sijambo", "Karibu", "Pole"], "answer": 1 },
+      { "level": "A0", "q": "What does 'Jina lako nani?' mean?", "options": ["Where are you from?", "How old are you?", "What is your name?", "How are you?"], "answer": 2 },
+      { "level": "A1", "q": "Choose: 'I have two brothers.'", "options": ["Nina kaka mbili.", "Nina kaka wawili.", "Nina kaka mawili.", "Nina kaka viwili."], "answer": 1 },
+      { "level": "A1", "q": "What does 'Unaishi wapi?' mean?", "options": ["Where do you live?", "Where are you going?", "When do you live?", "Who do you live with?"], "answer": 0 },
+      { "level": "A1", "q": "Plural of 'kitabu' (book):", "options": ["makitabu", "watabu", "vitabu", "kitabu"], "answer": 2 },
+      { "level": "A1", "q": "Choose: 'I don't like coffee.'", "options": ["Sipendi kahawa.", "Ninapenda kahawa.", "Sina kahawa.", "Hapana kahawa."], "answer": 0 },
+      { "level": "A2", "q": "Choose the past: 'I ate rice.'", "options": ["Ninakula wali.", "Nitakula wali.", "Nilikula wali.", "Nakula wali."], "answer": 2 },
+      { "level": "A2", "q": "What does 'Nitakwenda sokoni kesho' mean?", "options": ["I went to the market yesterday.", "I will go to the market tomorrow.", "I go to the market every day.", "I am at the market now."], "answer": 1 },
+      { "level": "A2", "q": "In East African time, 'saa moja asubuhi' is:", "options": ["1 a.m.", "7 a.m.", "6 a.m.", "1 p.m."], "answer": 1 },
+      { "level": "A2", "q": "Choose: 'I feel sick.'", "options": ["Ninajisikia mgonjwa.", "Ninapenda mgonjwa.", "Nina mgonjwa sana.", "Mimi si mgonjwa."], "answer": 0 }
+    ],
+    "scoring": { "A0": "fewer than 3 of the first 4 correct", "A1": "3+ of A0 items and fewer than 3 of the A1 items", "A2": "3+ A1 items and fewer than 3 A2 items", "B1": "3+ A2 items: suggest B1 and let the learner confirm" }
+  }
+}
