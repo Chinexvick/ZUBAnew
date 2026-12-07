@@ -2,18 +2,16 @@
 export type Lang = {
   code: string; name: string; native: string; region: string;
   el?: string;            // ElevenLabs language code
-  aw?: string;            // Awarri language name
-  primary: 'elevenlabs' | 'awarri';
+  primary: 'elevenlabs';
   experimental?: boolean;
 };
 
 export const LANGS: Lang[] = [
   { code: 'swa', name: 'Swahili', native: 'Kiswahili', region: 'East Africa', el: 'sw', primary: 'elevenlabs' },
-  { code: 'yor', name: 'Yoruba', native: 'Èdè Yorùbá', region: 'West Africa', el: 'yo', aw: 'yoruba', primary: 'elevenlabs' },
-  { code: 'hau', name: 'Hausa', native: 'Harshen Hausa', region: 'West Africa', el: 'ha', aw: 'hausa', primary: 'elevenlabs' },
-  { code: 'ibo', name: 'Igbo', native: 'Asụsụ Igbo', region: 'West Africa', el: 'ig', aw: 'igbo', primary: 'awarri', experimental: true },
-  { code: 'pcm', name: 'Nigerian Pidgin', native: 'Naijá', region: 'West Africa', aw: 'pidgin', primary: 'awarri', experimental: true },
-  { code: 'eng', name: 'Nigerian English', native: 'English (Nigeria)', region: 'West Africa', el: 'en', aw: 'english', primary: 'elevenlabs' },
+  { code: 'yor', name: 'Yoruba', native: 'Èdè Yorùbá', region: 'West Africa', el: 'yo', primary: 'elevenlabs' },
+  { code: 'hau', name: 'Hausa', native: 'Harshen Hausa', region: 'West Africa', el: 'ha', primary: 'elevenlabs' },
+  { code: 'ibo', name: 'Igbo', native: 'Asụsụ Igbo', region: 'West Africa', el: 'ig', primary: 'elevenlabs' },
+  { code: 'eng', name: 'Nigerian English', native: 'English (Nigeria)', region: 'West Africa', el: 'en', primary: 'elevenlabs' },
   { code: 'zul', name: 'Zulu', native: 'isiZulu', region: 'Southern Africa', el: 'zu', primary: 'elevenlabs' },
   { code: 'afr', name: 'Afrikaans', native: 'Afrikaans', region: 'Southern Africa', el: 'af', primary: 'elevenlabs' },
   { code: 'sna', name: 'Shona', native: 'chiShona', region: 'Southern Africa', el: 'sn', primary: 'elevenlabs' },
@@ -27,7 +25,7 @@ export const LANGS: Lang[] = [
 ];
 export const lang = (code: string) => LANGS.find((l) => l.code === code);
 
-// Voices from our ElevenLabs workspace. Awarri languages use Awarri's own voice.
+// Voices from our ElevenLabs workspace.
 export const VOICES = [
   { id: 'C0KiHtVXjYRdjHRQE461', name: 'Ifeoma', style: 'Bold, upbeat, Nigerian', for: ['eng', 'yor', 'ibo', 'hau'] },
   { id: 'JMwQvjJt08OhYlPBWeyc', name: 'Tolani', style: 'Calm, clear, Nigerian', for: ['eng', 'yor', 'ibo', 'hau'] },

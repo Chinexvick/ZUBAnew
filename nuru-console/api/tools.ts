@@ -1,6 +1,6 @@
 import { bad, body, handler, HttpError, json, limit, open, requireUser, sql, str } from './_lib/server.js';
 import { CATEGORIES, DELIVERY, LANGS, SCOPES, VOICES, lang } from './_lib/catalog.js';
-import { cloneVoice, deleteVoice, keepGeneration, publicLangs, record, speak, transcribe, translate } from './_lib/engine.js';
+import { cloneVoice, deleteVoice, keepGeneration, publicLangs, record, speak, transcribe } from './_lib/engine.js';
 
 const MAX_B64 = 4_000_000;  // about 3 MB of audio
 const audioIn = (v: unknown): Buffer => {
@@ -51,18 +51,7 @@ export default handler(async (req, res) => {
     } catch (e) { await record(user.id, 'asr', code, 'none', 0, Date.now() - t0, false); throw e; }
   }
 
-  if (action === 'translate') {
-    const source = str(b.source, 8, 'Source language'), target = str(b.target, 8, 'Target language');
-    if (source === target) throw bad('Choose two different languages.');
-    await limit(`tr:${user.id}`, 6, 60);
-    const t0 = Date.now();
-    try {
-      const r = await translate(source, target, audioIn(b.audio));
-      const id = await keepGeneration(user.id, 'translate', `${source}>${target}`, { engine: 'Awarri', experimental: r.experimental, mime: r.mime, audio: r.audio }, r.source, r.translated);
-      await record(user.id, 'translate', `${source}>${target}`, 'Awarri', r.translated.length, Date.now() - t0, true);
-      return json(res, 200, { id, source: r.source, translated: r.translated, audio: r.audio?.toString('base64') ?? null, mime: r.mime, experimental: r.experimental, ms: Date.now() - t0 });
-    } catch (e) { await record(user.id, 'translate', `${source}>${target}`, 'none', 0, Date.now() - t0, false); throw e; }
-  }
+  if (action === 'translate') throw new HttpError(503, 'coming_soon', 'Speech translation is coming soon.');
 
   if (action === 'clone') {
     if (b.consent !== true) throw bad('Confirm that this is your own voice, or that the owner gave you clear permission.');

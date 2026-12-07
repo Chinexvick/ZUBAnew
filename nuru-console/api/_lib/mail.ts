@@ -49,7 +49,7 @@ ${step(2, 'Choose a voice and style', 'Select another voice or a delivery style 
 ${step(3, 'Bring your own voice', 'Clone a voice with its owner’s permission, or transcribe an interview in minutes.')}
 </table>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 24px 0;"><tr><td style="border-radius:12px;background:#14142b;"><a href="${esc(appUrl)}" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;font-family:${FONT};">Open Nuru Console</a></td></tr></table>
-<p style="margin:0 0 6px 0;font-size:13px;line-height:1.65;color:#6b6b8a;">Igbo and Nigerian Pidgin are marked <b>Experimental</b> until native speakers have reviewed them.</p>
+<p style="margin:0 0 6px 0;font-size:13px;line-height:1.65;color:#6b6b8a;">Nigerian Pidgin and speech translation are coming with the Nuru model.</p>
 </td></tr>`);
   return { subject: 'Welcome to Nuru Console', html, text: `${hi}!\n\nYour Nuru Console account is ready: ${appUrl}\n\n1. Open Voice Studio, pick a language and write a line.\n2. Change the delivery or the voice.\n3. Clone a voice (with permission) or transcribe audio.\n\nIgbo and Nigerian Pidgin are marked Experimental while native speakers review them.` };
 }

@@ -43,7 +43,7 @@ function SignIn({ onDone }: { onDone: (u: User, isNew: boolean) => void }) {
     <div className="auth">
       <div className="auth-l">
         <Brand />
-        <div><h1>Voice AI for African languages.</h1><p>Text to speech, transcription, speech translation and voice cloning across 16 languages.</p></div>
+        <div><h1>Voice AI for African languages.</h1><p>Text to speech, transcription, speech translation and voice cloning across 14 languages.</p></div>
         <span className="sub" style={{ color: '#a9a6e8' }}>Early access</span>
         <Orb className="orb-c auth-orb" />
       </div>

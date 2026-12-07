@@ -28,8 +28,8 @@ export function Overview({ user, go }: PageProps) {
   useEffect(() => { api('data?action=overview').then(setD).catch(() => undefined); }, []);
   const first = (user.name || '').split(' ')[0];
   const tools: [string, string, string, string, keyof typeof I][] = [
-    ['studio', 'Voice Studio', 'Text to speech in 16 languages.', 't-blue', 'mic'], ['transcribe', 'Transcribe', 'Convert audio to text.', 't-peach', 'text'],
-    ['translate', 'Translate speech', 'Translate spoken audio between languages.', 't-pink', 'swap'], ['clone', 'Clone a voice', 'Create a voice from a short sample.', 't-mint', 'user'],
+    ['studio', 'Voice Studio', 'Text to speech in 14 languages.', 't-blue', 'mic'], ['transcribe', 'Transcribe', 'Convert audio to text.', 't-peach', 'text'],
+    ['translate', 'Translate speech', 'Coming soon.', 't-pink', 'swap'], ['clone', 'Clone a voice', 'Create a voice from a short sample.', 't-mint', 'user'],
     ['keys', 'API keys', 'Create and manage API keys.', 't-lilac', 'key'], ['monitoring', 'Monitoring', 'Requests, latency and success rate.', 't-sun', 'chart'],
   ];
   return <>
@@ -47,7 +47,7 @@ export function Studio(_: PageProps) {
   const [lang, setLang] = useState('yor'); const [text, setText] = useState(''); const [voice, setVoice] = useState(''); const [delivery, setDelivery] = useState('natural');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [out, setOut] = useState<{ url: string; engine: string; exp: boolean; ms: number } | null>(null);
   void reload;
-  const awarri = c?.languages.find((l) => l.code === lang)?.experimental;
+  const awarri = false;
   const voices = useMemo(() => [...(c?.voices ?? []).filter((v) => v.for.includes('*') || v.for.includes(lang)), ...(c?.clones ?? []).map((x) => ({ id: x.provider_voice_id, name: x.name + ' (yours)', style: 'Cloned voice' }))], [c, lang]);
   async function run() {
     setBusy(true); setErr(''); setOut(null);
@@ -89,15 +89,7 @@ export function Transcribe(_: PageProps) {
 }
 
 export function Translate(_: PageProps) {
-  const [c] = useCatalog(); const [s, setS] = useState('yor'); const [t, setT] = useState('eng'); const [blob, setBlob] = useState<Blob | null>(null); const [name, setName] = useState('');
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [res, setRes] = useState<any>(null);
-  const ok = (l: any) => l.translate;
-  async function run() { setBusy(true); setErr(''); setRes(null); try { const r = await api('tools?action=translate', { source: s, target: t, audio: await ready(blob!) }); setRes({ ...r, url: r.audio ? blobUrl(r.audio, r.mime) : null }); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } }
-  return <><Head t="Translate speech" d="Translate spoken audio. Supported: Yoruba, Hausa, Igbo, Nigerian Pidgin and English." />
-    <div className="card"><div className="grid g2"><div><h3>From</h3><div style={{ margin: '10px 0' }}>{c && <LangPicker langs={c.languages} value={s} onChange={setS} filter={ok} />}</div></div><div><h3>To</h3><div style={{ margin: '10px 0' }}>{c && <LangPicker langs={c.languages} value={t} onChange={setT} filter={ok} />}</div></div></div>
-      <AudioInput file={name} onAudio={(b, n) => { setBlob(b); setName(n); setRes(null); }} /><div style={{ height: 16 }} /><Err msg={err} />
-      <button className="btn" disabled={busy || !blob} onClick={run}>{busy ? <><Spin /> Translating…</> : 'Translate'}</button>
-      {res && <div style={{ marginTop: 18 }} className="grid g2"><div className="field"><label>Heard</label><textarea className="in" style={{ minHeight: 90 }} readOnly value={res.source} /></div><div className="field"><label>Translated {res.experimental && <Exp />}</label><textarea className="in" style={{ minHeight: 90 }} readOnly value={res.translated} /></div>{res.url && <div style={{ gridColumn: '1/-1' }}><Player src={res.url} /></div>}</div>}</div></>;
+  return <><Head t="Translate speech" d="Translate spoken audio between languages." /><div className="card"><div className="empty"><b>Coming soon</b>Speech translation will launch with the Nuru model. It is not available yet.</div></div></>;
 }
 
 export function Clone(_: PageProps) {
