@@ -26,7 +26,7 @@ export default handle(async (req: VercelRequest, res: VercelResponse) => {
   const kmap = Object.fromEntries(keys.map((k) => [k.provider, k]));
   const providers = catalogue.providers.map((p) => {
     const k = kmap[p.id];
-    const sw = decide(st, `provider:${p.id}`, 'yes', p.id === '9jalingo' ? ['9jalingo'] : []);
+    const sw = decide(st, `provider:${p.id}`, 'yes', ['elevenlabs'].includes(p.id) ? [p.id] : []);
     return { ...p, configured: !!k, last4: k?.last4 ?? null, set_at: k?.set_at ?? null, set_by: k?.set_by ?? null,
              enabled: sw.enabled, manual: !!st.itm[`provider:${p.id}`] };
   });
