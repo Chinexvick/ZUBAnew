@@ -443,7 +443,7 @@ test('voices: ElevenLabs only; unsupported language says coming soon; live call 
     const a = await call('POST', '/ai/speak', { lang: 'Yoruba', text: 'Báwo ni' }, K.access);
     assert.equal(a.audio, Buffer.from([9, 9]).toString('base64'));
     const ig = await call('POST', '/ai/speak', { lang: 'Igbo', text: 'Kedu' }, K.access);
-    assert.equal(ig.type, 'audio/mpeg');
+    assert.equal(ig.status, 503, 'Igbo is in no ElevenLabs TTS model');
     const xh = await call('POST', '/ai/speak', { lang: 'Xhosa', text: 'Molo' }, K.access);
     assert.equal(xh.status, 503);
     const lv = await call('POST', '/ai/live', { lang: 'Yoruba', level: 0 }, K.access);
