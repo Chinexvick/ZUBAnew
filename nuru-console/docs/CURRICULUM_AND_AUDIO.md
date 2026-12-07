@@ -40,6 +40,23 @@ The app UI is untouched (designer still working). Wiring the app to these endpoi
 
 ## 4. Running the factory (admin only)
 
+Courses are written by hand-authored content files in `content/<language>/<level>.json` (compact format, expanded by
+`node scripts/content-ts.mjs`). OpenAI is reserved for the live conversation brain; it does not write courses.
+
+Background generation: `{"action":"pump"}` processes one batch and hands off to a fresh server invocation until the
+queue is empty, the factory is paused (`pause` / `resume`), or ElevenLabs credits drop below 1,500 characters. With
+`auto_approve` on (owner decision), each course is approved and published as soon as all its audio exists.
+
+```
+{"action":"account"}                                     ElevenLabs plan, credits left, pause state
+{"action":"discover_voices","language":"zul","max_library":1}   fill five slots (native library first, then default voices)
+{"action":"set_voice","language":"hau","slot":"nuru_male_01","voice_id":"<id>","name":"<name>","gender":"male","native":true}
+{"action":"enqueue_language","language":"hau"}          queue audio for every written course of a language
+{"action":"pump"} / {"action":"pause"} / {"action":"resume"}
+{"action":"approve_course","course":"hau.A0","reviewer":"<name>"}
+```
+
+
 Every call: `POST /api/factory` with `Authorization: Bearer $NURU_FACTORY_TOKEN` (Sensitive env; never commit it).
 
 ```
