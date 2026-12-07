@@ -47,7 +47,7 @@ function SignIn({ onDone }: { onDone: (u: User, isNew: boolean) => void }) {
         <span className="sub" style={{ color: '#a9a6e8' }}>Early access</span>
         <Orb className="orb-c auth-orb" />
       </div>
-      <div className="auth-r"><div className="auth-box">
+      <div className="auth-r"><div className="auth-box"><div className="m-brand"><Brand /></div>
         {step === 'email' ? (
           <form onSubmit={request}>
             <h2>Sign in or create an account</h2><p>Enter your email. We will send a 6-digit code.</p>
@@ -113,15 +113,16 @@ const NAV: [string, string, keyof typeof I][] = [
 
 function Shell({ user, setUser, firstTime, onSignOut }: { user: User; setUser: (u: User) => void; firstTime: boolean; onSignOut: () => void }) {
   const [page, setPage] = useState(() => location.hash.slice(1) || 'overview');
-  const [menu, setMenu] = useState(false); const [welcome, setWelcome] = useState(false);
-  const go = useCallback((p: string) => { setPage(p); location.hash = p; window.scrollTo(0, 0); }, []);
+  const [menu, setMenu] = useState(false); const [nav, setNav] = useState(false); const [welcome, setWelcome] = useState(false);
+  const go = useCallback((p: string) => { setPage(p); setNav(false); location.hash = p; window.scrollTo(0, 0); }, []);
   useEffect(() => { if (!firstTime) return; const t = setTimeout(() => setWelcome(true), 1000); return () => clearTimeout(t); }, [firstTime]);
   const initials = (user.name || user.email).split(/[\s@]/).filter(Boolean).slice(0, 2).map((s) => s[0]!.toUpperCase()).join('');
   const title = NAV.find((n) => n[0] === page)?.[1] ?? 'Overview';
   const Page = { overview: Overview, studio: Studio, transcribe: Transcribe, translate: Translate, clone: Clone, history: History, keys: Keys, monitoring: Monitoring, billing: Billing, help: Help }[page] ?? Overview;
   return (
     <div className="shell">
-      <aside className="side"><Brand />
+      {nav && <div className="scrim" onClick={() => setNav(false)} />}
+      <aside className={'side' + (nav ? ' open' : '')}><Brand />
         <div className="nav-h">WORKSPACE</div>
         {NAV.slice(0, 5).map(([id, t, ic]) => <button key={id} className={'nav' + (page === id ? ' on' : '')} onClick={() => go(id)}>{I[ic]}{t}</button>)}
         <div className="nav-h">DEVELOPERS</div>
@@ -131,7 +132,7 @@ function Shell({ user, setUser, firstTime, onSignOut }: { user: User; setUser: (
         <div className="side-foot">Nuru by Zualingo · early access</div>
       </aside>
       <div className="main">
-        <div className="top"><h2>{title}</h2><span className="pill early">Early access</span><span className="grow" />
+        <div className="top"><button className="burger" aria-label="Menu" onClick={() => setNav(true)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2>{title}</h2><span className="pill early">Early access</span><span className="grow" />
           <span className="pill"><i />All systems normal</span>
           <div className="me"><button className="avatar" aria-label="Account" onClick={() => setMenu(!menu)}>{initials}</button>
             {menu && <div className="menu" onMouseLeave={() => setMenu(false)}><div><b>{user.name}</b></div><div className="em">{user.email}</div>
