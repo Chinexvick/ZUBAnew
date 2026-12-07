@@ -13,8 +13,7 @@ import handler from '../api/index.js';
 process.env.JWT_SECRET = 'j'.repeat(48);
 process.env.OTP_PEPPER = 'p'.repeat(48);
 process.env.UNSPLASH_ACCESS_KEY = 'unsplash-test';
-process.env.GEMINI_API_KEY = 'gem-test';
-process.env.AI_PROVIDER = 'gemini';
+process.env.ANTHROPIC_API_KEY = 'ant-test';
 process.env.VOVEID_API_KEY = 'vove-test';
 process.env.VOVEID_PUBLIC_KEY = 'vove-pub';
 process.env.FLW_CLIENT_ID = 'id';
@@ -34,7 +33,7 @@ const dec = (b64, nonce) => {
   d.setAuthTag(buf.subarray(-16));
   return Buffer.concat([d.update(buf.subarray(0, -16)), d.final()]).toString();
 };
-const geminiJson = (o) => json({ candidates: [{ content: { parts: [{ text: JSON.stringify(o) }] } }] });
+const llmJson = (o) => json({ content: [{ type: 'text', text: JSON.stringify(o) }] });
 const fake = async (url, opt = {}) => {
   const u = String(url);
   seen.push(u);
@@ -67,15 +66,15 @@ const fake = async (url, opt = {}) => {
     return json({ data: charges.c1 });
   }
   if (/\/charges\/chg_/.test(u)) return json({ data: charges.c1 });
-  if (u.includes('generativelanguage')) {
+  if (u.startsWith('https://api.anthropic.com/')) {
+    assert.equal(opt.headers['x-api-key'], 'ant-test');
     const body = JSON.parse(opt.body);
-    if (body.generationConfig?.responseModalities) return json({}, 503);
-    const sys = body.systemInstruction?.parts?.[0]?.text || '';
-    if (sys.includes('captions')) return geminiJson({ items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => ({ n, title: 'Market day', caption: 'A busy market.', history: 'Markets are old.', country: 'Nigeria' })) });
-    if (sys.includes('TRAVEL MODE')) return geminiJson({ reply: 'Lagos to Nairobi on 2027-01-15, just you? 😍', emotion: 'excited', suggestions: ['Yes!'], trip: { kind: 'flight', from: 'Lagos', fromCode: 'LOS', to: 'Nairobi', toCode: 'NBO', depart: '2027-01-15', adults: 1, junk: 'x' }, ready: true });
+    const sys = body.system || '';
+    if (sys.includes('captions')) return llmJson({ items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => ({ n, title: 'Market day', caption: 'A busy market.', history: 'Markets are old.', country: 'Nigeria' })) });
+    if (sys.includes('TRAVEL MODE')) return llmJson({ reply: 'Lagos to Nairobi on 2027-01-15, just you? 😍', emotion: 'excited', suggestions: ['Yes!'], trip: { kind: 'flight', from: 'Lagos', fromCode: 'LOS', to: 'Nairobi', toCode: 'NBO', depart: '2027-01-15', adults: 1, junk: 'x' }, ready: true });
     if (sys.includes('You are Nuru')) {
       assert.match(sys, /Victoria Falls/, 'Nuru gets real place notes');
-      return geminiJson({ reply: 'Victoria Falls is called Mosi-oa-Tunya, the smoke that thunders!', emotion: 'excited', suggestions: ['How do I get there?'] });
+      return llmJson({ reply: 'Victoria Falls is called Mosi-oa-Tunya, the smoke that thunders!', emotion: 'excited', suggestions: ['How do I get there?'] });
     }
   }
   throw new Error('unexpected fetch ' + u);

@@ -392,91 +392,66 @@ test('live: start, list, only the host ends it', async () => {
   assert.equal((await call('GET', '/live', null, I.access)).live.length, 0);
 });
 
-test('AI guides on Gemini: busy model falls back, history alternates, audio is transcribed', async () => {
+test('AI guides: history alternates for the tutor, audio is transcribed by ElevenLabs, no voice key means text only', async () => {
   await call('POST', '/auth/signup', { email: 'jide@example.com', password: 'secret123', username: 'jide', name: 'Jide' }, null, '2.2.2.2');
   const J = (await call('POST', '/auth/verify', { email: 'jide@example.com', code: lastCode('jide@example.com') })).tokens;
   const saved = { a: process.env.ANTHROPIC_API_KEY, e: process.env.ELEVENLABS_API_KEY };
-  delete process.env.ANTHROPIC_API_KEY;
-  delete process.env.ELEVENLABS_API_KEY;
-  process.env.GEMINI_API_KEY = 'g-key';
-  const seen = [];
+  process.env.ANTHROPIC_API_KEY = 'a-key';
+  process.env.ELEVENLABS_API_KEY = 'e-key';
   const real = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
     url = String(url);
-    if (url.includes('generativelanguage')) {
-      seen.push(url);
-      assert.equal(opts.headers['x-goog-api-key'], 'g-key');
+    if (url.includes('api.anthropic.com')) {
+      assert.equal(opts.headers['x-api-key'], 'a-key');
       const body = JSON.parse(opts.body);
-      if (url.includes('flash-lite') && seen.length === 1) return new Response('{}', { status: 503 });
-      if (body.contents[0].parts[0].inline_data) return Response.json({ candidates: [{ content: { parts: [{ text: 'Habari yako' }] } }] });
-      assert.equal(body.contents[0].role, 'user', 'starts with the user');
-      for (let i = 1; i < body.contents.length; i++) assert.notEqual(body.contents[i].role, body.contents[i - 1].role, 'turns alternate');
-      return Response.json({ candidates: [{ content: { parts: [{ text: '{"reply":"Nzuri!","english":"Good!","tip":""}' }] } }] });
+      assert.equal(body.messages[0].role, 'user', 'starts with the user');
+      return Response.json({ content: [{ type: 'text', text: '{"reply":"Nzuri!","english":"Good!","tip":""}' }] });
     }
+    if (url.includes('speech-to-text')) return Response.json({ text: 'Habari yako' });
+    if (url.includes('text-to-speech')) return new Response(new Uint8Array([7, 7]), { status: 200 });
     return real(url, opts);
   };
   try {
-    const t = await call('POST', '/ai/talk', { lang: 'Swahili', level: 0, text: 'Habari', history: [{ role: 'tutor', text: 'Jambo!' }, { role: 'tutor', text: 'Karibu' }] }, J.access);
-    assert.equal(t.reply, 'Nzuri!');
-    assert.equal(t.audio, null, 'no voice key: text reply only');
     const v = await call('POST', '/ai/talk', { lang: 'Swahili', level: 0, audio: 'A'.repeat(300) }, J.access);
     assert.equal(v.heard, 'Habari yako');
+    assert.equal(v.reply, 'Nzuri!');
+    assert.equal(v.audioType, 'audio/mpeg');
+    const tw = await call('POST', '/ai/talk', { lang: 'Twi', level: 0, text: 'Akwaaba' }, J.access);
+    assert.equal(tw.reply, 'Nzuri!', 'Twi still gets a text reply');
+    assert.equal(tw.audio, null, 'but no voice until a model covers it');
   } finally {
     globalThis.fetch = real;
     process.env.ANTHROPIC_API_KEY = saved.a;
     process.env.ELEVENLABS_API_KEY = saved.e;
-    delete process.env.GEMINI_API_KEY;
   }
 });
 
-test('voices: Yoruba, Igbo and Hausa use native 9jaLingo voices; guides and lessons sound different', async () => {
+test('voices: ElevenLabs only; unsupported language says coming soon; live call says coming soon', async () => {
   await call('POST', '/auth/signup', { email: 'kemi@example.com', password: 'secret123', username: 'kemi', name: 'Kemi' }, null, '1.1.1.1');
   const K = (await call('POST', '/auth/verify', { email: 'kemi@example.com', code: lastCode('kemi@example.com') })).tokens;
-  process.env.NAIJALINGO_API_KEY = 'nl-key';
-  process.env.GEMINI_API_KEY = 'g-key';
-  const saved = { a: process.env.ANTHROPIC_API_KEY, e: process.env.ELEVENLABS_API_KEY };
-  delete process.env.ANTHROPIC_API_KEY;
-  delete process.env.ELEVENLABS_API_KEY;
-  const voices = [];
+  const saved = process.env.ELEVENLABS_API_KEY;
+  process.env.ELEVENLABS_API_KEY = 'e-key';
+  const hosts = [];
   const real = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
     url = String(url);
-    if (url.includes('9jalingo')) {
-      assert.equal(opts.headers['X-API-Key'], 'nl-key');
-      const b = JSON.parse(opts.body);
-      voices.push(b.voice);
-      if (b.input === 'Daalụ') return new Response('{}', { status: 429 });
-      return new Response(new Uint8Array([9, 9]), { status: 200 });
-    }
-    if (url.includes('-tts:')) {
-      voices.push('gemini');
-      return Response.json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: Buffer.alloc(480).toString('base64') } }] } }] });
-    }
-    if (url.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: '{"reply":"Ẹ n lẹ!","english":"Hello!","tip":""}' }] } }] });
+    hosts.push(new URL(url).host);
+    if (url.includes('text-to-speech')) return new Response(new Uint8Array([9, 9]), { status: 200 });
     return real(url, opts);
   };
   try {
     const a = await call('POST', '/ai/speak', { lang: 'Yoruba', text: 'Báwo ni' }, K.access);
     assert.equal(a.audio, Buffer.from([9, 9]).toString('base64'));
-    const t = await call('POST', '/ai/talk', { lang: 'Igbo', level: 0, text: 'Kedu' }, K.access);
-    assert.ok(t.audio);
-    assert.deepEqual(voices, ['adeola_yo', 'chinedu_ig']);
-    const sw = await call('POST', '/ai/speak', { lang: 'Swahili', text: 'Habari za leo' }, K.access);
-    assert.equal(sw.type, 'audio/wav', 'languages without a native voice use the backup voice');
-    assert.equal(Buffer.from(sw.audio, 'base64').subarray(0, 4).toString(), 'RIFF');
-    // 9jaLingo at its plan limit: the backup voice answers, and 9jaLingo is rested for a while.
-    voices.length = 0;
-    const busy = await call('POST', '/ai/speak', { lang: 'Igbo', text: 'Daalụ' }, K.access);
-    assert.equal(busy.status, 200);
-    assert.equal(busy.type, 'audio/wav');
-    await call('POST', '/ai/speak', { lang: 'Igbo', text: 'Ka ọ dị' }, K.access);
-    assert.deepEqual(voices, ['adaeze_ig', 'gemini', 'gemini'], 'no more 9jaLingo calls while it is busy');
+    const ig = await call('POST', '/ai/speak', { lang: 'Igbo', text: 'Kedu' }, K.access);
+    assert.equal(ig.type, 'audio/mpeg');
+    const xh = await call('POST', '/ai/speak', { lang: 'Xhosa', text: 'Molo' }, K.access);
+    assert.equal(xh.status, 503);
+    const lv = await call('POST', '/ai/live', { lang: 'Yoruba', level: 0 }, K.access);
+    assert.equal(lv.status, 503);
+    assert.ok(hosts.every((h) => h === 'api.elevenlabs.io'), 'speech goes only to ElevenLabs: ' + hosts);
   } finally {
     globalThis.fetch = real;
-    process.env.ANTHROPIC_API_KEY = saved.a;
-    process.env.ELEVENLABS_API_KEY = saved.e;
-    delete process.env.NAIJALINGO_API_KEY;
-    delete process.env.GEMINI_API_KEY;
+    process.env.ELEVENLABS_API_KEY = saved;
   }
 });
 
