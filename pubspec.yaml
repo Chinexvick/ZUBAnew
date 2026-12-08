@@ -73,6 +73,7 @@ dev_dependencies:
 flutter:
   assets:
     - assets/img/
+    - assets/photos/
     - assets/brand/
     - assets/video/
     - assets/data/
