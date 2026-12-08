@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'bills.dart';
-import 'icons.dart';
 import 'shell.dart';
 import 'tokens.dart';
 import 'widgets.dart';
@@ -40,42 +38,3 @@ class GamesScreen extends StatelessWidget {
   }
 }
 
-class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    Widget row(String icon, String label, {String? sub, VoidCallback? onTap}) => Tap(
-          onTap: onTap,
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r16, border: Border.all(color: Z.border)),
-            child: Row(children: [
-              Container(width: 40, height: 40, decoration: const BoxDecoration(color: Z.mintSoft, borderRadius: Z.r12), alignment: Alignment.center, child: ZIcon(icon, size: 20, color: Z.forest)),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: t(14.5, w: FontWeight.w700)), if (sub != null) Text(sub, style: t(12, c: Z.muted, w: FontWeight.w400))])),
-              const ZIcon('chev', size: 18, color: Z.muted),
-            ]),
-          ),
-        );
-    return SafeArea(
-      bottom: false,
-      child: ListView(padding: const EdgeInsets.only(bottom: navRoom), children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
-          child: Row(children: [
-            const Photo('avatar.jpg', w: 56, h: 56, radius: BorderRadius.all(Radius.circular(40)), align: Alignment(.1, -.6)),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Amara Okafor', style: t(18, w: FontWeight.w800)), Text('Learning Swahili · A0', style: t(12.5, c: Z.muted, w: FontWeight.w400))])),
-          ]),
-        ),
-        row('receipt', 'Pay bills', sub: 'Airtime, data, power, TV', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BillsScreen()))),
-        row('wallet', 'Wallet & ZUBA points'),
-        row('shield', 'Verify identity', sub: '2 of 3 steps done'),
-        row('globe', 'Languages'),
-        row('bell', 'Notifications'),
-        row('user', 'Account'),
-      ]),
-    );
-  }
-}

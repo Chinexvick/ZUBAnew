@@ -1,48 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'art.dart';
+import 'course_model.dart';
 import 'icons.dart';
 import 'shell.dart';
+import 'state.dart';
 import 'tokens.dart';
 import 'widgets.dart';
-
-/// Mock course data, shaped like content/swa/A0.json (4 units × 3 lessons).
-class _L {
-  final String title, words, mins;
-  final int state; // 2 done, 1 current, 0 locked
-  const _L(this.title, this.words, this.mins, this.state);
-}
-
-class _U {
-  final String title, sub, photo;
-  final List<_L> lessons;
-  const _U(this.title, this.sub, this.photo, this.lessons);
-}
-
-const _units = [
-  _U('Hello & names', 'Greet anyone, from a friend to an elder', 'family.jpg', [
-    _L('Greetings', 'Habari · Mambo · Shikamoo', '6 min', 2),
-    _L('Your name', 'Jina lako nani?', '5 min', 1),
-    _L('Polite words', 'Asante · Samahani · Pole', '6 min', 0),
-  ]),
-  _U('Numbers & questions', 'Count, ask where, ask what', 'boutique.jpg', [
-    _L('Numbers 1 to 10', 'moja … kumi', '5 min', 0),
-    _L('Question words', 'Unatoka wapi?', '6 min', 0),
-    _L('Everyday things', 'nina · sina', '6 min', 0),
-  ]),
-  _U('Family & me', 'Introduce the people you love', 'tailors.jpg', [
-    _L('Family', 'mama yangu · baba yako', '6 min', 0),
-    _L('I, you, we', 'mimi · wewe · sisi', '5 min', 0),
-    _L('About me', 'nina miaka…', '7 min', 0),
-  ]),
-  _U('Food & getting by', 'Order, bargain and say goodbye', 'fruits.jpg', [
-    _L('Food and drink', 'chai · ugali · samaki', '6 min', 0),
-    _L('Asking for things', 'Bei gani?', '7 min', 0),
-    _L('Time of day and goodbyes', 'Kwa heri · Tutaonana', '6 min', 0),
-  ]),
-];
-
-const _langs = ['Swahili', 'Yorùbá', 'Hausa', 'isiZulu', 'Afrikaans', 'English', 'Français'];
 
 class LessonsScreen extends StatefulWidget {
   const LessonsScreen({super.key});
@@ -51,134 +14,187 @@ class LessonsScreen extends StatefulWidget {
 }
 
 class _LessonsState extends State<LessonsScreen> {
-  int _lang = 0, _tab = 0;
+  int _tab = 0;
+  static const tabs = [('Lessons', 'play'), ('Practice', 'target'), ('Dictionary', 'dict'), ('Culture', 'drum')];
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        bottom: false,
-        child: CustomScrollView(slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-              child: Row(children: [
-                Expanded(child: Text('Learn', style: t(28, w: FontWeight.w800))),
-                _LangPill(_langs[_lang]),
-                const SizedBox(width: 8),
-                const RoundBtn('bell', dot: true),
-              ]),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 62,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-                itemCount: _langs.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, i) => ZChip(_langs[i], on: i == _lang, onTap: () => setState(() => _lang = i)),
-              ),
-            ),
-          ),
-          const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(20, 6, 20, 0), child: _Progress())),
-          SliverPersistentHeader(pinned: true, delegate: _TabsBar(_tab, (i) => setState(() => _tab = i))),
-          ...switch (_tab) {
-            0 => _lessonSlivers(),
-            1 => [const SliverToBoxAdapter(child: _Practice())],
-            2 => [const SliverToBoxAdapter(child: _Dictionary())],
-            _ => [const SliverToBoxAdapter(child: _Culture())],
-          },
-          const SliverToBoxAdapter(child: SizedBox(height: navRoom)),
-        ]),
-      );
-
-  List<Widget> _lessonSlivers() => [
-        for (var u = 0; u < _units.length; u++) ...[
-          SliverToBoxAdapter(child: _UnitHead(u, _units[u])),
-          SliverList.list(children: [for (var l = 0; l < _units[u].lessons.length; l++) _LessonRow(u, l, _units[u].lessons[l], last: l == _units[u].lessons.length - 1)]),
-        ],
-      ];
-}
-
-class _LangPill extends StatelessWidget {
-  final String lang;
-  const _LangPill(this.lang);
-  @override
-  Widget build(BuildContext context) => Container(
-        height: 44,
-        padding: const EdgeInsets.fromLTRB(6, 0, 10, 0),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), border: Border.all(color: Z.border)),
-        child: Row(children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: const BoxDecoration(color: Z.mintSoft, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: Text(lang.substring(0, 2).toUpperCase(), style: t(11, w: FontWeight.w800, c: Z.forest)),
-          ),
-          const SizedBox(width: 6),
-          Text('A0', style: t(13, w: FontWeight.w700)),
-          const SizedBox(width: 2),
-          const ZIcon('down', size: 16, color: Z.muted, stroke: 2),
-        ]),
-      );
-}
-
-class _Progress extends StatelessWidget {
-  const _Progress();
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: Z.r24,
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0D5318), Color(0xFF178032)])),
-          child: Stack(clipBehavior: Clip.none, children: [
-            Positioned(right: -40, top: -40, bottom: -40, child: SizedBox(width: 200, child: CustomPaint(painter: ArcPattern(Colors.white.withValues(alpha: .07))))),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('SWAHILI · A0', style: t(10.5, w: FontWeight.w800, c: Z.lime, ls: 1)),
-                    const SizedBox(height: 6),
-                    Text('First steps', style: t(22, w: FontWeight.w800, c: Colors.white)),
-                    const SizedBox(height: 4),
-                    Text('Next: Your name · 5 min', style: t(13, c: Colors.white.withValues(alpha: .8), w: FontWeight.w400)),
-                  ]),
-                ),
-                const _Ring(1 / 12),
-              ]),
-              const SizedBox(height: 16),
-              Row(children: [
-                _stat('flame', '12', 'day streak'),
-                _stat('spark', '340', 'XP'),
-                _stat('clock', '48', 'minutes'),
-              ]),
-              const SizedBox(height: 16),
-              Container(
-                height: 46,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-                alignment: Alignment.center,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const ZIcon('play', size: 15, color: Z.forest),
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: app,
+        builder: (_, __) {
+          final c = app.course;
+          return SafeArea(
+            bottom: false,
+            child: ListView(padding: const EdgeInsets.only(bottom: navRoom), children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const SizedBox(height: 8),
+                      Text('Lessons', style: t(32, w: FontWeight.w800, c: Z.forest, ls: -1)),
+                      const SizedBox(height: 4),
+                      Text('Learn African languages\none lesson at a time.', style: t(14, c: Z.slate, w: FontWeight.w400, h: 1.35)),
+                    ]),
+                  ),
+                  const RoundBtn('bell', dot: true),
                   const SizedBox(width: 8),
-                  Text('Continue lesson', style: t(14, w: FontWeight.w700, c: Z.forest)),
+                  Tap(onTap: () => ZShell.of(context)?.go(5), child: const MeAvatar(size: 44)),
                 ]),
               ),
+              Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 0), child: _LangRow(onTap: () => pickLanguage(context))),
+              Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 0), child: _Progress(done: app.done, total: app.total)),
+              SizedBox(
+                height: 64,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+                  itemCount: tabs.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) => ZChip(tabs[i].$1, icon: tabs[i].$2, on: _tab == i, onTap: () => setState(() => _tab = i)),
+                ),
+              ),
+              if (c == null)
+                _Soon(app.language)
+              else
+                ...switch (_tab) {
+                  0 => _lessons(c),
+                  1 => [_Practice(c)],
+                  2 => [_Dictionary(c)],
+                  _ => [_Culture(c)],
+                },
             ]),
+          );
+        },
+      );
+
+  List<Widget> _lessons(Course c) {
+    var n = 0;
+    final out = <Widget>[];
+    const unitNames = ['Beginner lessons', 'Everyday basics', 'People & me', 'Food & getting by'];
+    for (var u = 0; u < c.units.length; u++) {
+      out.add(SectionHead('${unitNames[u % 4]} · Unit ${u + 1}', action: u == 0 ? 'See all' : null));
+      for (final l in c.units[u]) {
+        final i = n++;
+        out.add(_LessonCard(i, l, state: i < app.done ? 2 : (i == app.done ? 1 : 0)));
+      }
+    }
+    return out;
+  }
+}
+
+class _LangRow extends StatelessWidget {
+  final VoidCallback onTap;
+  const _LangRow({required this.onTap});
+  @override
+  Widget build(BuildContext context) => Tap(
+        onTap: onTap,
+        child: Container(
+          height: 54,
+          padding: const EdgeInsets.fromLTRB(14, 0, 8, 0),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(40), border: Border.all(color: Z.border), boxShadow: Z.soft),
+          child: Row(children: [
+            const ZIcon('globe', size: 20, color: Z.forest),
+            const SizedBox(width: 10),
+            Text('Choose a language:', style: t(14, w: FontWeight.w500, c: Z.slate)),
+            const Spacer(),
+            Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: Z.mintPale, borderRadius: BorderRadius.circular(30)),
+              child: Row(children: [
+                Text(app.language.flag, style: const TextStyle(fontSize: 16)),
+                const SizedBox(width: 6),
+                Text(app.language.name, style: t(14, w: FontWeight.w700)),
+                const SizedBox(width: 4),
+                const ZIcon('down', size: 16, color: Z.ink, stroke: 2.2),
+              ]),
+            ),
           ]),
         ),
       );
+}
 
-  Widget _stat(String icon, String v, String label) => Expanded(
+/// Language picker sheet: switching changes the course everywhere.
+Future<void> pickLanguage(BuildContext context) => sheet(
+      context,
+      SizedBox(
+        height: MediaQuery.of(context).size.height * .78,
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+            child: Column(children: [
+              Text('What do you want to learn?', style: t(18, w: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text('Your progress in each language is kept.', style: t(13, c: Z.muted)),
+            ]),
+          ),
+          Expanded(
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), children: [
+              for (final l in languages)
+                Tap(
+                  onTap: l.ready
+                      ? () {
+                          app.switchLang(l.code);
+                          Navigator.pop(context);
+                          toast(context, '${hello[l.code] ?? 'Hello'}! You’re now learning ${l.name}');
+                        }
+                      : null,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: app.lang == l.code ? Z.mintSoft : Colors.white,
+                      borderRadius: Z.r16,
+                      border: Border.all(color: app.lang == l.code ? Z.forest : Z.border, width: app.lang == l.code ? 1.6 : 1),
+                    ),
+                    child: Row(children: [
+                      Text(l.flag, style: const TextStyle(fontSize: 24)),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l.name, style: t(15, w: FontWeight.w700, c: l.ready ? Z.ink : Z.muted)), Text('${l.native} · ${l.region}', style: t(12, c: Z.muted))])),
+                      if (!l.ready) const Tag('Coming soon', bg: Z.bg, fg: Z.muted) else if (app.lang == l.code) const ZIcon('check', size: 20, color: Z.forest, stroke: 2.6),
+                    ]),
+                  ),
+                ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+
+class _Progress extends StatelessWidget {
+  final int done, total;
+  const _Progress({required this.done, required this.total});
+  @override
+  Widget build(BuildContext context) {
+    final v = total == 0 ? 0.0 : done / total;
+    return ClipRRect(
+      borderRadius: Z.r24,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0D5318), Color(0xFF1A8A35)])),
         child: Row(children: [
-          Container(width: 30, height: 30, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), shape: BoxShape.circle), alignment: Alignment.center, child: ZIcon(icon, size: 15, color: Z.lime)),
-          const SizedBox(width: 8),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(v, style: t(14, w: FontWeight.w800, c: Colors.white)),
-            Text(label, style: t(10.5, c: Colors.white70, w: FontWeight.w400)),
+          _Ring(v),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Your learning progress', style: t(15, w: FontWeight.w700, c: Colors.white)),
+              const SizedBox(height: 3),
+              Text('$done of $total lessons completed', style: t(12.5, c: Colors.white.withValues(alpha: .85))),
+              const SizedBox(height: 10),
+              Bar(v, fg: Z.lime, bg: Colors.white.withValues(alpha: .22), h: 6),
+            ]),
+          ),
+          Container(width: 1, height: 56, margin: const EdgeInsets.symmetric(horizontal: 12), color: Colors.white24),
+          Column(children: [
+            const ZIcon('trophy', size: 26, color: Z.sun, stroke: 2),
+            const SizedBox(height: 4),
+            Text('Keep going!', style: t(11.5, w: FontWeight.w800, c: Z.sun)),
+            Text('${app.streak} days', style: t(10.5, c: Colors.white70)),
           ]),
         ]),
-      );
+      ),
+    );
+  }
 }
 
 class _Ring extends StatelessWidget {
@@ -186,12 +202,9 @@ class _Ring extends StatelessWidget {
   const _Ring(this.v);
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 62,
-        height: 62,
-        child: CustomPaint(
-          painter: _RingP(v),
-          child: Center(child: Text('${(v * 100).round()}%', style: t(14, w: FontWeight.w800, c: Colors.white))),
-        ),
+        width: 66,
+        height: 66,
+        child: CustomPaint(painter: _RingP(v), child: Center(child: Text('${(v * 100).round()}%', style: t(15, w: FontWeight.w800, c: Colors.white)))),
       );
 }
 
@@ -200,264 +213,297 @@ class _RingP extends CustomPainter {
   _RingP(this.v);
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTWH(3, 3, s.width - 6, s.height - 6);
-    c.drawArc(r, 0, math.pi * 2, false, Paint()..color = Colors.white.withValues(alpha: .18)..style = PaintingStyle.stroke..strokeWidth = 6);
-    c.drawArc(r, -math.pi / 2, math.pi * 2 * v, false, Paint()..color = Z.lime..style = PaintingStyle.stroke..strokeWidth = 6..strokeCap = StrokeCap.round);
+    final r = Rect.fromLTWH(4, 4, s.width - 8, s.height - 8);
+    c.drawArc(r, 0, math.pi * 2, false, Paint()..color = Colors.white.withValues(alpha: .2)..style = PaintingStyle.stroke..strokeWidth = 7);
+    c.drawArc(r, -math.pi / 2, math.pi * 2 * math.max(v, .02), false, Paint()..color = Z.lime..style = PaintingStyle.stroke..strokeWidth = 7..strokeCap = StrokeCap.round);
   }
 
   @override
   bool shouldRepaint(_RingP o) => o.v != v;
 }
 
-class _TabsBar extends SliverPersistentHeaderDelegate {
-  final int tab;
-  final ValueChanged<int> onTap;
-  _TabsBar(this.tab, this.onTap);
-  static const names = ['Lessons', 'Practice', 'Dictionary', 'Culture'];
-  @override
-  double get minExtent => 68;
-  @override
-  double get maxExtent => 68;
-  @override
-  bool shouldRebuild(_TabsBar o) => o.tab != tab;
-  @override
-  Widget build(BuildContext context, double shrink, bool overlaps) => Container(
-        color: Z.bg,
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-        child: Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), border: Border.all(color: Z.border)),
-          child: Row(children: [
-            for (var i = 0; i < names.length; i++)
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => onTap(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: i == tab ? Z.forest : Colors.transparent, borderRadius: BorderRadius.circular(30)),
-                    child: Text(names[i], style: t(12.5, w: FontWeight.w700, c: i == tab ? Colors.white : Z.muted)),
-                  ),
-                ),
-              ),
-          ]),
-        ),
-      );
-}
-
-class _UnitHead extends StatelessWidget {
+class _LessonCard extends StatelessWidget {
   final int i;
-  final _U u;
-  const _UnitHead(this.i, this.u);
+  final Lesson l;
+  final int state; // 2 done, 1 current, 0 locked
+  const _LessonCard(this.i, this.l, {required this.state});
   @override
   Widget build(BuildContext context) {
-    final done = u.lessons.where((l) => l.state == 2).length;
+    final cur = state == 1, done = state == 2, locked = state == 0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-      child: Row(children: [
-        Photo(u.photo, w: 54, h: 54, radius: Z.r16),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('UNIT ${i + 1}', style: t(10.5, w: FontWeight.w800, c: Z.leaf, ls: 1)),
-            const SizedBox(height: 2),
-            Text(u.title, style: t(17, w: FontWeight.w700)),
-            Text(u.sub, style: t(12, c: Z.muted, w: FontWeight.w400)),
-          ]),
-        ),
-        Text('$done/${u.lessons.length}', style: t(13, w: FontWeight.w700, c: done > 0 ? Z.leaf : Z.muted)),
-      ]),
-    );
-  }
-}
-
-class _LessonRow extends StatelessWidget {
-  final int u, l;
-  final _L lesson;
-  final bool last;
-  const _LessonRow(this.u, this.l, this.lesson, {this.last = false});
-  @override
-  Widget build(BuildContext context) {
-    final cur = lesson.state == 1, done = lesson.state == 2, locked = lesson.state == 0;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-      child: IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // timeline
-          SizedBox(
-            width: 54,
-            child: Column(children: [
-              Container(
-                width: 34,
-                height: 34,
-                margin: const EdgeInsets.only(top: 20),
-                decoration: BoxDecoration(
-                  color: done ? Z.leaf : (cur ? Z.lime : Colors.white),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: done ? Z.leaf : (cur ? Z.forest : Z.border), width: cur ? 2 : 1.2),
-                ),
-                alignment: Alignment.center,
-                child: done
-                    ? const ZIcon('check', size: 17, color: Colors.white, stroke: 2.6)
-                    : locked
-                        ? const ZIcon('lock', size: 15, color: Z.muted)
-                        : Text('${l + 1}', style: t(13, w: FontWeight.w800, c: Z.forest)),
-              ),
-              if (!last) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 4), color: done ? Z.leaf : Z.border)),
-            ]),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: Z.r20,
-                  border: Border.all(color: cur ? Z.forest : Z.border, width: cur ? 1.6 : 1),
-                  boxShadow: cur ? Z.soft : null,
-                ),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Lesson ${l + 1}', style: t(11, w: FontWeight.w700, c: Z.muted)),
-                      const SizedBox(height: 2),
-                      Text(lesson.title, style: t(15, w: FontWeight.w700, c: locked ? Z.slate : Z.ink)),
-                      const SizedBox(height: 4),
-                      Text(lesson.words, style: t(12.5, c: Z.leaf, w: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 8),
-                      Row(children: [
-                        const ZIcon('clock', size: 13, color: Z.muted),
-                        const SizedBox(width: 4),
-                        Text(lesson.mins, style: t(11.5, c: Z.muted, w: FontWeight.w500)),
-                        const SizedBox(width: 12),
-                        const ZIcon('headset', size: 13, color: Z.muted),
-                        const SizedBox(width: 4),
-                        Text('5 voices', style: t(11.5, c: Z.muted, w: FontWeight.w500)),
-                      ]),
-                    ]),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Tap(
+        onTap: locked ? () => toast(context, 'Finish the lesson before to unlock this one', icon: 'lock') : () => go(context, LessonScreen(i, l)),
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: cur ? Z.mintPale : Colors.white,
+              borderRadius: Z.r20,
+              border: Border.all(color: cur ? Z.leaf : Z.border, width: cur ? 1.8 : 1),
+              boxShadow: cur ? Z.soft : null,
+            ),
+            child: Row(children: [
+              Opacity(opacity: locked ? .75 : 1, child: Photo(lessonPhotos[i % lessonPhotos.length], w: 96, h: 84, radius: Z.r16, align: const Alignment(0, -.3))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(color: Z.mintSoft, borderRadius: BorderRadius.circular(20)),
+                    child: Text('Lesson ${i + 1}', style: t(10.5, w: FontWeight.w700, c: Z.forest)),
                   ),
-                  if (cur)
-                    Container(width: 44, height: 44, decoration: const BoxDecoration(color: Z.forest, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('play', size: 18, color: Colors.white))
-                  else if (done)
-                    Text('100%', style: t(12, w: FontWeight.w800, c: Z.leaf)),
+                  const SizedBox(height: 5),
+                  Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(15, w: FontWeight.w800, c: locked ? Z.slate : Z.ink)),
+                  const SizedBox(height: 2),
+                  Text(l.goal, maxLines: 2, overflow: TextOverflow.ellipsis, style: t(11.5, c: Z.muted, w: FontWeight.w400, h: 1.3)),
                 ]),
               ),
-            ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 52,
+                child: Column(children: [
+                  if (locked) ...[
+                    Container(width: 40, height: 40, decoration: const BoxDecoration(color: Z.bg, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('lock', size: 18, color: Z.muted)),
+                    const SizedBox(height: 4),
+                    Text('Locked', style: t(10.5, c: Z.muted, w: FontWeight.w600)),
+                  ] else ...[
+                    Container(width: 42, height: 42, decoration: const BoxDecoration(color: Z.forest, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('play', size: 17, color: Colors.white)),
+                    const SizedBox(height: 4),
+                    Text('${l.mins} min', style: t(10.5, c: Z.muted, w: FontWeight.w600)),
+                  ],
+                ]),
+              ),
+              if (cur) const Padding(padding: EdgeInsets.only(left: 2), child: ZIcon('chev', size: 16, color: Z.forest, stroke: 2.4)),
+            ]),
           ),
+          if (done)
+            Positioned(right: -6, top: -6, child: Container(width: 24, height: 24, decoration: BoxDecoration(color: Z.leaf, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.4)), alignment: Alignment.center, child: const ZIcon('check', size: 12, color: Colors.white, stroke: 3))),
         ]),
       ),
     );
   }
 }
 
-// ---------------- other tabs ----------------
+class _Soon extends StatelessWidget {
+  final Lang l;
+  const _Soon(this.l);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(30),
+        child: Column(children: [
+          Text(l.flag, style: const TextStyle(fontSize: 48)),
+          const SizedBox(height: 10),
+          Text('${l.name} is on its way', style: t(18, w: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Text('Native speakers are recording it now. We’ll tell you the moment it’s ready.', textAlign: TextAlign.center, style: t(13.5, c: Z.muted, h: 1.5)),
+        ]),
+      );
+}
 
 class _Practice extends StatelessWidget {
-  const _Practice();
+  final Course c;
+  const _Practice(this.c);
   @override
   Widget build(BuildContext context) {
+    final quiz = [for (final l in c.lessons) ...l.check].length;
+    final words = [for (final l in c.lessons) ...l.vocab].length;
     Widget card(String icon, String title, String sub, Color bg, Color fg, String meta) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r20, border: Border.all(color: Z.border)),
             child: Row(children: [
-              Container(width: 50, height: 50, decoration: BoxDecoration(color: bg, borderRadius: Z.r16), alignment: Alignment.center, child: ZIcon(icon, size: 24, color: fg)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: t(15, w: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: t(12.5, c: Z.muted, w: FontWeight.w400)),
-                ]),
-              ),
+              Container(width: 48, height: 48, decoration: BoxDecoration(color: bg, borderRadius: Z.r16), alignment: Alignment.center, child: ZIcon(icon, size: 23, color: fg)),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: t(15, w: FontWeight.w700)), const SizedBox(height: 2), Text(sub, style: t(12, c: Z.muted))])),
               Tag(meta, bg: Z.mintSoft, fg: Z.forest),
             ]),
           ),
         );
+    return Column(children: [
+      const SizedBox(height: 10),
+      card('mic', 'Speak with Nuru', 'Say it out loud, Nuru listens', Z.mintSoft, Z.forest, '5 min'),
+      card('headset', 'Listening', 'Five real voices, pick the meaning', const Color(0xFFE8F1FC), Z.sky, '4 min'),
+      card('copy', 'Flashcards', '$words words from your course', const Color(0xFFFFF3DC), const Color(0xFFB66A00), '$words'),
+      card('target', 'Mastery check', '$quiz questions from your lessons', const Color(0xFFFDECE7), Z.coral, '$quiz'),
+    ]);
+  }
+}
+
+class _Dictionary extends StatelessWidget {
+  final Course c;
+  const _Dictionary(this.c);
+  @override
+  Widget build(BuildContext context) {
+    final words = [for (final l in c.lessons) ...l.vocab];
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
       child: Column(children: [
-        card('mic', 'Speaking drill', 'Say it, Nuru checks your sounds', Z.mintSoft, Z.forest, '5 min'),
-        card('headset', 'Listening', 'Hear 5 native voices, pick the meaning', const Color(0xFFE8F1FC), Z.sky, '4 min'),
-        card('copy', 'Flashcards', '18 words due for review', const Color(0xFFFFF3DC), const Color(0xFFB66A00), '18'),
-        card('target', 'Placement test', 'Skip what you already know', const Color(0xFFFDECE7), Z.coral, '8 min'),
+        SearchBox('Search ${c.name} or English', filter: false),
+        const SizedBox(height: 12),
+        for (final w in words.take(40))
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r16, border: Border.all(color: Z.border)),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(w.text, style: t(15.5, w: FontWeight.w800)),
+                  if (w.say.isNotEmpty) Text(w.say, style: t(11.5, c: Z.leaf, w: FontWeight.w500)),
+                  const SizedBox(height: 2),
+                  Text(w.meaning, style: t(12.5, c: Z.slate)),
+                ]),
+              ),
+              Container(width: 36, height: 36, decoration: const BoxDecoration(color: Z.mintSoft, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('wave', size: 17, color: Z.forest)),
+            ]),
+          ),
       ]),
     );
   }
 }
 
-class _Dictionary extends StatelessWidget {
-  const _Dictionary();
-  static const words = [
-    ('Habari', 'News · how are you?', 'ha-BAH-ree'),
-    ('Asante', 'Thank you', 'ah-SAHN-teh'),
-    ('Karibu', 'Welcome · you’re welcome', 'kah-REE-boo'),
-    ('Pole', 'Sorry (sympathy)', 'POH-leh'),
-    ('Rafiki', 'Friend', 'rah-FEE-kee'),
-    ('Chakula', 'Food', 'chah-KOO-lah'),
-  ];
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-        child: Column(children: [
-          const SearchBox('Search Swahili or English', filter: false),
-          const SizedBox(height: 14),
-          for (final w in words)
-            Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r16, border: Border.all(color: Z.border)),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Text(w.$1, style: t(16, w: FontWeight.w800)),
-                      const SizedBox(width: 8),
-                      Text(w.$3, style: t(11.5, c: Z.muted, w: FontWeight.w400)),
-                    ]),
-                    const SizedBox(height: 3),
-                    Text(w.$2, style: t(13, c: Z.slate, w: FontWeight.w400)),
-                  ]),
-                ),
-                Container(width: 38, height: 38, decoration: const BoxDecoration(color: Z.mintSoft, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('wave', size: 18, color: Z.forest)),
-              ]),
-            ),
-        ]),
-      );
-}
-
 class _Culture extends StatelessWidget {
-  const _Culture();
+  final Course c;
+  const _Culture(this.c);
   @override
   Widget build(BuildContext context) {
-    Widget card(String img, String tag, String title, String body) => Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Container(
-            decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r20, border: Border.all(color: Z.border)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Photo(img, h: 150, w: double.infinity, radius: const BorderRadius.vertical(top: Radius.circular(20)), align: const Alignment(0, -.3)),
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Tag(tag, bg: Z.mintSoft, fg: Z.forest),
-                  const SizedBox(height: 8),
-                  Text(title, style: t(16, w: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(body, style: t(13, c: Z.slate, w: FontWeight.w400, h: 1.45)),
-                ]),
-              ),
-            ]),
-          ),
-        );
+    final notes = [for (final (i, l) in c.lessons.indexed) if (l.culture.isNotEmpty) (i, l)];
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
       child: Column(children: [
-        card('elder.jpg', 'Respect', 'Shikamoo, for elders', 'In Tanzania you greet elders with Shikamoo. They answer Marahaba: a small exchange that carries a lot of respect.'),
-        card('fruits.jpg', 'Food', 'Ugali and chai', 'Ugali is eaten with the right hand alongside stew or greens. Chai usually comes with milk, sugar and spices.'),
-        card('boutique.jpg', 'Markets', 'Friendly bargaining', 'Bargaining is expected at open markets. Keep it warm and good-humoured; shop prices are fixed.'),
+        for (final n in notes.take(8))
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r20, border: Border.all(color: Z.border)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Photo(lessonPhotos[n.$1 % lessonPhotos.length], w: 92, h: 116, radius: const BorderRadius.horizontal(left: Radius.circular(20))),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(n.$2.title, style: t(14, w: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(n.$2.culture, maxLines: 4, overflow: TextOverflow.ellipsis, style: t(12.5, c: Z.slate, w: FontWeight.w400, h: 1.4)),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
       ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- lesson
+
+class LessonScreen extends StatefulWidget {
+  final int index;
+  final Lesson l;
+  const LessonScreen(this.index, this.l, {super.key});
+  @override
+  State<LessonScreen> createState() => _LessonScreenState();
+}
+
+class _LessonScreenState extends State<LessonScreen> {
+  int? _pick;
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.l;
+    final q = l.check.isNotEmpty ? l.check.first : null;
+    final options = q == null ? <String>[] : ([q.b, ...l.vocab.map((w) => w.text).where((x) => x != q.b).take(2)]..shuffle(math.Random(widget.index)));
+    return Scaffold(
+      backgroundColor: Z.bg,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: ZButton('Finish lesson', icon: 'check', onTap: () {
+            if (app.done <= widget.index) app.set(() => app.done = widget.index + 1);
+            Navigator.pop(context);
+            toast(context, 'Lesson done. +20 XP 🎉', icon: 'spark');
+          }),
+        ),
+      ),
+      body: SafeArea(
+        child: ListView(padding: const EdgeInsets.only(bottom: 30), children: [
+          TopTitle('Lesson ${widget.index + 1}', trailing: const RoundBtn('headset')),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Photo(lessonPhotos[widget.index % lessonPhotos.length], h: 170, w: double.infinity, radius: Z.r24, align: const Alignment(0, -.3)),
+              const SizedBox(height: 16),
+              Text(l.title, style: t(26, w: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text(l.goal, style: t(14, c: Z.slate)),
+              const SizedBox(height: 20),
+              Text('Words', style: t(17, w: FontWeight.w800)),
+              const SizedBox(height: 10),
+            ]),
+          ),
+          for (final w in l.vocab)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r16, border: Border.all(color: Z.border)),
+                child: Row(children: [
+                  Container(width: 40, height: 40, decoration: const BoxDecoration(color: Z.forest, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('play', size: 15, color: Colors.white)),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(w.text, style: t(16, w: FontWeight.w800)), Text(w.meaning, style: t(12.5, c: Z.slate)), if (w.say.isNotEmpty) Text(w.say, style: t(11, c: Z.leaf))])),
+                ]),
+              ),
+            ),
+          if (l.dialogue.isNotEmpty) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 10), child: Text('Conversation', style: t(17, w: FontWeight.w800))),
+            for (final (i, d) in l.dialogue.indexed)
+              Align(
+                alignment: i.isEven ? Alignment.centerLeft : Alignment.centerRight,
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  constraints: const BoxConstraints(maxWidth: 290),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(color: i.isEven ? Colors.white : Z.mintSoft, borderRadius: Z.r16, border: Border.all(color: Z.border)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.a, style: t(14.5, w: FontWeight.w700)), Text(d.b, style: t(12, c: Z.muted))]),
+                ),
+              ),
+          ],
+          if (l.culture.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(color: const Color(0xFFFFF8E8), borderRadius: Z.r20),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const ZIcon('drum', size: 22, color: Color(0xFFB66A00)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(l.culture, style: t(13, c: Z.slate, w: FontWeight.w400, h: 1.5))),
+                ]),
+              ),
+            ),
+          if (q != null) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 10), child: Text('Quick check', style: t(17, w: FontWeight.w800))),
+            Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 10), child: Text(q.a, style: t(14.5, w: FontWeight.w600))),
+            for (final (i, o) in options.indexed)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Tap(
+                  onTap: () => setState(() => _pick = i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: _pick == i ? (o == q.b ? Z.mintSoft : const Color(0xFFFDECE7)) : Colors.white,
+                      borderRadius: Z.r16,
+                      border: Border.all(color: _pick == i ? (o == q.b ? Z.leaf : Z.coral) : Z.border, width: _pick == i ? 1.6 : 1),
+                    ),
+                    child: Row(children: [Expanded(child: Text(o, style: t(14.5, w: FontWeight.w600))), if (_pick == i) ZIcon(o == q.b ? 'check' : 'close', size: 18, color: o == q.b ? Z.leaf : Z.coral, stroke: 2.4)]),
+                  ),
+                ),
+              ),
+          ],
+        ]),
+      ),
     );
   }
 }

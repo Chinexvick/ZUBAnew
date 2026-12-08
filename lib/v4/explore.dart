@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'extras.dart';
 import 'icons.dart';
 import 'shell.dart';
+import 'social.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
@@ -12,7 +14,7 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreState extends State<ExploreScreen> {
   int _cat = 0;
-  static const cats = [('All', 'globe'), ('Places', 'pin'), ('Food', 'heart'), ('Music', 'drum'), ('History', 'book'), ('Festivals', 'spark')];
+  static const cats = [('Places', 'pin'), ('Culture', 'drum'), ('Food', 'pot'), ('Nature', 'globe'), ('Classes', 'learn'), ('More', 'more')];
 
   @override
   Widget build(BuildContext context) {
@@ -20,58 +22,47 @@ class _ExploreState extends State<ExploreScreen> {
     return ListView(
       padding: const EdgeInsets.only(bottom: navRoom),
       children: [
-        // hero
+        // header with a landmark fading into the page, like the reference
         SizedBox(
-          height: 330 + top,
+          height: 196 + top,
           child: Stack(children: [
-            const Positioned.fill(bottom: 26, child: Photo('stonetown.jpg', radius: BorderRadius.vertical(bottom: Radius.circular(32)), align: Alignment(0, .2))),
-            Positioned.fill(
-              bottom: 26,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF0B1930).withValues(alpha: .55), const Color(0x000B1930), const Color(0xFF0B1930).withValues(alpha: .75)], stops: const [0, .4, 1]),
+            Positioned(
+              right: 0,
+              top: 0,
+              width: 250,
+              height: 196 + top,
+              child: ShaderMask(
+                shaderCallback: (r) => const LinearGradient(colors: [Colors.transparent, Colors.black], stops: [0, .45]).createShader(r),
+                blendMode: BlendMode.dstIn,
+                child: ShaderMask(
+                  shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black, Colors.transparent], stops: [.55, 1]).createShader(r),
+                  blendMode: BlendMode.dstIn,
+                  child: Image.asset('assets/photos/sphinx.jpg', fit: BoxFit.cover, alignment: const Alignment(-.2, 0)),
                 ),
               ),
             ),
             Positioned(
-              left: 20,
               right: 20,
               top: top + 10,
-              child: Row(children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withValues(alpha: .3))),
-                  child: Row(children: [
-                    const ZIcon('pin', size: 15, color: Colors.white),
-                    const SizedBox(width: 5),
-                    Text('Lagos, Nigeria', style: t(12.5, w: FontWeight.w600, c: Colors.white)),
-                    const SizedBox(width: 2),
-                    const ZIcon('down', size: 14, color: Colors.white, stroke: 2),
-                  ]),
-                ),
-                const Spacer(),
-                RoundBtn('bell', bg: Colors.white.withValues(alpha: .92)),
-              ]),
+              child: Row(children: [const RoundBtn('bell', dot: true), const SizedBox(width: 8), Tap(onTap: () => ZShell.of(context)?.go(5), child: const MeAvatar(size: 44))]),
             ),
             Positioned(
               left: 20,
-              right: 20,
-              bottom: 82,
+              bottom: 16,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Explore Africa', style: t(13, w: FontWeight.w700, c: Z.lime, ls: .5)),
-                const SizedBox(height: 6),
-                Text('Learn the language,\nthen live the place.', style: t(27, w: FontWeight.w800, c: Colors.white, h: 1.12)),
+                Text('Explore', style: t(34, w: FontWeight.w800, c: Z.navy, ls: -1)),
+                const SizedBox(height: 4),
+                SizedBox(width: 220, child: Text('Discover the real Africa: its people, places, food and culture.', style: t(13.5, c: Z.slate, w: FontWeight.w400, h: 1.4))),
               ]),
             ),
-            const Positioned(left: 20, right: 20, bottom: 0, child: _ShadowSearch()),
           ]),
         ),
+        Padding(padding: const EdgeInsets.fromLTRB(20, 6, 20, 0), child: Tap(onTap: () => go(context, const SearchScreen()), child: const IgnorePointer(child: SearchBox('Search places, people or topics…')))),
         SizedBox(
-          height: 64,
+          height: 60,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
             itemCount: cats.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (_, i) => ZChip(cats[i].$1, icon: cats[i].$2, on: i == _cat, onTap: () => setState(() => _cat = i)),
@@ -79,82 +70,107 @@ class _ExploreState extends State<ExploreScreen> {
         ),
         const SectionHead('Featured places'),
         SizedBox(
-          height: 270,
+          height: 200,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             children: const [
-              _Featured('zanzibar.jpg', 'Nungwi Beach', 'Zanzibar, Tanzania', 'Swahili', '4.9', '“Karibu sana!”'),
-              _Featured('capetown.jpg', 'Table Mountain', 'Cape Town, South Africa', 'isiZulu', '4.8', '“Sawubona!”'),
-              _Featured('simien.jpg', 'Simien Mountains', 'Amhara, Ethiopia', 'Amharic', '4.7', '“Selam!”'),
+              _Featured('pyramids.jpg', 'Pyramids of Giza', 'Giza, Egypt', 'The last wonder still standing', 'Arabic'),
+              _Featured('capetown.jpg', 'Table Mountain', 'Cape Town, South Africa', 'Where clouds set the table', 'isiZulu'),
+              _Featured('zanzibar.jpg', 'Nungwi Beach', 'Zanzibar, Tanzania', 'Turquoise, slow and kind', 'Swahili'),
             ],
           ),
         ),
         const SectionHead('Popular this week'),
-        const _Popular('amboseli.jpg', 'Amboseli safari', 'Kenya · Elephants under Kilimanjaro', '4.9', '2.1k'),
-        const _Popular('zanzi_sunset.jpg', 'Sunset at the pier', 'Zanzibar · Golden hour, dhows', '4.8', '1.6k'),
-        const _Popular('boutique.jpg', 'Ankara & tailoring', 'Lagos · Fabric markets', '4.7', '980'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(children: const [
+            _Mini('amboseli.jpg', 'Amboseli', 'Elephant country', 'Swahili'),
+            SizedBox(width: 10),
+            _Mini('simien.jpg', 'Simien', 'Roof of Africa', 'Amharic'),
+            SizedBox(width: 10),
+            _Mini('citadel.jpg', 'Old Cairo', 'A city of minarets', 'Arabic'),
+          ]),
+        ),
+        const SectionHead('Learn to cook'),
+        SizedBox(
+          height: 228,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            children: [for (final c in cookClasses) _ClassCard(c)],
+          ),
+        ),
+        const SectionHead('Learn something new'),
+        SizedBox(
+          height: 228,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            children: [for (final c in skillClasses) _ClassCard(c)],
+          ),
+        ),
         const SectionHead('Explore by interest', action: null),
-        const _Interests(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(children: [
+            _interest(context, 'flight', 'Travel', () => go(context, const FlightsScreen())),
+            _interest(context, 'film', 'Movies', () => go(context, const MoviesScreen())),
+            _interest(context, 'pot', 'Food &\nrecipes', () {}),
+            _interest(context, 'drum', 'Music &\nculture', () {}),
+            _interest(context, 'scroll', 'History', () {}),
+          ]),
+        ),
         const Padding(padding: EdgeInsets.fromLTRB(20, 24, 20, 0), child: _Promo()),
       ],
     );
   }
-}
 
-class _ShadowSearch extends StatelessWidget {
-  const _ShadowSearch();
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(borderRadius: Z.r16, boxShadow: Z.lift),
-        child: const SearchBox('Where do you want to go?'),
+  Widget _interest(BuildContext context, String icon, String label, VoidCallback onTap) => Expanded(
+        child: Tap(
+          onTap: onTap,
+          child: Container(
+            height: 96,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(color: Z.mintSoft, borderRadius: Z.r20),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              ZIcon(icon, size: 24, color: Z.forest),
+              const SizedBox(height: 8),
+              Text(label, textAlign: TextAlign.center, style: t(11.5, w: FontWeight.w700, h: 1.2)),
+            ]),
+          ),
+        ),
       );
 }
 
 class _Featured extends StatelessWidget {
-  final String img, name, where, lang, rating, hello;
-  const _Featured(this.img, this.name, this.where, this.lang, this.rating, this.hello);
+  final String img, name, where, sub, lang;
+  const _Featured(this.img, this.name, this.where, this.sub, this.lang);
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(right: 14),
+        padding: const EdgeInsets.only(right: 12),
         child: Tap(
-          child: Container(
+          onTap: () => go(context, PlaceScreen(img: img, name: name, country: where, lang: lang)),
+          child: SizedBox(
             width: 250,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r24, border: Border.all(color: Z.border)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Stack(children: [
-                Photo(img, w: 234, h: 168, radius: Z.r20),
-                Positioned(left: 10, top: 10, child: Tag(rating, icon: 'star')),
-                Positioned(
-                  right: 10,
-                  bottom: 10,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(6, 5, 10, 5),
-                    decoration: BoxDecoration(color: Z.forest.withValues(alpha: .92), borderRadius: BorderRadius.circular(20)),
-                    child: Row(children: [
-                      const ZIcon('wave', size: 13, color: Z.lime, stroke: 2),
-                      const SizedBox(width: 5),
-                      Text(hello, style: t(11.5, w: FontWeight.w700, c: Colors.white)),
-                    ]),
-                  ),
-                ),
-              ]),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
-                child: Row(children: [
+            child: Stack(fit: StackFit.expand, children: [
+              Photo(img, radius: Z.r24),
+              DecoratedBox(decoration: BoxDecoration(borderRadius: Z.r24, gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x000B1930), Color(0xD90B1930)], stops: [.4, 1]))),
+              Positioned(right: 12, top: 12, child: Container(width: 34, height: 34, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .25), shape: BoxShape.circle, border: Border.all(color: Colors.white54)), alignment: Alignment.center, child: const ZIcon('heart', size: 17, color: Colors.white))),
+              Positioned(
+                left: 14,
+                right: 14,
+                bottom: 14,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(name, style: t(15.5, w: FontWeight.w700)),
+                      Row(children: [const ZIcon('pin', size: 12, color: Colors.white), const SizedBox(width: 3), Flexible(child: Text(where, overflow: TextOverflow.ellipsis, style: t(11.5, c: Colors.white, w: FontWeight.w500)))]),
                       const SizedBox(height: 3),
-                      Row(children: [
-                        const ZIcon('pin', size: 12, color: Z.muted),
-                        const SizedBox(width: 3),
-                        Flexible(child: Text(where, style: t(12, c: Z.muted, w: FontWeight.w400), overflow: TextOverflow.ellipsis)),
-                      ]),
+                      Text(name, style: t(18, w: FontWeight.w800, c: Colors.white)),
+                      Text(sub, style: t(11.5, c: Colors.white70)),
                     ]),
                   ),
-                  Tag(lang, bg: Z.mintSoft, fg: Z.forest),
+                  Container(width: 34, height: 34, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('chev', size: 17, color: Z.forest, stroke: 2.4)),
                 ]),
               ),
             ]),
@@ -163,73 +179,175 @@ class _Featured extends StatelessWidget {
       );
 }
 
-class _Popular extends StatelessWidget {
-  final String img, title, sub, rating, saves;
-  const _Popular(this.img, this.title, this.sub, this.rating, this.saves);
+class _Mini extends StatelessWidget {
+  final String img, name, sub, lang;
+  const _Mini(this.img, this.name, this.sub, this.lang);
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r20, border: Border.all(color: Z.border)),
-          child: Row(children: [
-            Photo(img, w: 78, h: 78, radius: Z.r16),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: t(15, w: FontWeight.w700)),
-                const SizedBox(height: 3),
-                Text(sub, style: t(12, c: Z.muted, w: FontWeight.w400), maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 8),
-                Row(children: [
-                  const ZIcon('star', size: 13, color: Z.sun),
-                  const SizedBox(width: 3),
-                  Text(rating, style: t(12, w: FontWeight.w700)),
-                  const SizedBox(width: 10),
-                  const ZIcon('heart', size: 13, color: Z.muted),
-                  const SizedBox(width: 3),
-                  Text(saves, style: t(12, c: Z.muted)),
-                ]),
-              ]),
-            ),
-            Container(width: 36, height: 36, decoration: const BoxDecoration(color: Z.mintSoft, shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('chev', size: 17, color: Z.forest, stroke: 2.2)),
-            const SizedBox(width: 6),
-          ]),
-        ),
-      );
-}
-
-class _Interests extends StatelessWidget {
-  const _Interests();
-  @override
-  Widget build(BuildContext context) {
-    Widget tile(String img, String label, String count, {double h = 150}) => Tap(
+  Widget build(BuildContext context) => Expanded(
+        child: Tap(
+          onTap: () => go(context, PlaceScreen(img: img, name: name, country: sub, lang: lang)),
           child: SizedBox(
-            height: h,
+            height: 140,
             child: Stack(fit: StackFit.expand, children: [
               Photo(img, radius: Z.r20),
               DecoratedBox(decoration: BoxDecoration(borderRadius: Z.r20, gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x000B1930), Color(0xCC0B1930)], stops: [.4, 1]))),
-              Positioned(
-                left: 12,
-                bottom: 12,
-                right: 12,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(label, style: t(15, w: FontWeight.w700, c: Colors.white)),
-                  Text(count, style: t(11.5, c: Colors.white70, w: FontWeight.w400)),
-                ]),
-              ),
+              Positioned(right: 8, top: 8, child: const ZIcon('heart', size: 18, color: Colors.white)),
+              Positioned(left: 10, bottom: 10, right: 8, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name, style: t(13.5, w: FontWeight.w700, c: Colors.white)), Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(10.5, c: Colors.white70))])),
             ]),
           ),
-        );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: Column(children: [tile('fruits.jpg', 'Food & markets', '42 guides', h: 214), const SizedBox(height: 12), tile('drums.jpg', 'Music & rhythm', '28 playlists', h: 130)])),
-        const SizedBox(width: 12),
-        Expanded(child: Column(children: [tile('amboseli.jpg', 'Wildlife', '35 parks', h: 130), const SizedBox(height: 12), tile('elder.jpg', 'People & stories', '60 stories', h: 214)])),
+        ),
+      );
+}
+
+// ---------------------------------------------------------------- classes
+
+class Cls {
+  final String img, title, chef, chefPhoto, mins, level, lang;
+  final List<(String, String)> words; // local word, meaning
+  final List<String> steps;
+  const Cls(this.img, this.title, this.chef, this.chefPhoto, this.mins, this.level, this.lang, this.words, this.steps);
+}
+
+const cookClasses = [
+  Cls('rice.jpg', 'Sunday jollof, Mama’s way', 'Nia Adeyemi', 'cook1.jpg', '45 min', 'Easy', 'Yorùbá', [('ìrẹsì', 'rice'), ('tòmátì', 'tomato'), ('ata', 'pepper'), ('àlùbọ́sà', 'onion')], [
+    'Blend tomatoes, red peppers, scotch bonnet and half an onion until smooth.',
+    'Fry the other half onion in oil, add tomato paste and fry until it darkens.',
+    'Pour in the blend and cook it down for 20 minutes, stirring now and then.',
+    'Season with thyme, curry, bay leaf and stock, then add washed rice.',
+    'Cover tightly, cook on low heat. Let the bottom “burn” a little: that’s the party taste.',
+  ]),
+  Cls('plantain.jpg', 'Dodo, done right', 'Zainab Bello', 'streetfood.jpg', '15 min', 'Easy', 'Hausa', [('ayaba', 'plantain'), ('mai', 'oil'), ('gishiri', 'salt')], [
+    'Pick plantains with black spots; they are sweeter.',
+    'Peel and slice on a slant, about 1 cm thick.',
+    'Fry in hot oil until golden on both sides, then rest on paper.',
+  ]),
+  Cls('cook2.jpg', 'From market to pot', 'Amina Kariuki', 'beachattire.jpg', '30 min', 'Medium', 'Swahili', [('sokoni', 'at the market'), ('mboga', 'vegetables'), ('bei gani?', 'how much?')], [
+    'Greet the seller first: “Habari!”',
+    'Ask “Bei gani?” and bargain with a smile.',
+    'Wash, chop and cook your sukuma wiki with onion and tomato.',
+  ]),
+  Cls('kitchenkid.jpg', 'Cooking with kids', 'Thandi Nkosi', 'attire2.jpg', '25 min', 'Easy', 'isiZulu', [('ukudla', 'food'), ('amanzi', 'water')], ['Wash hands together.', 'Let the little ones stir.', 'Taste and say “Kumnandi!” (it’s delicious).']),
+];
+
+const skillClasses = [
+  Cls('dance.jpg', 'Azonto in 10 minutes', 'Kofi Mensah', 'm_phone.jpg', '10 min', 'Easy', 'Twi', [('sa', 'dance'), ('ahosepɛ', 'joy')], ['Bend your knees, relax your shoulders.', 'Step side to side on the beat.', 'Add the arm moves. Smile. That’s Azonto.']),
+  Cls('tailors.jpg', 'Sew your first ankara top', 'The Lagos Girls', 'selfie4.jpg', '60 min', 'Medium', 'Yorùbá', [('aṣọ', 'cloth'), ('abẹ́rẹ́', 'needle')], ['Choose and wash your ankara.', 'Cut the pattern.', 'Sew, try on, adjust, celebrate.']),
+  Cls('drums.jpg', 'Talking drum basics', 'Tunde Akin', 'turban.jpg', '20 min', 'Easy', 'Yorùbá', [('dùndún', 'talking drum'), ('ìlù', 'drum')], ['Hold the drum under your arm.', 'Squeeze to bend the pitch.', 'Copy the greeting rhythm: “Ẹ kú àárọ̀”.']),
+  Cls('attire1.jpg', 'Tie a gele in 5 steps', 'Zainab Bello', 'streetfood.jpg', '12 min', 'Medium', 'Hausa', [('ɗankwali', 'head tie')], ['Fold the gele lengthwise.', 'Wrap from the back.', 'Pleat, tuck and shape the crown.']),
+];
+
+class _ClassCard extends StatelessWidget {
+  final Cls c;
+  const _ClassCard(this.c);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: 12),
+        child: Tap(
+          onTap: () => go(context, ClassScreen(c)),
+          child: SizedBox(
+            width: 196,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Stack(children: [
+                Photo(c.img, w: 196, h: 140, radius: Z.r20),
+                Positioned.fill(child: Center(child: Container(width: 42, height: 42, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .92), shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('play', size: 18, color: Z.forest)))),
+                Positioned(left: 8, top: 8, child: Tag(c.mins, icon: 'clock')),
+                Positioned(right: 8, top: 8, child: Tag(c.lang, bg: Z.lime, fg: Z.forest)),
+              ]),
+              const SizedBox(height: 8),
+              Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(14.5, w: FontWeight.w700)),
+              const SizedBox(height: 5),
+              Row(children: [
+                PicAvatar(c.chefPhoto, size: 22),
+                const SizedBox(width: 6),
+                Expanded(child: Text(c.chef, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(12, c: Z.muted))),
+                Text(c.level, style: t(11.5, w: FontWeight.w700, c: Z.leaf)),
+              ]),
+            ]),
+          ),
+        ),
+      );
+}
+
+class ClassScreen extends StatelessWidget {
+  final Cls c;
+  const ClassScreen(this.c, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return Scaffold(
+      backgroundColor: Z.bg,
+      bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: ZButton('Start the class', icon: 'play', onTap: () {}))),
+      body: ListView(padding: EdgeInsets.zero, children: [
+        SizedBox(
+          height: 300,
+          child: Stack(fit: StackFit.expand, children: [
+            Image.asset('assets/photos/${c.img}', fit: BoxFit.cover),
+            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x66000000), Color(0x00000000), Color(0xB30B1930)], stops: [0, .45, 1]))),
+            Positioned(left: 16, top: top + 8, child: RoundBtn('back', onTap: () => Navigator.pop(context))),
+            Positioned(right: 16, top: top + 8, child: const RoundBtn('share')),
+            Center(child: Container(width: 70, height: 70, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .92), shape: BoxShape.circle), alignment: Alignment.center, child: const ZIcon('play', size: 30, color: Z.forest))),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(c.title, style: t(24, w: FontWeight.w800, h: 1.2)),
+            const SizedBox(height: 10),
+            Row(children: [
+              PicAvatar(c.chefPhoto, size: 34),
+              const SizedBox(width: 8),
+              Expanded(child: Text(c.chef, style: t(14, w: FontWeight.w700))),
+              FollowBtn(people.entries.firstWhere((e) => e.value.name == c.chef, orElse: () => people.entries.first).key),
+            ]),
+            const SizedBox(height: 16),
+            Row(children: [
+              _stat('clock', c.mins, 'time'),
+              _stat('target', c.level, 'level'),
+              _stat('translate', c.lang, 'taught in'),
+            ]),
+            const SizedBox(height: 22),
+            Text('Words you’ll learn', style: t(17, w: FontWeight.w800)),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final w in c.words)
+                Container(
+                  padding: const EdgeInsets.fromLTRB(10, 7, 12, 8),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r16, border: Border.all(color: Z.border)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const ZIcon('wave', size: 15, color: Z.forest, stroke: 2.2),
+                    const SizedBox(width: 6),
+                    Text(w.$1, style: t(14, w: FontWeight.w800, c: Z.forest)),
+                    Text('  ${w.$2}', style: t(12.5, c: Z.muted)),
+                  ]),
+                ),
+            ]),
+            const SizedBox(height: 22),
+            Text('Step by step', style: t(17, w: FontWeight.w800)),
+            const SizedBox(height: 10),
+            for (final (i, s) in c.steps.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(width: 28, height: 28, decoration: const BoxDecoration(color: Z.mintSoft, shape: BoxShape.circle), alignment: Alignment.center, child: Text('${i + 1}', style: t(12.5, w: FontWeight.w800, c: Z.forest))),
+                  const SizedBox(width: 12),
+                  Expanded(child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(s, style: t(14, c: Z.slate, w: FontWeight.w400, h: 1.5)))),
+                ]),
+              ),
+            const SizedBox(height: 20),
+          ]),
+        ),
       ]),
     );
   }
+
+  Widget _stat(String icon, String v, String l) => Expanded(
+        child: Container(
+          margin: const EdgeInsets.only(right: 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r16, border: Border.all(color: Z.border)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [ZIcon(icon, size: 18, color: Z.forest), const SizedBox(height: 6), Text(v, style: t(14, w: FontWeight.w800)), Text(l, style: t(11, c: Z.muted))]),
+        ),
+      );
 }
 
 class _Promo extends StatelessWidget {
@@ -238,29 +356,23 @@ class _Promo extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: Z.r24,
         child: Container(
-          height: 140,
-          color: Z.lime,
+          height: 124,
+          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF0D5318), Color(0xFF1A8A35)])),
           child: Stack(children: [
             const Positioned(right: 0, top: 0, bottom: 0, width: 150, child: Photo('w_selfie.jpg', radius: BorderRadius.zero, align: Alignment(.25, 0))),
-            Positioned(
-              right: 110,
-              top: 0,
-              bottom: 0,
-              width: 60,
-              child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Z.lime, Color(0x00CAFFD2)]))),
-            ),
+            const Positioned(right: 100, top: 0, bottom: 0, width: 70, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF167A2E), Color(0x00167A2E)])))),
             Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('TRAVEL PACK', style: t(10.5, w: FontWeight.w800, c: Z.forest, ls: 1)),
-                const SizedBox(height: 6),
-                SizedBox(width: 180, child: Text('100 phrases for your first trip', style: t(18, w: FontWeight.w800, c: Z.navy, h: 1.2))),
+                Text('Explore Africa with Zualingo', style: t(16, w: FontWeight.w800, c: Colors.white)),
+                const SizedBox(height: 3),
+                Text('Learn. Discover. Connect.', style: t(12, c: Colors.white70)),
                 const Spacer(),
-                Row(children: [
-                  Text('Free this week', style: t(13, w: FontWeight.w700, c: Z.forest)),
-                  const SizedBox(width: 4),
-                  const ZIcon('arrowr', size: 16, color: Z.forest, stroke: 2),
-                ]),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: Z.sun, borderRadius: BorderRadius.circular(30)),
+                  child: Text('Start now  →', style: t(12, w: FontWeight.w800, c: Z.navy)),
+                ),
               ]),
             ),
           ]),

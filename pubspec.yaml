@@ -74,6 +74,7 @@ flutter:
   assets:
     - assets/img/
     - assets/photos/
+    - assets/movies/
     - assets/brand/
     - assets/video/
     - assets/data/

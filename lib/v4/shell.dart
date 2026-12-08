@@ -5,11 +5,12 @@ import 'home.dart';
 import 'icons.dart';
 import 'lessons.dart';
 import 'more.dart';
+import 'profile.dart';
 import 'nuru.dart';
 import 'tokens.dart';
 
 /// Space screens leave under their content for the floating bar.
-const navRoom = 116.0;
+const navRoom = 130.0;
 
 class ZShell extends StatefulWidget {
   final int start;
@@ -25,7 +26,7 @@ class ZShellState extends State<ZShell> {
 
   @override
   Widget build(BuildContext context) {
-    const pages = [HomeScreen(), ExploreScreen(), NuruScreen(), LessonsScreen(), GamesScreen(), MoreScreen()];
+    const pages = [HomeScreen(), ExploreScreen(), NuruScreen(), LessonsScreen(), GamesScreen(), ProfileScreen()];
     final dark = tab == 2;
     return Scaffold(
       extendBody: true,
@@ -49,14 +50,14 @@ class ZNav extends StatelessWidget {
     ('nuru', 'Nuru'),
     ('learn', 'Learn'),
     ('games', 'Games'),
-    ('more', 'More'),
+    ('user', 'Profile'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).padding.bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(14, 0, 14, bottom > 0 ? bottom : 16),
+      padding: EdgeInsets.fromLTRB(18, 0, 18, bottom + 20),
       child: DecoratedBox(
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(34), boxShadow: [
           BoxShadow(color: const Color(0xFF0B1930).withValues(alpha: dark ? .45 : .12), blurRadius: 30, offset: const Offset(0, 10)),
