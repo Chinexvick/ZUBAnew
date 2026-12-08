@@ -78,7 +78,7 @@ class NuruScreen extends StatelessWidget {
               const SizedBox(width: 22),
               _glassBtn('translate', size: 52),
             ]),
-            const SizedBox(height: navRoom - 6),
+            SizedBox(height: navRoom + 14 + MediaQuery.of(context).padding.bottom),
           ]),
         ),
       );

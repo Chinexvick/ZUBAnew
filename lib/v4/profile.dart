@@ -12,6 +12,7 @@ import 'social.dart';
 import 'state.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import 'zuba.dart';
 
 Future<void> changePhoto(BuildContext context) async {
   if (kIsWeb) return toast(context, 'Photo picker works in the phone app');
@@ -29,7 +30,7 @@ class ProfileScreen extends StatelessWidget {
         builder: (_, __) {
           final top = MediaQuery.of(context).padding.top;
           final grid = [...app.myPosts.map((p) => p['photo'] as String), 'w_selfie.jpg', 'zanzi_sunset.jpg', 'zanzibar.jpg', 'fruits.jpg', 'citadel.jpg', 'amboseli.jpg'];
-          return ListView(padding: const EdgeInsets.only(bottom: navRoom), children: [
+          return ListView(padding: EdgeInsets.only(bottom: navRoom + MediaQuery.of(context).padding.bottom), children: [
             // header
             SizedBox(
               height: 190 + top,
@@ -116,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
                   const ZIcon('crown', size: 26, color: Z.sun, stroke: 2),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Zualingo Premium', style: t(15, w: FontWeight.w800, c: Colors.white)), Text('Every lesson, offline audio, no ads', style: t(12, c: Colors.white70))])),
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: Z.sun, borderRadius: BorderRadius.circular(30)), child: Text('Upgrade', style: t(12.5, w: FontWeight.w800, c: Z.navy))),
+                  Tap(onTap: () => go(context, const PremiumScreen()), child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: Z.sun, borderRadius: BorderRadius.circular(30)), child: Text('Upgrade', style: t(12.5, w: FontWeight.w800, c: Z.navy)))),
                 ]),
               ),
             ),
@@ -188,9 +189,11 @@ List<Widget> settingsGroups(BuildContext context) {
     Group(title: 'Wallet & payments', children: [
       SetRow('wallet', 'Wallet & ZUBA points', value: '${app.zuba} ZUBA', onTap: () => go(context, const BillsScreen())),
       SetRow('receipt', 'Pay bills', onTap: () => go(context, const BillsScreen())),
-      SetRow('gift', 'Gifts received', value: '₦0 · 86 gifts', onTap: () {}),
+      SetRow('spark', 'Buy ZUBA for gifts', onTap: () => openBuyZuba(context)),
+      SetRow('send', 'Withdraw ZUBA', sub: 'To your BNB Smart Chain address', onTap: () => openWithdraw(context)),
+      SetRow('gift', 'Gifts received', value: '86 gifts', onTap: () {}),
       SetRow('lock', 'Transaction PIN', onTap: () {}),
-      SetRow('crown', 'Premium & subscriptions', value: 'Free plan', onTap: () {}),
+      SetRow('crown', 'Premium & subscriptions', value: 'Free plan', onTap: () => go(context, const PremiumScreen())),
     ]),
     Group(title: 'Notifications', children: [
       SetRow('bell', 'Push notifications', on: tg('push'), onToggle: (v) => set('push', v)),

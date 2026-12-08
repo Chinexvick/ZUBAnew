@@ -20,7 +20,7 @@ class _ExploreState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     return ListView(
-      padding: const EdgeInsets.only(bottom: navRoom),
+      padding: EdgeInsets.only(bottom: navRoom + MediaQuery.of(context).padding.bottom),
       children: [
         // header with a landmark fading into the page, like the reference
         SizedBox(

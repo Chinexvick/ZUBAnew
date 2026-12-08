@@ -122,18 +122,12 @@ Widget _chip(String a, String b, {bool dark = false}) => Container(
 class _Art1 extends StatelessWidget {
   const _Art1();
   @override
-  Widget build(BuildContext context) => _rounded(Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0D5318), Color(0xFF1A8A35)])),
-        child: Stack(children: [
-          Positioned.fill(child: CustomPaint(painter: ArcPattern(Colors.white.withValues(alpha: .07)))),
-          Align(alignment: const Alignment(0, 1.25), child: Container(width: 360, height: 360, decoration: BoxDecoration(shape: BoxShape.circle, color: Z.mint.withValues(alpha: .95)))),
-          Align(alignment: Alignment.bottomCenter, child: FractionallySizedBox(heightFactor: .86, child: Image.asset('assets/photos/w_headphones_cut.png', fit: BoxFit.contain, alignment: Alignment.bottomCenter))),
-          Align(alignment: const Alignment(-.85, -.35), child: _chip('Jambo!', 'Swahili')),
-          Align(alignment: const Alignment(.88, -.05), child: _chip('Ẹ kú àárọ̀', 'Yorùbá', dark: true)),
-          Align(alignment: const Alignment(-.9, .45), child: _chip('Sawubona', 'isiZulu')),
-          Align(alignment: const Alignment(.85, .62), child: _chip('Sannu', 'Hausa')),
-        ]),
-      ));
+  Widget build(BuildContext context) => _rounded(Stack(fit: StackFit.expand, children: [
+        Image.asset('assets/photos/elder.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -.2)),
+        const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55000000), Color(0x00000000), Color(0x550B1930)], stops: [0, .4, 1]))),
+        Align(alignment: const Alignment(-.85, .15), child: _chip('Jambo!', 'Swahili')),
+        Align(alignment: const Alignment(.88, .45), child: _chip('Ẹ kú àárọ̀', 'Yorùbá', dark: true)),
+      ]));
 }
 
 class _Art2 extends StatelessWidget {
@@ -142,18 +136,6 @@ class _Art2 extends StatelessWidget {
   Widget build(BuildContext context) => _rounded(Stack(fit: StackFit.expand, children: [
         Image.asset('assets/photos/tailors.jpg', fit: BoxFit.cover, alignment: const Alignment(.35, 0)),
         const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55000000), Color(0x00000000), Color(0x660B1930)], stops: [0, .4, 1]))),
-        Align(
-          alignment: const Alignment(-.82, .7),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(40), boxShadow: Z.lift),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const PicAvatar('selfie4.jpg', size: 34),
-              const SizedBox(width: 8),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('The Lagos Girls', style: t(13, w: FontWeight.w800)), Text('sent you a 🥁 Djembe', style: t(11, c: Z.muted))]),
-            ]),
-          ),
-        ),
         Align(
           alignment: const Alignment(.85, .25),
           child: Container(
@@ -171,18 +153,6 @@ class _Art3 extends StatelessWidget {
   Widget build(BuildContext context) => _rounded(Stack(fit: StackFit.expand, children: [
         Image.asset('assets/photos/w_selfie.jpg', fit: BoxFit.cover, alignment: const Alignment(.15, 0)),
         const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55000000), Color(0x00000000), Color(0x550B1930)], stops: [0, .4, 1]))),
-        Align(
-          alignment: const Alignment(.85, .72),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r20, boxShadow: Z.lift),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('LOS', style: t(17, w: FontWeight.w800)), Text('Lagos', style: t(10, c: Z.muted))]),
-              const Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: ZIcon('flight', size: 20, color: Z.leaf)),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('CPT', style: t(17, w: FontWeight.w800)), Text('Cape Town', style: t(10, c: Z.muted))]),
-            ]),
-          ),
-        ),
         Align(
           alignment: const Alignment(-.85, .25),
           child: Container(

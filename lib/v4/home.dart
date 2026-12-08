@@ -19,7 +19,7 @@ class HomeScreen extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: navRoom),
+        padding: EdgeInsets.only(bottom: navRoom + MediaQuery.of(context).padding.bottom),
         children: [
           const _Header(),
           Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 0), child: Tap(onTap: () => go(context, const SearchScreen()), child: const IgnorePointer(child: SearchBox('Search places, words, people…')))),

@@ -24,7 +24,7 @@ class _LessonsState extends State<LessonsScreen> {
           final c = app.course;
           return SafeArea(
             bottom: false,
-            child: ListView(padding: const EdgeInsets.only(bottom: navRoom), children: [
+            child: ListView(padding: EdgeInsets.only(bottom: navRoom + MediaQuery.of(context).padding.bottom), children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'art.dart';
 import 'icons.dart';
+import 'state.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import 'zuba.dart';
 
 class BillsScreen extends StatefulWidget {
   const BillsScreen({super.key});
@@ -93,12 +95,16 @@ class _BillsState extends State<BillsScreen> {
               const SizedBox(height: 10),
               Text(_show ? '₦48,250.00' : '₦ ••••••', style: t(30, w: FontWeight.w800, c: Colors.white, ls: -.8)),
               const SizedBox(height: 4),
-              Text('+ 1,240 ZUBA points', style: t(12.5, c: Z.lime, w: FontWeight.w600)),
+              Row(children: [
+                Text('${app.zuba} ZUBA points', style: t(12.5, c: Z.lime, w: FontWeight.w600)),
+                const SizedBox(width: 8),
+                Tap(onTap: () => openBuyZuba(context).then((_) => setState(() {})), child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)), child: Text('+ Buy ZUBA', style: t(11, w: FontWeight.w700, c: Colors.white)))),
+              ]),
               const SizedBox(height: 16),
               Row(children: [
                 Expanded(child: _walletBtn('plus', 'Add money', true)),
                 const SizedBox(width: 10),
-                Expanded(child: _walletBtn('arrowr', 'Transfer', false)),
+                Expanded(child: Tap(onTap: () => openWithdraw(context).then((_) => setState(() {})), child: _walletBtn('send', 'Withdraw', false))),
               ]),
             ]),
           ]),

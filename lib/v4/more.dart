@@ -28,7 +28,7 @@ class GamesScreen extends StatelessWidget {
         );
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.only(bottom: navRoom), children: [
+      child: ListView(padding: EdgeInsets.only(bottom: navRoom + MediaQuery.of(context).padding.bottom), children: [
         Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 18), child: Row(children: [Expanded(child: Text('Games', style: t(28, w: FontWeight.w800))), const RoundBtn('spark')])),
         game('friends.jpg', 'Word Rush', 'Match 20 words before time runs out', '2 min'),
         game('fruits.jpg', 'Market Haggle', 'Bargain in Swahili, win the best price', 'New'),

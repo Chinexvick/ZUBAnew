@@ -7,6 +7,7 @@ import 'icons.dart';
 import 'state.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import 'zuba.dart';
 
 // ---------------------------------------------------------------- data
 
@@ -21,9 +22,11 @@ class Post {
   final String id, user, location, caption, ago;
   final List<String> photos;
   final String? phrase, meaning, duration;
+  final String? source; // set for posts imported from another platform (e.g. Instagram); those can't receive gifts
   int likes, comments, gifts;
-  Post(this.id, this.user, this.photos, this.location, this.caption, this.ago, {this.likes = 0, this.comments = 0, this.gifts = 0, this.phrase, this.meaning, this.duration});
+  Post(this.id, this.user, this.photos, this.location, this.caption, this.ago, {this.likes = 0, this.comments = 0, this.gifts = 0, this.phrase, this.meaning, this.duration, this.source});
   bool get video => duration != null;
+  bool get giftable => source == null;
 }
 
 const people = {
@@ -38,12 +41,12 @@ const people = {
 };
 
 final posts = <Post>[
-  Post('p1', 'kofi.walks', ['sphinx.jpg', 'pyramids.jpg', 'turban.jpg'], 'Pyramids of Giza, Egypt', 'Stood in front of 4,500 years of history and felt very, very small. The guide taught me “Shukran” and I have said it 200 times since.', '2h', likes: 12840, comments: 412, gifts: 96, phrase: 'Shukran', meaning: 'Thank you · Arabic'),
-  Post('p2', 'thandi.sa', ['capetown.jpg'], 'Table Mountain, Cape Town', 'When the cloud “tablecloth” rolls over the mountain, the old people say the devil is smoking his pipe again. Sawubona from the top!', '5h', likes: 8710, comments: 230, gifts: 51, phrase: 'Sawubona', meaning: 'I see you · hello in isiZulu'),
+  Post('p1', 'kofi.walks', ['sphinx.jpg', 'pyramids.jpg', 'turban.jpg'], 'Pyramids of Giza, Egypt', 'Stood in front of 4,500 years of history and felt very, very small. The guide taught me “Shukran” and I have said it 200 times since.', '2h', likes: 12840, comments: 412, phrase: 'Shukran', meaning: 'Thank you · Arabic', source: 'Instagram'),
+  Post('p2', 'thandi.sa', ['capetown.jpg'], 'Table Mountain, Cape Town', 'When the cloud “tablecloth” rolls over the mountain, the old people say the devil is smoking his pipe again. Sawubona from the top!', '5h', likes: 8710, comments: 230, phrase: 'Sawubona', meaning: 'I see you · hello in isiZulu', source: 'Instagram'),
   Post('p3', 'nia.cooks', ['rice.jpg', 'plantain.jpg'], 'Ibadan, Nigeria', 'Sunday jollof, the way Mama made it: patience first, then pepper. Full class is up in Explore → Cook.', '8h', likes: 22300, comments: 1104, gifts: 340, phrase: 'Ó dùn gan-an!', meaning: 'It’s really delicious · Yorùbá', duration: '0:48'),
   Post('p4', 'amina.k', ['zanzi_sunset.jpg', 'zanzibar.jpg'], 'Stone Town, Zanzibar', 'Pole pole. Slowly, slowly. The island teaches you to stop rushing the sunset.', '1d', likes: 15400, comments: 389, gifts: 120, phrase: 'Pole pole', meaning: 'Slowly, slowly · Swahili'),
   Post('p5', 'lagos.girls', ['selfie4.jpg'], 'Freedom Park, Lagos', 'Lunch break turned into a whole photoshoot. Lagos, we love you even in traffic 💚', '1d', likes: 6020, comments: 140, gifts: 22),
-  Post('p6', 'leila.cairo', ['citadel.jpg'], 'Citadel of Saladin, Cairo', 'The whole city below me, a thousand minarets and one very happy girl.', '2d', likes: 9800, comments: 201, gifts: 64, phrase: 'Ahlan wa sahlan', meaning: 'Welcome · Arabic'),
+  Post('p6', 'leila.cairo', ['citadel.jpg'], 'Citadel of Saladin, Cairo', 'The whole city below me, a thousand minarets and one very happy girl.', '2d', likes: 9800, comments: 201, phrase: 'Ahlan wa sahlan', meaning: 'Welcome · Arabic', source: 'Instagram'),
 ];
 
 Person personOf(String id) => people[id] ?? Person(id, app.name, 'avatar.jpg', app.country, app.bio);
@@ -188,8 +191,7 @@ class _StoryViewState extends State<StoryView> with SingleTickerProviderStateMix
                   ),
                 ),
                 const SizedBox(width: 10),
-                Tap(onTap: () => openGifts(context, post), child: const ZIcon('gift', size: 28, color: Colors.white)),
-                const SizedBox(width: 14),
+                if (post.giftable) ...[Tap(onTap: () => openGifts(context, post), child: const ZIcon('gift', size: 28, color: Colors.white)), const SizedBox(width: 14)],
                 const ZIcon('heart', size: 28, color: Colors.white),
               ]),
             ),
@@ -264,7 +266,7 @@ class _PostCardState extends State<PostCard> {
                   ]),
                 ),
               ),
-              if (!mine) FollowBtn(p.user),
+              if (p.source != null) Tag('via ${p.source}', bg: Z.bg, fg: Z.slate) else if (!mine) FollowBtn(p.user),
               IconButton(onPressed: () => _menu(context), icon: const ZIcon('dots', size: 20, color: Z.slate)),
             ]),
           ),
@@ -339,7 +341,7 @@ class _PostCardState extends State<PostCard> {
             child: Row(children: [
               _act(app.liked.contains(p.id) ? 'heart.f' : 'heart', compact(p.likes), () => _like(), color: app.liked.contains(p.id) ? Z.coral : Z.ink),
               _act('comment', compact(p.comments), () => openComments(context, p)),
-              _act('gift', compact(p.gifts), () => openGifts(context, p).then((_) => setState(() {})), color: const Color(0xFFD38A00)),
+              if (p.giftable) _act('gift', compact(p.gifts), () => openGifts(context, p).then((_) => setState(() {})), color: const Color(0xFFD38A00)),
               _act('share', '', () => toast(context, 'Link copied. Share the moment 💚')),
               const Spacer(),
               Tap(onTap: () => app.toggleSave(p.id), child: ZIcon(app.saved.contains(p.id) ? 'bookmark.f' : 'bookmark', size: 23, color: app.saved.contains(p.id) ? Z.forest : Z.ink)),
@@ -453,6 +455,8 @@ class _GiftSheetState extends State<_GiftSheet> {
             Text('Your balance', style: t(13, c: Z.slate)),
             const Spacer(),
             Text('${app.zuba} ZUBA', style: t(14, w: FontWeight.w800, c: Z.forest)),
+            const SizedBox(width: 10),
+            Tap(onTap: () => openBuyZuba(context).then((_) => setState(() {})), child: Text('Buy', style: t(13, w: FontWeight.w800, c: Z.leaf))),
           ]),
         ),
         const SizedBox(height: 16),
@@ -496,7 +500,7 @@ class _GiftSheetState extends State<_GiftSheet> {
         ]),
         const SizedBox(height: 18),
         ZButton(
-          enough ? 'Send ${gifts[_g].$2} · $cost ZUBA' : 'Not enough ZUBA',
+          enough ? 'Send ${gifts[_g].$2} · $cost ZUBA' : 'Get more ZUBA',
           onTap: enough
               ? () {
                   app.set(() => app.zuba -= cost);
@@ -504,7 +508,7 @@ class _GiftSheetState extends State<_GiftSheet> {
                   Navigator.pop(context);
                   toast(context, '${gifts[_g].$1}  ${gifts[_g].$2} sent to ${u.name.split(' ').first}', icon: 'gift');
                 }
-              : null,
+              : () => openBuyZuba(context).then((_) => setState(() {})),
         ),
         const SizedBox(height: 8),
         Center(child: Text('Creators keep 80% of every gift as ZUBA points.', style: t(11.5, c: Z.muted))),
@@ -817,7 +821,7 @@ class PersonScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(child: _ghost('chat', 'Message')),
                 const SizedBox(width: 8),
-                Tap(onTap: theirs.isEmpty ? null : () => openGifts(context, theirs.first), child: Container(width: 44, height: 42, decoration: BoxDecoration(color: const Color(0xFFFFF3DC), borderRadius: BorderRadius.circular(30)), alignment: Alignment.center, child: const ZIcon('gift', size: 20, color: Color(0xFFD38A00)))),
+                if (theirs.any((x) => x.giftable)) Tap(onTap: () => openGifts(context, theirs.firstWhere((x) => x.giftable)), child: Container(width: 44, height: 42, decoration: BoxDecoration(color: const Color(0xFFFFF3DC), borderRadius: BorderRadius.circular(30)), alignment: Alignment.center, child: const ZIcon('gift', size: 20, color: Color(0xFFD38A00)))),
               ]),
             ]),
           ),
