@@ -517,9 +517,68 @@ class PlaceScreen extends StatelessWidget {
             ),
           ]),
         ),
+        if (placeHistory(name, country) case final h?) ...[
+          const SectionHead('The story', action: null),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: Z.r24, border: Border.all(color: Z.border)),
+              child: Column(children: [
+                for (final (i, e) in h.indexed)
+                  IntrinsicHeight(
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      SizedBox(
+                        width: 22,
+                        child: Column(children: [
+                          Container(width: 12, height: 12, margin: const EdgeInsets.only(top: 3), decoration: BoxDecoration(color: i == 0 ? Z.forest : Z.mint, shape: BoxShape.circle, border: Border.all(color: Z.forest, width: 2))),
+                          if (i < h.length - 1) Expanded(child: Container(width: 2, color: Z.mint)),
+                        ]),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(e.$1, style: t(12, w: FontWeight.w800, c: Z.leaf, ls: .4)),
+                            const SizedBox(height: 2),
+                            Text(e.$2, style: t(14.5, w: FontWeight.w700)),
+                            const SizedBox(height: 3),
+                            Text(e.$3, style: t(13, c: Z.slate, w: FontWeight.w400, h: 1.45)),
+                          ]),
+                        ),
+                      ),
+                    ]),
+                  ),
+              ]),
+            ),
+          ),
+        ],
         const SectionHead('Moments here'),
         for (final p in posts.take(1)) PostCard(p),
       ]),
     );
   }
+}
+
+/// Short, checked history timelines for places (more come from the content team later).
+List<(String, String, String)>? placeHistory(String name, String country) {
+  final k = '$name $country'.toLowerCase();
+  if (k.contains('zanzibar')) {
+    return const [
+      ('1,000+ YEARS AGO', 'A Swahili trading coast', 'Dhows rode the monsoon winds between Africa, Arabia, Persia and India. Swahili, a language of the coast, grew from these meetings.'),
+      ('1840', 'A sultan’s capital', 'Seyyid Said, Sultan of Oman, moved his court to Zanzibar. Cloves and trade made Stone Town one of the richest ports on the Indian Ocean.'),
+      ('1873', 'The slave market closes', 'Under pressure, the market was shut. Christ Church Cathedral now stands on its ground, a place of memory.'),
+      ('1964', 'Revolution and union', 'Zanzibar joined Tanganyika to form Tanzania.'),
+      ('2000', 'World Heritage', 'Stone Town was named a UNESCO World Heritage Site for its living Swahili culture.'),
+    ];
+  }
+  if (k.contains('giza') || k.contains('egypt') && k.contains('pyramid')) {
+    return const [
+      ('c. 2560 BC', 'Built for Pharaoh Khufu', 'The Great Pyramid rose from about 2.3 million stone blocks, without iron tools or wheels.'),
+      ('3,800 YEARS', 'The tallest thing people had made', 'No human-made structure stood taller for close to four thousand years.'),
+      ('1979', 'World Heritage', 'Memphis and its necropolis, with the Giza pyramids, were listed by UNESCO.'),
+    ];
+  }
+  return null;
 }

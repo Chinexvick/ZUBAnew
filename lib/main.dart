@@ -4,6 +4,7 @@ import 'v4/art.dart';
 import 'v4/auth.dart';
 import 'v4/bills.dart';
 import 'v4/explore.dart';
+import 'v4/lessons.dart';
 import 'v4/extras.dart';
 import 'v4/questions.dart';
 import 'v4/shell.dart';
@@ -75,6 +76,10 @@ class ZuaLingo extends StatelessWidget {
       'cook' => ClassScreen(cookClasses.first),
       'flights' => const FlightsScreen(),
       'movies' => const MoviesScreen(),
+      'place' => const PlaceScreen(img: 'stonetown.jpg', name: 'Stone Town', country: 'Zanzibar, Tanzania', lang: 'Swahili'),
+      'lesson' => LessonScreen(0, app.course!.lessons.first),
+      'gift' => const GiftDemo(),
+      'moment' => Scaffold(backgroundColor: Z.bg, body: SafeArea(child: ListView(children: [const SizedBox(height: 10), PostCard(posts.firstWhere((p) => p.user == 'amina.k'))]))),
       _ => tab != null ? ZShell(start: tab) : const Splash(),
     };
     return MaterialApp(
@@ -123,4 +128,22 @@ class _SplashState extends State<Splash> {
           ),
         ),
       );
+}
+
+/// Opens a giftable post with the gift panel up (design review / video capture).
+class GiftDemo extends StatefulWidget {
+  const GiftDemo({super.key});
+  @override
+  State<GiftDemo> createState() => _GiftDemoState();
+}
+
+class _GiftDemoState extends State<GiftDemo> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => openGifts(context, posts.firstWhere((p) => p.user == 'amina.k')));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(backgroundColor: Z.bg, body: SafeArea(child: ListView(children: [const SizedBox(height: 10), PostCard(posts.firstWhere((p) => p.user == 'amina.k'))])));
 }
